@@ -1,5 +1,5 @@
 # STACK_NOTES.md (filled during Task 0)
-- Real language / framework: C# (`LangVersion: latest`) on **.NET 10** (`net10.0` for libraries/tests, `net10.0-windows` for the desktop app; SDK `10.0.404` on this machine, `Directory.Build.props` version `1.0.2`).
+- Real language / framework: C# (`LangVersion: latest`) on **.NET 10** (`net10.0` for libraries/tests, `net10.0-windows` for the desktop app; SDK `10.0.404` on this machine, `Directory.Build.props` version `1.1.0`).
 - Solution structure (`VetPos.slnx`):
   - `src/VetPos.Core` (`net10.0`) — domain entities, money/discounts/payments, FEFO, PIN hashing, `AppPaths`.
   - `src/VetPos.Data` (`net10.0`) — EF Core 10 (`Microsoft.EntityFrameworkCore.Sqlite` `10.0.15`), SQLite, migrations, services, backups.
