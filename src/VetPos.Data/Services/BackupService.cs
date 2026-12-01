@@ -77,6 +77,17 @@ public sealed class BackupService(
         return await CreateAsync(BackupKind.Auto, null, ct);
     }
 
+    /// <summary>On app close: make a backup if the latest Auto/Manual backup is older than 24 hours.</summary>
+    public async Task<BackupFile?> EnsureBackupOnCloseAsync(CancellationToken ct = default)
+    {
+        if (!File.Exists(paths.DatabaseFile)) return null;
+        var options = await settings.GetAsync<BackupSettings>(BackupSettings.Key, ct);
+        if (!options.DailyBackup) return null;
+        var latest = List().FirstOrDefault(b => b.Kind is BackupKind.Auto or BackupKind.Manual);
+        if (latest is not null && (clock.LocalNow - latest.CreatedLocal) < TimeSpan.FromHours(24)) return null;
+        return await CreateAsync(BackupKind.Auto, null, ct);
+    }
+
     public IReadOnlyList<BackupFile> List()
     {
         if (!Directory.Exists(paths.BackupsDir)) return [];

@@ -14,11 +14,13 @@ public class AuthAndCatalogTests
         var auth = test.Get<AuthService>();
 
         Assert.Equal("Nimal", (await auth.LoginAsync("NIMAL", "2222")).FullName); // username is not case-sensitive
-        for (var i = 0; i < 5; i++) await Assert.ThrowsAsync<PosException>(() => auth.LoginAsync("nimal", "0000"));
+        for (var i = 0; i < 4; i++) await Assert.ThrowsAsync<PosException>(() => auth.LoginAsync("nimal", "0000"));
+        var fifth = await Assert.ThrowsAsync<PosException>(() => auth.LoginAsync("nimal", "0000"));
+        Assert.Contains("30 seconds", fifth.Message, StringComparison.Ordinal);
         var locked = await Assert.ThrowsAsync<PosException>(() => auth.LoginAsync("nimal", "2222"));
         Assert.Contains("Too many wrong PINs", locked.Message, StringComparison.Ordinal);
 
-        test.Clock.Now = test.Clock.Now.AddMinutes(3);
+        test.Clock.Now = test.Clock.Now.AddSeconds(31);
         Assert.NotNull(await auth.LoginAsync("nimal", "2222"));
     }
 

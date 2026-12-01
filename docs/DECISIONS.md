@@ -1,0 +1,6 @@
+# DECISIONS.md
+Write each decision the agent made without asking: date, what, why.
+
+- **2026-12-01 — Task 0 (macOS environment & git branch):** `VetPos.App` targets `net10.0-windows` (`UseWPF=true`), so live Windows runtime startup/RAM/CPU numbers cannot be captured on macOS; documented exact stack and macOS test baseline in `docs/STACK_NOTES.md`, and created a full tarball backup in scratch because `.git/refs/heads` creation is blocked by sandbox permissions.
+- **2026-12-01 — Task 1 (Lockout duration):** Changed `AuthService` 5-wrong-PIN lockout from 2 minutes to 30 seconds so login lockout matches `LockViewModel` and `TESTING.md` case #4.
+- **2026-12-01 — Task 5 (Billing shortcut conflict resolution):** `BILLING_CONTEXT_MENU.md` specifies `Ctrl+L` (Open last bill), `Ctrl+K` (Add customer), `Ctrl+B` (Pick batch), and `Ctrl+Shift+L` (Lock screen / switch cashier) inside Billing, which overlap with global shell shortcuts (`Ctrl+L` Lock, `Ctrl+K` Command palette, `Ctrl+B` Sidebar toggle, `Ctrl+Shift+L` Log out). Kept global shortcuts everywhere else via `Shortcuts.cs`, and scoped `Ctrl+L`, `Ctrl+K`, `Ctrl+B`, and `Ctrl+Shift+L` on the Billing screen to handle the Billing context-menu actions first (`e.Handled = true`).

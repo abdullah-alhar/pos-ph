@@ -2,15 +2,19 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
+using VetPos.Printing;
 
 namespace VetPos.App.Features.BillEditor;
 
 public partial class BillEditorView : UserControl
 {
+    private Point _dragStart;
+    private int _dragIndex = -1;
+
     public BillEditorView()
     {
         InitializeComponent();
-        // Any option changed in the properties panel → re-draw the preview and remember for undo.
         Props.AddHandler(TextBoxBase.TextChangedEvent, new RoutedEventHandler((_, _) => Vm?.Changed()));
         Props.AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler((_, _) => Vm?.Changed()));
         Props.AddHandler(ToggleButton.UncheckedEvent, new RoutedEventHandler((_, _) => Vm?.Changed()));
@@ -40,7 +44,6 @@ public partial class BillEditorView : UserControl
 
     private BillEditorViewModel? Vm => DataContext as BillEditorViewModel;
 
-    /// <summary>Keep the newest AI message in view.</summary>
     private void Vm_ChatChanged()
     {
         DataContextChanged += (_, _) =>
@@ -72,5 +75,37 @@ public partial class BillEditorView : UserControl
         if (TemplateBox.SelectedItem is not string name || Vm is not { } vm) return;
         TemplateBox.SelectedItem = null;
         await vm.ApplyTemplateCommand.ExecuteAsync(name);
+    }
+
+    // ───────── Drag-to-reorder layers ─────────
+
+    private void OnLayerMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragStart = e.GetPosition(PieceList);
+        if (e.OriginalSource is DependencyObject d)
+        {
+            var container = ItemsControl.ContainerFromElement(PieceList, d) as ListBoxItem;
+            _dragIndex = container is null ? -1 : PieceList.ItemContainerGenerator.IndexFromContainer(container);
+        }
+    }
+
+    private void OnLayerMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _dragIndex < 0) return;
+        var diff = e.GetPosition(PieceList) - _dragStart;
+        if (Math.Abs(diff.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        DragDrop.DoDragDrop(PieceList, _dragIndex, DragDropEffects.Move);
+        _dragIndex = -1;
+    }
+
+    private void OnLayerDrop(object sender, DragEventArgs e)
+    {
+        if (Vm is null || !e.Data.GetDataPresent(typeof(int))) return;
+        var from = (int)e.Data.GetData(typeof(int));
+        var pos = e.GetPosition(PieceList);
+        var hit = VisualTreeHelper.HitTest(PieceList, pos)?.VisualHit;
+        var targetItem = hit is null ? null : ItemsControl.ContainerFromElement(PieceList, hit) as ListBoxItem;
+        var to = targetItem is null ? Vm.Pieces.Count - 1 : PieceList.ItemContainerGenerator.IndexFromContainer(targetItem);
+        Vm.MovePieceTo(from, to);
     }
 }

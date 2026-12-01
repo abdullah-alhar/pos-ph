@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using VetPos.App.DesignSystem.Controls;
+using VetPos.App.Features.Start;
 
 using VetPos.App.Infrastructure;
 
@@ -9,7 +10,19 @@ namespace VetPos.App.Shell;
 
 public partial class MainWindow : Window
 {
-    private DateTime _lastInput = DateTime.UtcNow;
+    private long _lastInput = Environment.TickCount64;
+
+    private TimeSpan IdleTime => TimeSpan.FromMilliseconds(Environment.TickCount64 - _lastInput);
+
+    internal bool CanRunBackgroundUpdate =>
+        IdleTime >= TimeSpan.FromSeconds(10)
+        && !Dialogs.IsOpen
+        && DataContext is RootViewModel
+        {
+            LoadingText: null,
+            IsLocked: false,
+            Screen: ShellViewModel
+        };
 
     public MainWindow(RootViewModel root, DialogService dialogs, ToastService toasts, LogoService logo, UpdateService updates)
     {
@@ -54,10 +67,10 @@ public partial class MainWindow : Window
         // Idle timer for auto-lock.
         InputManager.Current.PreProcessInput += (_, e) =>
         {
-            if (e.StagingItem.Input is KeyboardEventArgs or MouseButtonEventArgs) _lastInput = DateTime.UtcNow;
+            if (e.StagingItem.Input is KeyboardEventArgs or MouseButtonEventArgs) _lastInput = Environment.TickCount64;
         };
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
-        timer.Tick += async (_, _) => await ErrorHandling.Quietly(() => root.CheckIdleAsync(DateTime.UtcNow - _lastInput), "idle lock");
+        timer.Tick += async (_, _) => await ErrorHandling.Quietly(() => root.CheckIdleAsync(IdleTime), "idle lock");
         timer.Start();
     }
 }

@@ -61,4 +61,51 @@ public class ReceiptAssistantTests
         await using var db = test.NewContext();
         Assert.StartsWith("[Bill editor]", (await db.AiLog.SingleAsync()).Question, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Ask_rejects_when_ai_is_off_or_when_design_would_break()
+    {
+        var (test, owner, _, _, _) = await Shop.OpenAsync();
+        await using var _ = test;
+        var fake = new FakeAi(FakeAi.ToolCall("remove_piece", """{"target":"items"}"""), FakeAi.Answer("Removed items."));
+        var ai = new ReceiptAssistant(new AiClient(new HttpClient(fake)), test.Get<SettingsService>(), new PlainKeys(), test.Get<IDbContextFactory<VetPosDbContext>>());
+        var original = ReceiptTemplates.Classic();
+
+        // AI off
+        await Assert.ThrowsAsync<AiUnavailableException>(() => ai.AskAsync("make logo left", original, owner));
+
+        // AI on, but tries to remove Items -> rejected
+        await test.Get<SettingsService>().SaveAsync(AiSettings.Key, new AiSettings { Enabled = true, Provider = "groq", EncryptedKey = "enc:gsk_test_1234" }, owner);
+        var result = ReceiptAssistant.Apply(original.Clone(), "remove_piece", """{"target":"items"}""");
+        Assert.StartsWith("error", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Logo_left_next_to_shop_name_tool_sets_two_column_logo_row()
+    {
+        var d = ReceiptTemplates.Classic();
+        var res = ReceiptAssistant.Apply(d, "update_piece", """{"target":"logo","logo_layout":"logo-left-text-right","text":"{shop_name}"}""");
+        Assert.StartsWith("Changed", res, StringComparison.Ordinal);
+        var logo = d.Pieces.Single(p => p.Type == PieceType.Logo);
+        Assert.Equal(LogoLayout.LogoLeftTextRight, logo.LogoLayout);
+        Assert.Equal("{shop_name}", logo.Text);
+    }
+
+    [Fact]
+    public async Task Design_history_keeps_30_versions_and_restores()
+    {
+        var (test, owner, _, _, _) = await Shop.OpenAsync();
+        await using var _ = test;
+        var history = test.Get<BillDesignHistoryService>();
+        for (var i = 1; i <= 35; i++)
+        {
+            var d = ReceiptTemplates.Classic();
+            d.FooterText = $"Version {i}";
+            await history.SaveSnapshotAsync(d.ToJson(), $"Save {i}", owner);
+        }
+        var list = await history.ListAsync();
+        Assert.Equal(30, list.Count);
+        Assert.Equal("Save 35", list[0].Summary);
+        Assert.Equal("Version 6", ReceiptDesign.FromJsonExact(list[^1].DesignJson).FooterText);
+    }
 }

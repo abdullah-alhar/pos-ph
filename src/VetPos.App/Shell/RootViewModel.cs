@@ -9,7 +9,7 @@ using VetPos.Data.Services;
 namespace VetPos.App.Shell;
 
 /// <summary>Which screen fills the window: first-run setup, login, or the shop (with an optional lock on top).</summary>
-public sealed partial class RootViewModel(IServiceProvider services, AuthService auth, Session session, SettingsService settings, ThemeManager theme, LogoService logo) : ObservableObject
+public sealed partial class RootViewModel(IServiceProvider services, AuthService auth, Session session, SettingsService settings, ThemeManager theme, LogoService logo, UpdateService updates) : ObservableObject
 {
     /// <summary>The shop's logo on the loading screen (null = the VetPOS paw).</summary>
     public System.Windows.Media.ImageSource? ShopLogo => logo.Load();
@@ -24,11 +24,14 @@ public sealed partial class RootViewModel(IServiceProvider services, AuthService
     public async Task StartAsync()
     {
         logo.Changed += (_, _) => OnPropertyChanged(nameof(ShopLogo));
-        var appearance = await settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key);
+        var appearance = await Task.Run(() => settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key));
+        var lite = appearance.LiteMode ?? SystemCheck.IsLowEndHardware();
+        Motion.LiteMode = lite;
         theme.Apply(Enum.TryParse<AppTheme>(appearance.Theme, out var t) ? t : AppTheme.System);
         theme.ApplyAccent(appearance.Accent);
+        theme.ApplyLiteMode(lite);
 
-        if (!await auth.HasUsersAsync())
+        if (!await Task.Run(() => auth.HasUsersAsync()))
         {
             var setup = services.GetRequiredService<SetupViewModel>();
             setup.Done += async (_, user) => await SignedInAsync(user);
@@ -75,6 +78,7 @@ public sealed partial class RootViewModel(IServiceProvider services, AuthService
         Screen = _shell;
         IsLocked = false;
         await _shell.StartAsync();
+        updates.NotifySignedIn();
     }
 
     public void LockScreen()
@@ -89,6 +93,7 @@ public sealed partial class RootViewModel(IServiceProvider services, AuthService
 
     public async Task LogoutAsync()
     {
+        updates.NotifySignedOut();
         var name = session.User?.Username;
         await SaveCurrentDraftAsync();
         _shell?.EndSession();

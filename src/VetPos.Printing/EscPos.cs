@@ -28,23 +28,29 @@ public static class EscPos
             switch (op)
             {
                 case TextOp t:
-                    Align(o, t.Align);
-                    o.AddRange([Esc, (byte)'E', (byte)(t.Bold ? 1 : 0)]);
-                    o.AddRange([Esc, (byte)'-', (byte)(t.Underline ? 1 : 0)]);
-                    o.AddRange([Gs, (byte)'B', (byte)(t.Invert ? 1 : 0)]);
-                    o.AddRange([Gs, (byte)'!', t.Size switch { TextSize.Tall => (byte)0x01, TextSize.Wide => (byte)0x10, TextSize.Large => (byte)0x11, _ => (byte)0 }]);
-                    o.AddRange(Encoding.ASCII.GetBytes(ReceiptRenderer.Printable(t.Text)));
-                    o.Add(0x0A);
-                    Reset(o);
+                    EncodeText(o, t.Text, t.Align, t.Bold, t.Size, t.Underline, t.Invert);
                     break;
                 case LogoOp l when options.Logo is { } logo:
                     Align(o, l.Align);
                     Raster(o, logo);
                     Align(o, PieceAlign.Left);
                     break;
+                case LogoRowOp row:
+                    if (options.Logo is { } rowLogo)
+                    {
+                        Align(o, row.LogoSide);
+                        Raster(o, rowLogo);
+                    }
+                    var textAlign = row.LogoSide == PieceAlign.Left ? PieceAlign.Right : PieceAlign.Left;
+                    foreach (var line in row.Text.Split('\n'))
+                        if (!string.IsNullOrWhiteSpace(line))
+                            EncodeText(o, line.Trim(), textAlign, row.Bold, row.TextSize, false, false);
+                    Align(o, PieceAlign.Left);
+                    break;
                 case BarcodeOp b:
-                    Align(o, PieceAlign.Center);
-                    o.AddRange([Gs, (byte)'h', 60, Gs, (byte)'w', 2, Gs, (byte)'H', 2]); // height, width, numbers below
+                    Align(o, b.Align);
+                    var barHeight = b.Size switch { QrSize.Small => (byte)42, QrSize.Large => (byte)80, _ => (byte)60 };
+                    o.AddRange([Gs, (byte)'h', barHeight, Gs, (byte)'w', 2, Gs, (byte)'H', 2]); // height, width, numbers below
                     var data = Encoding.ASCII.GetBytes("{B" + b.Value);
                     o.AddRange([Gs, (byte)'k', 73, (byte)data.Length]);
                     o.AddRange(data);
@@ -52,7 +58,7 @@ public static class EscPos
                     Align(o, PieceAlign.Left);
                     break;
                 case QrOp q:
-                    Align(o, PieceAlign.Center);
+                    Align(o, q.Align);
                     Qr(o, q);
                     Align(o, PieceAlign.Left);
                     break;
@@ -66,6 +72,20 @@ public static class EscPos
         }
         if (options.OpenDrawer) o.AddRange(DrawerKick());
         return [.. o];
+    }
+
+    private static void EncodeText(List<byte> o, string text, PieceAlign align, bool bold, TextSize size, bool underline, bool invert)
+    {
+        Align(o, align);
+        o.AddRange([Esc, (byte)'E', (byte)(bold ? 1 : 0)]);
+        o.AddRange([Esc, (byte)'-', (byte)(underline ? 1 : 0)]);
+        o.AddRange([Gs, (byte)'B', (byte)(invert ? 1 : 0)]);
+        o.AddRange([Gs, (byte)'!', size switch { TextSize.Tall => (byte)0x01, TextSize.Wide => (byte)0x10, TextSize.Large => (byte)0x11, _ => (byte)0 }]);
+        var clean = ReceiptRenderer.Printable(text);
+        var hasUnicode = clean.Any(c => c > '~');
+        o.AddRange(hasUnicode ? Encoding.UTF8.GetBytes(clean) : Encoding.ASCII.GetBytes(clean));
+        o.Add(0x0A);
+        Reset(o);
     }
 
     /// <summary>ESC p: pulse the cash drawer plugged into the printer.</summary>

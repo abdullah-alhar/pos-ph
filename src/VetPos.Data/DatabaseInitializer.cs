@@ -55,12 +55,16 @@ public sealed class DatabaseInitializer(
         }
 
         // WAL is stored in the file, so this only really changes something the first time.
-        // synchronous stays FULL (the default): a finished bill survives a power cut.
         await ScalarAsync(connection, "PRAGMA journal_mode=WAL;", ct);
+        await ScalarAsync(connection, "PRAGMA synchronous=NORMAL;", ct);
 
         var pending = (await db.Database.GetPendingMigrationsAsync(ct)).ToList();
         if (pending.Count > 0)
         {
+            if (!created)
+            {
+                await BackupBeforeMigrationAsync(ct);
+            }
             logger.LogInformation("Applying {Count} database migration(s): {Migrations}", pending.Count, pending);
             await db.Database.MigrateAsync(ct);
         }
@@ -85,6 +89,44 @@ public sealed class DatabaseInitializer(
         await SampleData.AddAsync(db, DateOnly.FromDateTime(clock.GetLocalNow().DateTime), ct);
         logger.LogInformation("Sample products added from the setup screen");
         return true;
+    }
+
+    private async Task BackupBeforeMigrationAsync(CancellationToken ct)
+    {
+        if (!File.Exists(paths.DatabaseFile)) return;
+        try
+        {
+            Directory.CreateDirectory(paths.BackupsDir);
+            var stamp = DateTime.UtcNow.ToString("yyyy-MM-dd_HHmmss", System.Globalization.CultureInfo.InvariantCulture);
+            var dest = Path.Combine(paths.BackupsDir, $"vetpos_{stamp}_premigration.db");
+            await Task.Run(() =>
+            {
+                using var source = new SqliteConnection(DataServiceCollectionExtensions.ConnectionStringFor(paths.DatabaseFile));
+                using var target = new SqliteConnection($"Data Source={dest};Pooling=False");
+                source.Open();
+                target.Open();
+                source.BackupDatabase(target);
+            }, ct);
+            logger.LogInformation("Pre-migration backup created: {File}", dest);
+        }
+        catch (Exception ex) when (ex is IOException or SqliteException)
+        {
+            logger.LogWarning(ex, "Pre-migration backup failed; continuing migration");
+        }
+    }
+
+    public async Task OptimizeAsync(CancellationToken ct = default)
+    {
+        if (!File.Exists(paths.DatabaseFile)) return;
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+            await db.Database.ExecuteSqlRawAsync("PRAGMA optimize;", ct);
+        }
+        catch (Exception ex) when (ex is SqliteException or InvalidOperationException)
+        {
+            logger.LogDebug(ex, "PRAGMA optimize skipped");
+        }
     }
 
     private static async Task<string?> ScalarAsync(SqliteConnection connection, string sql, CancellationToken ct)

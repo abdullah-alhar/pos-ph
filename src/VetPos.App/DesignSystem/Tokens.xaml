@@ -40,8 +40,8 @@
   <sys:Double x:Key="Height.ControlLarge">56</sys:Double>
   <sys:Double x:Key="Height.Pay">72</sys:Double>
   <sys:Double x:Key="Height.Row">56</sys:Double>
-  <sys:Double x:Key="Width.Sidebar">218</sys:Double>
-  <sys:Double x:Key="Width.SidebarCollapsed">72</sys:Double>
+  <sys:Double x:Key="Width.Sidebar">248</sys:Double>
+  <sys:Double x:Key="Width.SidebarCollapsed">84</sys:Double>
   <sys:Double x:Key="Width.TotalsPanel">360</sys:Double>
 
   <CornerRadius x:Key="Radius.Small">6</CornerRadius>

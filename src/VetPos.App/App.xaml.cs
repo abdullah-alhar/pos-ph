@@ -44,14 +44,17 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        var startupWatch = System.Diagnostics.Stopwatch.StartNew();
         var preview = e.Args is ["--startup-preview", var imagePath] ? imagePath : null;
-        // The loading window shows at once, so the shop never wonders whether VetPOS is opening.
+        if (SystemCheck.IsLowEndHardware()) Motion.LiteMode = true;
+        // The loading window shows at once (< 300 ms), so the shop never wonders whether VetPOS is opening.
         StartSplash? splash = null;
         try { splash = StartSplash.Show(); }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Windows.Markup.XamlParseException or NotSupportedException)
         {
             splash = null; // VetPOS still starts, just without the loading window
         }
+        var splashMs = startupWatch.ElapsedMilliseconds;
         base.OnStartup(e);
 
         if (preview is null)
@@ -95,37 +98,41 @@ public partial class App : Application
 
         try
         {
-            splash?.Status("Starting local services…", 1);
-            _host = BuildHost(preview is null ? e.Args : [], paths);
-            await _host.StartAsync();
+            splash?.Status("Starting services…", 1);
+            _host = await Task.Run(() => BuildHost(preview is null ? e.Args : [], paths));
+            await Task.Run(() => _host.StartAsync());
+            var hostMs = startupWatch.ElapsedMilliseconds;
 
             var addSampleData = e.Args.Contains("--sample-data", StringComparer.OrdinalIgnoreCase);
 #if DEBUG
             addSampleData = true;
 #endif
-            splash?.Status("Checking shop data…", 2);
+            splash?.Status("Opening database…", 2);
             var initializer = _host.Services.GetRequiredService<DatabaseInitializer>();
             var start = await Task.Run(() => initializer.InitializeAsync(addSampleData));
+            var dbMs = startupWatch.ElapsedMilliseconds;
             splash?.Status("Preparing sign-in…", 3);
             _host.Services.GetRequiredService<StartupInfo>().Database = start;
 
             var window = _host.Services.GetRequiredService<MainWindow>();
             MainWindow = window;
-            var logo = _host.Services.GetRequiredService<LogoService>();
-            if (preview is null) logo.RefreshShortcuts();
             var root = _host.Services.GetRequiredService<RootViewModel>();
             await root.StartAsync(); // theme is applied here, before the window shows
             ErrorHandling.Toasts = _host.Services.GetRequiredService<IToastService>();
             window.Show();
-            if (preview is null) _host.Services.GetRequiredService<UpdateService>().Start();
-            CloseSplash(splash, TimeSpan.FromMilliseconds(200));
+            CloseSplash(splash, TimeSpan.FromMilliseconds(120));
+            Log.Information("Startup timings: splash={SplashMs}ms, host={HostMs}ms, db={DbMs}ms, loginReady={TotalMs}ms (lite={Lite})",
+                splashMs, hostMs, dbMs, startupWatch.ElapsedMilliseconds, Motion.LiteMode);
             if (preview is not null)
             {
                 await StartupPreview.CaptureScreensAsync(window, root, _host.Services, preview);
                 Shutdown(0);
                 return;
             }
-            if (SystemCheck.Warning(paths) is { } warning)
+            var logo = _host.Services.GetRequiredService<LogoService>();
+            _host.Services.GetRequiredService<UpdateService>().Start(() => window.CanRunBackgroundUpdate);
+            await Dispatcher.InvokeAsync(() => logo.RefreshShortcuts(), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            if (await Task.Run(() => SystemCheck.Warning(paths)) is { } warning)
                 _host.Services.GetRequiredService<IToastService>().Show(warning, ToastKind.Warning);
         }
         catch (DatabaseDamagedException ex) when (preview is null)
@@ -263,6 +270,15 @@ public partial class App : Application
             if (_host is not null)
             {
                 _host.Services.GetService<UpdateService>()?.ApplyOnExit();
+                try
+                {
+                    _host.Services.GetService<VetPos.Data.Services.BackupService>()?.EnsureBackupOnCloseAsync().GetAwaiter().GetResult();
+                    _host.Services.GetService<DatabaseInitializer>()?.OptimizeAsync().GetAwaiter().GetResult();
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "Exit backup/optimize skipped");
+                }
                 _host.StopAsync(TimeSpan.FromSeconds(3)).GetAwaiter().GetResult();
                 _host.Dispose();
             }

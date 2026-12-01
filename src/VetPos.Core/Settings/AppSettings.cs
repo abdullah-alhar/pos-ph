@@ -94,6 +94,9 @@ public sealed record AppearanceSettings
 
     /// <summary>Sidebar with full names (true) or the slim icon bar (false, the default).</summary>
     public bool SidebarExpanded { get; init; }
+
+    /// <summary>Null = auto-detect weak hardware (<= 4 GB RAM or <= 2 CPU cores); true/false overrides.</summary>
+    public bool? LiteMode { get; init; }
 }
 
 public sealed record UpdateSettings

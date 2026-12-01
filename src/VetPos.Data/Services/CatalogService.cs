@@ -53,7 +53,8 @@ public sealed class CatalogService(IDbContextFactory<VetPosDbContext> dbFactory,
     public async Task<IReadOnlyList<ProductRow>> SearchAsync(string? text, bool includeInactive = false, int limit = 200, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var q = db.Products.AsNoTracking().Include(p => p.Category).Include(p => p.Batches).AsQueryable();
+        var categories = await db.Categories.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, ct);
+        var q = db.Products.AsNoTracking().Include(p => p.Batches.Where(b => b.QtyOnHand > 0)).AsQueryable();
         if (!includeInactive) q = q.Where(p => p.IsActive);
         var t = (text ?? "").Trim();
         if (t.Length > 0)
@@ -61,7 +62,7 @@ public sealed class CatalogService(IDbContextFactory<VetPosDbContext> dbFactory,
             // Exact barcode (main or extra) …
             var exactIds = (await db.Products.Where(p => p.Barcode == t).Select(p => p.Id)
                 .Concat(db.ProductBarcodes.Where(b => b.Code == t).Select(b => b.ProductId)).ToListAsync(ct)).ToHashSet();
-            // … or every word somewhere (start, middle or end) in the name, generic name, barcode or category.
+            // … or every word somewhere (start, middle or end) in the name, generic name, barcode or category (LEFT JOIN-safe via Any).
             var words = db.Products.AsNoTracking().Where(p => includeInactive || p.IsActive);
             var parts = t.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             foreach (var w in parts)
@@ -70,9 +71,13 @@ public sealed class CatalogService(IDbContextFactory<VetPosDbContext> dbFactory,
                 words = words.Where(p => EF.Functions.Like(p.Name, like, "\\")
                     || (p.GenericName != null && EF.Functions.Like(p.GenericName, like, "\\"))
                     || (p.Barcode != null && EF.Functions.Like(p.Barcode, like, "\\"))
-                    || EF.Functions.Like(p.Category!.Name, like, "\\"));
+                    || db.Categories.Any(c => c.Id == p.CategoryId && EF.Functions.Like(c.Name, like, "\\")));
             }
-            var candidates = await words.Select(p => new { p.Id, p.Name }).ToListAsync(ct);
+            var prefixLike = t.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
+            var prefixCandidates = await words.Where(p => EF.Functions.Like(p.Name, prefixLike, "\\"))
+                .Select(p => new { p.Id, p.Name }).Take(Math.Max(limit, 50)).ToListAsync(ct);
+            var candidates = await words.Select(p => new { p.Id, p.Name }).Take(Math.Max(limit * 4, 200)).ToListAsync(ct);
+            candidates.AddRange(prefixCandidates);
             if (exactIds.Count > 0)
             {
                 var exact = await db.Products.Where(p => (includeInactive || p.IsActive) && exactIds.Contains(p.Id))
@@ -86,10 +91,10 @@ public sealed class CatalogService(IDbContextFactory<VetPosDbContext> dbFactory,
                 .Take(limit).Select(p => p.Id).ToArray();
             if (orderedIds.Length == 0) return [];
             var found = await q.Where(p => orderedIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
-            return orderedIds.Where(found.ContainsKey).Select(id => Row(found[id])).ToList();
+            return orderedIds.Where(found.ContainsKey).Select(id => Row(found[id], categories)).ToList();
         }
         var list = await q.OrderBy(p => p.Name).Take(limit).ToListAsync(ct);
-        return list.Select(Row).ToList();
+        return list.Select(p => Row(p, categories)).ToList();
     }
 
     private static int Rank(string name, string text, string[] words)
@@ -114,9 +119,10 @@ public sealed class CatalogService(IDbContextFactory<VetPosDbContext> dbFactory,
     public async Task<ProductRow?> GetRowAsync(int id, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var product = await db.Products.AsNoTracking().Include(p => p.Category).Include(p => p.Batches)
+        var categories = await db.Categories.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, ct);
+        var product = await db.Products.AsNoTracking().Include(p => p.Batches.Where(b => b.QtyOnHand > 0))
             .SingleOrDefaultAsync(p => p.Id == id, ct);
-        return product is null ? null : Row(product);
+        return product is null ? null : Row(product, categories);
     }
 
     public async Task<ProductDetail?> GetAsync(int id, CancellationToken ct = default)
@@ -144,6 +150,7 @@ public sealed class CatalogService(IDbContextFactory<VetPosDbContext> dbFactory,
         if (codes.Count > 0)
         {
             var clash = await db.Products.Where(p => p.Id != input.Id && p.Barcode != null && codes.Contains(p.Barcode)).Select(p => p.Name)
+                // Intentional inner join: only existing products can conflict on a duplicate barcode.
                 .Union(db.ProductBarcodes.Where(b => b.ProductId != input.Id && codes.Contains(b.Code)).Join(db.Products, b => b.ProductId, p => p.Id, (b, p) => p.Name))
                 .FirstOrDefaultAsync(ct);
             if (clash is not null) throw new PosException($"That barcode is already used by \"{clash}\".");
@@ -301,8 +308,9 @@ public sealed class CatalogService(IDbContextFactory<VetPosDbContext> dbFactory,
     public async Task<IReadOnlyList<ProductRow>> LowStockAsync(CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var list = await LowStockProducts(db).Include(p => p.Category).Include(p => p.Batches).ToListAsync(ct);
-        return list.Select(Row).OrderBy(r => r.StockQty).ThenBy(r => r.Name).ToList();
+        var categories = await db.Categories.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, ct);
+        var list = await LowStockProducts(db).Include(p => p.Batches.Where(b => b.QtyOnHand > 0)).ToListAsync(ct);
+        return list.Select(p => Row(p, categories)).OrderBy(r => r.StockQty).ThenBy(r => r.Name).ToList();
     }
 
     /// <summary>Batches on hand that expire within <paramref name="days"/> days, including expired ones.</summary>
@@ -311,19 +319,22 @@ public sealed class CatalogService(IDbContextFactory<VetPosDbContext> dbFactory,
         var today = clock.Today;
         var limit = today.AddDays(days);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var rows = await db.StockBatches.AsNoTracking().Include(b => b.Product)
-            .Where(b => b.QtyOnHand > 0 && b.ExpiryDate != null && b.ExpiryDate <= limit && b.Product!.IsActive)
+        // Intentional filter: expiry alerts only show active products; batches still load safely without INNER JOIN.
+        var products = await db.Products.AsNoTracking().Where(p => p.IsActive).ToDictionaryAsync(p => p.Id, p => p.Name, ct);
+        var rows = await db.StockBatches.AsNoTracking()
+            .Where(b => b.QtyOnHand > 0 && b.ExpiryDate != null && b.ExpiryDate <= limit)
             .ToListAsync(ct);
-        return rows.Select(b => new ExpiryRow(b.ProductId, b.Product!.Name, b.Id, b.BatchNo, b.ExpiryDate!.Value, b.QtyOnHand,
+        return rows.Where(b => products.ContainsKey(b.ProductId))
+            .Select(b => new ExpiryRow(b.ProductId, products[b.ProductId], b.Id, b.BatchNo, b.ExpiryDate!.Value, b.QtyOnHand,
                 b.ExpiryDate.Value.DayNumber - today.DayNumber, b.CostPrice * b.QtyOnHand))
             .OrderBy(r => r.ExpiryDate).ThenBy(r => r.ProductName).ToList();
     }
 
-    private ProductRow Row(Product p)
+    private ProductRow Row(Product p, IReadOnlyDictionary<int, string> categories)
     {
         var today = clock.Today;
         var batches = p.Batches.Select(ToStock).ToList();
-        return new ProductRow(p.Id, p.Name, p.Barcode, p.Category?.Name ?? "", p.Unit, p.CostPrice, p.SellingPrice, p.StockQty,
+        return new ProductRow(p.Id, p.Name, p.Barcode, categories.GetValueOrDefault(p.CategoryId, ""), p.Unit, p.CostPrice, p.SellingPrice, p.StockQty,
             Fefo.SellableQty(batches, today), Fefo.ExpiredQty(batches, today), p.ReorderLevel,
             p.Batches.Where(b => b.QtyOnHand > 0 && b.ExpiryDate >= today).Min(b => b.ExpiryDate), p.TracksExpiry, p.IsActive,
             p.IsMedicine, p.GenericName);

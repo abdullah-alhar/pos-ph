@@ -15,9 +15,9 @@ namespace VetPos.AI;
 public sealed record ReceiptAnswer(ReceiptDesign Design, string Reply, IReadOnlyList<string> Changes);
 
 /// <summary>
-/// The AI in the bill editor: "make the total big", "add our WhatsApp QR at the bottom". The AI
-/// changes a working copy of the design through tools; the person sees it at once, can undo, and
-/// saves it themselves. Nothing is stored by the AI.
+/// The AI in the bill editor: "make the total big", "put logo left and shop name next to it".
+/// Respects the AI on/off setting, patches a COPY of the design, validates the result (rejecting
+/// empty or broken designs), and returns a proposal for Preview with Apply / Discard.
 /// </summary>
 public sealed class ReceiptAssistant(AiClient client, SettingsService settings, IAiKeyProtector keys, IDbContextFactory<VetPosDbContext> dbFactory)
 {
@@ -27,14 +27,16 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
     {
         request = (request ?? "").Trim();
         if (request.Length == 0) throw new PosException("Type what to change, e.g. \"make the total big\".");
-        var design = current.Clone();
-        var changes = new List<string>();
         var watch = Stopwatch.StartNew();
         string? reply = null, error = null;
         AiEndpoint? endpoint = null;
+        var changes = new List<string>();
         try
         {
+            // Check AI on/off setting BEFORE anything else.
             endpoint = await AiEndpoint.ResolveAsync(settings, keys, ct);
+
+            var design = current.Clone();
             var messages = new JsonArray
             {
                 new JsonObject { ["role"] = "system", ["content"] = SystemPrompt() },
@@ -63,10 +65,21 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
                     messages.Add(AiClient.ToolResult(call, result + "\n\nDesign now:\n" + Describe(design)));
                 }
             }
+            if (changes.Count > 0)
+            {
+                var check = ReceiptCheck.Validate(design);
+                if (!check.IsValid)
+                    throw new PosException($"That change would break your bill, so I did not apply it. ({check.Reason})");
+            }
             reply ??= changes.Count > 0 ? "Done." : "That needed too many steps. Please ask one change at a time.";
             return new ReceiptAnswer(design, reply, changes);
         }
         catch (AiUnavailableException ex)
+        {
+            error = ex.Message;
+            throw;
+        }
+        catch (PosException ex)
         {
             error = ex.Message;
             throw;
@@ -95,18 +108,22 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
 
     private static JsonObject Options() => new()
     {
-        ["text"] = Str("Text (left text for pair, label for signature). May contain fields like {bill_no}."),
+        ["text"] = Str("Text (left text for pair, text beside logo, or label for signature). May contain fields like {shop_name}, {bill_no}."),
         ["right"] = Str("Right text of a pair"),
         ["align"] = Enum("Position", "left", "center", "right"),
+        ["logo_layout"] = Enum("Logo layout", "logo-only", "logo-left-text-right", "logo-right-text-left", "logo-above-text"),
+        ["logo_size"] = Enum("Logo size", "small", "medium", "large"),
         ["bold"] = Bool("Bold"),
         ["size"] = Enum("Text size", "normal", "tall", "wide", "large"),
         ["underline"] = Bool("Underline"),
         ["invert"] = Bool("White letters on black"),
+        ["uppercase"] = Bool("All caps"),
         ["style"] = Enum("Line style", "dashed", "double", "dotted", "stars"),
         ["lines"] = new JsonObject { ["type"] = "integer", ["description"] = "Empty lines, 1–5" },
         ["layout"] = Enum("Items layout", "two-line", "one-line"),
         ["show_discounts"] = Bool("Items: show discounts and price changes"),
         ["show_barcode"] = Bool("Items: show barcodes"),
+        ["show_batch_expiry"] = Bool("Items: show batch and expiry"),
         ["numbered"] = Bool("Items: number them"),
         ["big_total"] = Bool("Totals: big TOTAL"),
         ["value"] = Str("QR code link or text"),
@@ -172,6 +189,8 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
                 var piece = Find(d, S("target"), out var err);
                 if (piece is null) return err!;
                 if (piece.Locked) return "error: that piece is locked by the owner";
+                if (piece.Type is PieceType.Items or PieceType.Totals && d.Pieces.Count(p => !p.Hidden && p.Type == piece.Type) <= 1)
+                    return $"error: cannot remove the last {piece.Type} piece";
                 d.Pieces.Remove(piece);
                 return $"Removed {ReceiptFields.Describe(piece)}";
             }
@@ -275,10 +294,24 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
                 case "text": p.Text = s; break;
                 case "right": p.Right = s; break;
                 case "align": if (!System.Enum.TryParse<PieceAlign>(s, true, out var al)) return "error: align is left, center or right"; p.Align = al; break;
+                case "logo_layout":
+                    p.LogoLayout = s.Replace("-", "", StringComparison.Ordinal).ToLowerInvariant() switch
+                    {
+                        "logolefttextright" => LogoLayout.LogoLeftTextRight,
+                        "logorighttextleft" => LogoLayout.LogoRightTextLeft,
+                        "logoabovetext" => LogoLayout.LogoAboveText,
+                        _ => LogoLayout.LogoOnly,
+                    };
+                    break;
+                case "logo_size":
+                    if (!System.Enum.TryParse<LogoSize>(s, true, out var ls)) return "error: logo_size is small, medium or large";
+                    p.LogoSize = ls;
+                    break;
                 case "bold": p.Bold = B(); break;
                 case "size": if (!System.Enum.TryParse<TextSize>(s, true, out var sz)) return "error: size is normal, tall, wide or large"; p.Size = sz; break;
                 case "underline": p.Underline = B(); break;
                 case "invert": p.Invert = B(); break;
+                case "uppercase": p.Uppercase = B(); break;
                 case "style":
                     p.Style = s.ToLowerInvariant() switch { "double" => DividerStyle.DoubleLine, "dotted" => DividerStyle.Dotted, "stars" => DividerStyle.Stars, _ => DividerStyle.Dashed };
                     break;
@@ -286,6 +319,7 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
                 case "layout": p.Layout = s.Contains("one", StringComparison.OrdinalIgnoreCase) ? ItemLayout.OneLine : ItemLayout.TwoLine; break;
                 case "show_discounts": p.ShowDiscounts = B(); break;
                 case "show_barcode": p.ShowBarcode = B(); break;
+                case "show_batch_expiry": p.ShowBatchExpiry = B(); break;
                 case "numbered": p.Numbered = B(); break;
                 case "big_total": p.BigTotal = B(); break;
                 case "value": p.Value = s; break;
@@ -309,6 +343,7 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
             var p = d.Pieces[i];
             sb.Append(CultureInfo.InvariantCulture, $"{i + 1}. id={p.Id} {p.Type.ToString().ToLowerInvariant()}");
             if (p.Type is PieceType.Text or PieceType.Pair or PieceType.Signature) sb.Append(CultureInfo.InvariantCulture, $" text=\"{p.Text}\"");
+            if (p.Type == PieceType.Logo) sb.Append(CultureInfo.InvariantCulture, $" logo_layout={p.LogoLayout.ToString().ToLowerInvariant()} text=\"{p.Text}\"");
             if (p.Type == PieceType.Pair) sb.Append(CultureInfo.InvariantCulture, $" right=\"{p.Right}\"");
             if (p.Type == PieceType.Text) sb.Append(CultureInfo.InvariantCulture, $" align={p.Align.ToString().ToLowerInvariant()} size={p.Size.ToString().ToLowerInvariant()}{(p.Bold ? " bold" : "")}{(p.Invert ? " invert" : "")}");
             if (p.Type == PieceType.Qr) sb.Append(CultureInfo.InvariantCulture, $" value=\"{p.Value}\"");
@@ -323,11 +358,12 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
         return sb.ToString();
     }
 
-    private static string SystemPrompt() => $"""
-        You edit the receipt design of a veterinary shop's point-of-sale. The receipt prints top to bottom on an 80 mm thermal printer and is a list of pieces.
-        Use the tools to make the change the person asks for, then reply with one or two short, friendly sentences saying what you changed.
-        Fields that can go in any text: {string.Join(", ", ReceiptFields.All.Keys.Select(k => "{" + k + "}"))}.
-        Target pieces by id when you can. Never remove the items or totals pieces unless asked clearly. Locked pieces cannot be changed.
+    private static string SystemPrompt() => $$"""
+        You edit the receipt design of a veterinary shop's point-of-sale. The receipt prints top to bottom on an 80 mm or 58 mm thermal printer and is a list of pieces.
+        Use the tools to patch only what the person asks for, then reply with one or two short, friendly sentences saying what you changed.
+        Fields that can go in any text: {{string.Join(", ", ReceiptFields.All.Keys.Select(k => "{" + k + "}"))}}.
+        Important layout rule: if the user asks to place the logo on the left and the shop name next to/beside it (or logo right and shop name on the left), update the Logo piece with logo_layout="logo-left-text-right" (or "logo-right-text-left") and text="{shop_name}", and remove any duplicate standalone "{shop_name}" line directly underneath it. Never put text above/below when "next to" or "beside" is requested.
+        Target pieces by id when you can. Never remove the items or totals pieces. Locked pieces cannot be changed.
         If the request is unclear, ask a short question instead of guessing. Reply in the language of the request.
         """;
 

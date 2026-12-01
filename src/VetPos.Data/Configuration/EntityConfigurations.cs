@@ -42,6 +42,8 @@ internal sealed class ProductConfig : IEntityTypeConfiguration<Product>
     {
         b.Property(x => x.Name).HasMaxLength(120).UseCollation("NOCASE");
         b.HasIndex(x => x.Name);
+        b.HasIndex(x => new { x.IsActive, x.Name });
+        b.HasIndex(x => new { x.IsActive, x.ReorderLevel, x.StockQty });
         b.Property(x => x.Barcode).HasMaxLength(40);
         b.HasIndex(x => x.Barcode).IsUnique().HasFilter("\"Barcode\" IS NOT NULL");
         b.HasIndex(x => x.CategoryId);
@@ -93,6 +95,7 @@ internal sealed class StockBatchConfig : IEntityTypeConfiguration<StockBatch>
     {
         b.Property(x => x.BatchNo).HasMaxLength(60);
         b.HasIndex(x => new { x.ProductId, x.ExpiryDate });
+        b.HasIndex(x => new { x.QtyOnHand, x.ExpiryDate });
         b.HasOne<GoodsReceiptLine>().WithMany().HasForeignKey(x => x.GoodsReceiptLineId);
         b.ToTable(t => t.HasCheckConstraint("CK_Batch_Qty", "\"QtyOnHand\" >= 0 AND \"QtyOnHand\" <= \"QtyReceived\""));
     }
@@ -117,6 +120,7 @@ internal sealed class SaleConfig : IEntityTypeConfiguration<Sale>
         b.HasIndex(x => x.ClientId).IsUnique();
         b.HasIndex(x => x.Number).IsUnique();
         b.HasIndex(x => x.CreatedAt);
+        b.HasIndex(x => new { x.Status, x.CreatedAt });
         b.HasIndex(x => new { x.CashierId, x.CreatedAt });
         b.Property(x => x.Note).HasMaxLength(300);
         b.Property(x => x.VoidReason).HasMaxLength(300);
@@ -233,5 +237,16 @@ internal sealed class BackupRecordConfig : IEntityTypeConfiguration<BackupRecord
         b.ToTable("Backups");
         b.Property(x => x.FileName).HasMaxLength(200);
         b.Property(x => x.Error).HasMaxLength(2000);
+    }
+}
+
+internal sealed class BillDesignVersionConfig : IEntityTypeConfiguration<BillDesignVersion>
+{
+    public void Configure(EntityTypeBuilder<BillDesignVersion> b)
+    {
+        b.ToTable("bill_design_history");
+        b.Property(x => x.Summary).HasMaxLength(200);
+        b.Property(x => x.DesignJson).HasMaxLength(500_000);
+        b.HasIndex(x => x.CreatedAt);
     }
 }

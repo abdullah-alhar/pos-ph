@@ -17,6 +17,7 @@ public enum AppTheme
 public sealed class ThemeManager
 {
     private ResourceDictionary? _accent;
+    private ResourceDictionary? _lite;
 
     /// <summary>The colour themes: name → (main colour, light tint, deep colour used for the loading screen).</summary>
     public static IReadOnlyList<AccentOption> Accents { get; } =
@@ -31,6 +32,8 @@ public sealed class ThemeManager
     ];
 
     public string Accent { get; private set; } = "Teal";
+
+    public bool LiteMode { get; private set; }
 
     public event EventHandler? Changed;
 
@@ -92,6 +95,29 @@ public sealed class ThemeManager
         var brand = B(side);
         d["Brush.Brand"] = brand;
         return d;
+    }
+
+    /// <summary>Turns off drop shadows across sheets, dialogs and previews in Lite mode.</summary>
+    public void ApplyLiteMode(bool lite)
+    {
+        LiteMode = lite;
+        var merged = Application.Current?.Resources.MergedDictionaries;
+        if (merged is null) return;
+        if (_lite is not null)
+        {
+            merged.Remove(_lite);
+            _lite = null;
+        }
+        if (lite)
+        {
+            _lite = new ResourceDictionary
+            {
+                ["Shadow.Card"] = null,
+                ["Shadow.Sheet"] = null,
+            };
+            merged.Add(_lite);
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Light / dark was removed; kept as a no-op for old shortcuts.</summary>

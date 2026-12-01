@@ -1,6 +1,6 @@
 namespace VetPos.Printing;
 
-/// <summary>Ready-made designs to start from (same set as the old ShopPOS Receipt Studio).</summary>
+/// <summary>Ready-made receipt designs.</summary>
 public static class ReceiptTemplates
 {
     public static readonly IReadOnlyList<(string Name, string Hint, Func<ReceiptDesign> Build)> All =
@@ -9,6 +9,8 @@ public static class ReceiptTemplates
         ("Compact", "Short and paper-saving, one line per item", Compact),
         ("Minimal", "Only the shop name, items and the total", Minimal),
         ("Modern", "Big shop name, two-column details, highlighted thank-you and a WhatsApp QR", Modern),
+        ("Big and clear", "Large text and extra spacing for easy reading", BigAndClear),
+        ("Pharmacy (batch + expiry)", "Shows medicine batch number and expiry date under each item", Pharmacy),
     ];
 
     private static ReceiptPiece Text(string text, PieceAlign align = PieceAlign.Center, bool bold = false, TextSize size = TextSize.Normal,
@@ -99,6 +101,45 @@ public static class ReceiptTemplates
             new ReceiptPiece { Type = PieceType.Qr, Value = "https://wa.me/94771234567", QrSize = QrSize.Small },
             Text("Chat with us on WhatsApp"),
             Of(PieceType.Barcode),
+        ],
+    };
+
+    public static ReceiptDesign BigAndClear() => new()
+    {
+        Pieces =
+        [
+            new ReceiptPiece { Type = PieceType.Logo, LogoLayout = LogoLayout.LogoLeftTextRight, Text = "{shop_name}", Bold = true, Size = TextSize.Tall },
+            Text("{shop_address}"),
+            Text("Tel: {shop_phone}"),
+            Line(DividerStyle.DoubleLine),
+            Pair("Bill: {bill_no}", "{day}"),
+            Line(),
+            new ReceiptPiece { Type = PieceType.Items, Numbered = true, ItemsFontSize = TextSize.Tall },
+            Line(),
+            new ReceiptPiece { Type = PieceType.Totals, BigTotal = true },
+            Of(PieceType.Payments),
+            Line(DividerStyle.DoubleLine),
+            Text("{footer}", bold: true, size: TextSize.Tall),
+        ],
+    };
+
+    public static ReceiptDesign Pharmacy() => new()
+    {
+        Pieces =
+        [
+            new ReceiptPiece { Type = PieceType.Logo, LogoLayout = LogoLayout.LogoLeftTextRight, Text = "{shop_name}\n{shop_address}\nTel: {shop_phone}", Bold = true },
+            Line(),
+            Pair("Bill: {bill_no}", "{date}"),
+            Pair("Cashier: {cashier}", ""),
+            Line(),
+            new ReceiptPiece { Type = PieceType.Items, Numbered = true, ShowBatchExpiry = true, ShowDiscounts = true },
+            Line(),
+            Of(PieceType.Totals),
+            Of(PieceType.Payments),
+            Of(PieceType.ItemCount),
+            Of(PieceType.Barcode),
+            Text("{footer}", bold: true),
+            Text("Please check medicine expiry and dosage instructions."),
         ],
     };
 }

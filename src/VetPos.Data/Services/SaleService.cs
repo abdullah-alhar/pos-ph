@@ -264,11 +264,14 @@ public sealed class SaleService(IDbContextFactory<VetPosDbContext> dbFactory, Sh
     public async Task<SaleView?> GetAsync(int saleId, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var s = await db.Sales.AsNoTracking().Include(x => x.Cashier).Include(x => x.Lines).Include(x => x.Payments)
+        // Load lines/payments via LEFT JOIN (collection navigations) and look up cashier separately
+        // so a missing/deleted user row never hides a saved bill.
+        var s = await db.Sales.AsNoTracking().Include(x => x.Lines).Include(x => x.Payments)
             .SingleOrDefaultAsync(x => x.Id == saleId, ct);
         if (s is null) return null;
-        var voidedBy = s.VoidedById is { } v ? await db.Users.Where(u => u.Id == v).Select(u => u.FullName).SingleOrDefaultAsync(ct) : null;
-        return new SaleView(s.Id, s.Number, s.Status, clock.ToLocal(s.CreatedAt), s.Cashier?.FullName ?? "", s.Subtotal, s.LineDiscountTotal,
+        var cashierName = await db.Users.AsNoTracking().Where(u => u.Id == s.CashierId).Select(u => u.FullName).SingleOrDefaultAsync(ct) ?? "";
+        var voidedBy = s.VoidedById is { } v ? await db.Users.AsNoTracking().Where(u => u.Id == v).Select(u => u.FullName).SingleOrDefaultAsync(ct) : null;
+        return new SaleView(s.Id, s.Number, s.Status, clock.ToLocal(s.CreatedAt), cashierName, s.Subtotal, s.LineDiscountTotal,
             s.BillDiscountType, s.BillDiscountValue, s.BillDiscountAmount, s.Total, s.Paid, s.Change, s.CostTotal, s.Note,
             s.Lines.OrderBy(l => l.LineNo).Select(l => new SaleLineView(l.LineNo, l.ProductName, l.Barcode, l.Qty, l.ListPrice, l.UnitPrice,
                 l.DiscountType, l.DiscountValue, l.DiscountAmount, l.LineTotal, l.CostTotal, l.ProductId)).ToList(),
@@ -290,16 +293,38 @@ public sealed class SaleService(IDbContextFactory<VetPosDbContext> dbFactory, Sh
         return await db.Sales.Where(s => s.CashierId == cashierId).OrderByDescending(s => s.Id).Select(s => (int?)s.Id).FirstOrDefaultAsync(ct);
     }
 
-    public async Task<IReadOnlyList<BillRow>> ListAsync(DateOnly from, DateOnly to, string? search = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<BillRow>> ListAsync(DateOnly from, DateOnly to, string? search = null, int take = 200, int skip = 0, CancellationToken ct = default)
     {
         var (fromUtc, toUtc) = clock.Range(from, to);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var q = db.Sales.AsNoTracking().Include(s => s.Cashier).Include(s => s.Lines).Include(s => s.Payments)
-            .Where(s => s.CreatedAt >= fromUtc && s.CreatedAt < toUtc);
-        if (int.TryParse(search?.Trim().TrimStart('#'), out var n)) q = db.Sales.AsNoTracking().Include(s => s.Cashier).Include(s => s.Lines).Include(s => s.Payments).Where(s => s.Number == n);
-        var rows = await q.OrderByDescending(s => s.Id).Take(2000).ToListAsync(ct);
-        return rows.Select(s => new BillRow(s.Id, s.Number, clock.ToLocal(s.CreatedAt), s.Cashier?.FullName ?? "", s.Lines.Sum(l => l.Qty), s.Total,
-            string.Join(" + ", s.Payments.Select(p => MethodName(p.Method)).Distinct()), s.Status)).ToList();
+        IQueryable<Sale> q = db.Sales.AsNoTracking().Where(s => s.CreatedAt >= fromUtc && s.CreatedAt < toUtc);
+        if (int.TryParse(search?.Trim().TrimStart('#'), out var n)) q = db.Sales.AsNoTracking().Where(s => s.Number == n);
+        var rows = await q.OrderByDescending(s => s.Id).Skip(Math.Max(0, skip)).Take(Math.Clamp(take, 1, 2000))
+            .Select(s => new
+            {
+                s.Id,
+                s.Number,
+                s.CreatedAt,
+                s.CashierId,
+                s.Total,
+                s.Status,
+                Units = s.Lines.Sum(l => (int?)l.Qty) ?? 0,
+                Methods = s.Payments.Select(p => p.Method).ToList(),
+            })
+            .ToListAsync(ct);
+        var cashierIds = rows.Select(r => r.CashierId).Distinct().ToList();
+        var cashiers = cashierIds.Count == 0
+            ? new Dictionary<int, string>()
+            : await db.Users.AsNoTracking().Where(u => cashierIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName, ct);
+        return rows.Select(s => new BillRow(
+            s.Id,
+            s.Number,
+            clock.ToLocal(s.CreatedAt),
+            cashiers.GetValueOrDefault(s.CashierId, ""),
+            s.Units,
+            s.Total,
+            string.Join(" + ", s.Methods.Select(MethodName).Distinct()),
+            s.Status)).ToList();
     }
 
     public static string MethodName(PaymentMethod m) => m switch

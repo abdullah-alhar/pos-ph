@@ -1,7 +1,6 @@
 using System.IO;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Velopack;
 using Velopack.Sources;
@@ -12,74 +11,52 @@ using VetPos.Data.Services;
 
 namespace VetPos.App.Infrastructure;
 
+public enum UpdateState
+{
+    None,
+    Downloading,
+    Ready,
+    Failed,
+}
+
 /// <summary>
-/// Keeps the shop on the newest version without anyone having to look for it. A new version
-/// published to the built-in update source (or the folder / web address set by the installer) is found
-/// in the background, downloaded quietly, and then the app shows "Update ready". Restart now makes a
-/// backup and restarts into it; otherwise it installs by itself the next time VetPOS closes.
+/// Keeps the shop on the newest version quietly in the background. After login, checks 10 seconds
+/// later (and then every 2 hours when the till is idle), downloads and verifies in the background,
+/// and shows a calm top-bar message after login: "Update ready. Restart when you finish work."
+/// Failures are written to the log and never shown to the cashier.
 /// </summary>
 public sealed partial class UpdateService(SettingsService settings, BackupService backups, ILogger<UpdateService> logger) : ObservableObject
 {
     private UpdateManager? _manager;
     private UpdateInfo? _pending;
     private DispatcherTimer? _timer;
+    private long _nextAutomaticCheck;
+    private bool _automaticOperation;
+    private bool _interruptedByActivity;
+    private bool _signedIn;
+    private Func<bool>? _canRunInBackground;
     private CancellationTokenSource? _operation;
     private Task<UpdateInfo?>? _feedCheck;
     private string? _feedSource;
-    [ObservableProperty] private bool _isRestarting;
     private bool _backedUpForExit;
-    private bool _skipAutomaticChecks;
 
-    public bool NeedsExitBackup => _pending is not null && !IsRestarting && !_backedUpForExit;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowProgress), nameof(ShowBackgroundProgress))]
-    private bool _isWorking;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowProgress), nameof(ShowBackgroundProgress))]
-    private bool _isBackgrounded;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowProgress), nameof(ShowBackgroundProgress))]
-    private bool _isSkipping;
-
-    public bool ShowProgress => IsWorking && !IsBackgrounded && !IsSkipping;
-    public bool ShowBackgroundProgress => IsWorking && IsBackgrounded && !IsSkipping;
-
+    [ObservableProperty] private UpdateState _state = UpdateState.None;
+    [ObservableProperty] private bool _isRestarting;
+    [ObservableProperty] private bool _isWorking;
     [ObservableProperty] private bool _isIndeterminate;
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BackgroundProgressLabel))]
-    private int _progress;
+    [ObservableProperty] private int _progress;
+    [ObservableProperty] private string _status = "Updates are checked automatically in the background.";
 
-    public string BackgroundProgressLabel => Progress is > 0 and < 100 ? $"Update · {Progress}%" : "Update progress";
-    [ObservableProperty] private string _status = "Updates are checked automatically.";
-
-    private void Cancel() => _operation?.Cancel();
-
-    [RelayCommand]
-    private void RunInBackground() => IsBackgrounded = true;
-
-    [RelayCommand]
-    private void ShowUpdateProgress() => IsBackgrounded = false;
-
-    [RelayCommand]
-    private void SkipUpdate()
-    {
-        if (_operation is null || IsSkipping) return;
-        _skipAutomaticChecks = true;
-        IsSkipping = true;
-        Status = "Update skipped. Check for updates when you’re ready.";
-        Cancel();
-    }
-
-    /// <summary>The downloaded version waiting for a restart, e.g. "0.5.0"; null when none.</summary>
+    /// <summary>The downloaded version waiting for a restart, e.g. "1.0.3"; null when none.</summary>
     [ObservableProperty] private string? _readyVersion;
 
     /// <summary>Hidden by "Later" until the next version.</summary>
     [ObservableProperty] private bool _dismissed;
 
+    public bool NeedsExitBackup => _pending is not null && !IsRestarting && !_backedUpForExit;
     public string CurrentVersion { get; } = App.Version;
+
+    private void Cancel() => _operation?.Cancel();
 
     public static UpdateManager CreateManager(string? source)
     {
@@ -92,45 +69,75 @@ public sealed partial class UpdateService(SettingsService settings, BackupServic
         return new UpdateManager(src);
     }
 
-    /// <summary>First check shortly after the main window opens, then every 2 hours.</summary>
-    public void Start()
+    public void Start(Func<bool> canRunInBackground)
     {
+        _canRunInBackground = canRunInBackground;
         if (_timer is not null) return;
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+        ScheduleAutomaticCheck(TimeSpan.FromHours(2));
+        _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(5) };
         _timer.Tick += async (_, _) =>
         {
-            _timer.Interval = TimeSpan.FromHours(2);
+            if (!_signedIn || _canRunInBackground is null) return;
+            if (!_canRunInBackground())
+            {
+                if (_automaticOperation && !_interruptedByActivity && _operation is { IsCancellationRequested: false })
+                {
+                    _interruptedByActivity = true;
+                    ScheduleAutomaticCheck(TimeSpan.FromMinutes(5));
+                    Cancel();
+                }
+                return;
+            }
+
+            if (IsWorking || IsRestarting || ReadyVersion is not null || Environment.TickCount64 < _nextAutomaticCheck) return;
+
+            ScheduleAutomaticCheck(TimeSpan.FromHours(2));
             await ErrorHandling.Quietly(async () =>
             {
-                var s = await settings.GetAsync<UpdateSettings>(UpdateSettings.Key);
-                if (s.CheckOnStart) await CheckAsync(quiet: true);
+                var s = await Task.Run(() => settings.GetAsync<UpdateSettings>(UpdateSettings.Key));
+                if (s.CheckOnStart && _canRunInBackground()) await CheckAsync(quiet: true);
+                else if (s.CheckOnStart) ScheduleAutomaticCheck(TimeSpan.FromMinutes(2));
             }, "update check");
         };
         _timer.Start();
     }
 
+    /// <summary>Schedules the first background update check 10 seconds after login.</summary>
+    public void NotifySignedIn()
+    {
+        _signedIn = true;
+        if (ReadyVersion is null && !IsWorking)
+            ScheduleAutomaticCheck(TimeSpan.FromSeconds(10));
+    }
+
+    public void NotifySignedOut() => _signedIn = false;
+
+    private void ScheduleAutomaticCheck(TimeSpan delay) =>
+        _nextAutomaticCheck = Environment.TickCount64 + (long)delay.TotalMilliseconds;
+
     public async Task CheckAsync(bool quiet)
     {
-        if ((quiet && _skipAutomaticChecks) || IsRestarting) return;
+        if (IsRestarting) return;
         if (IsWorking)
         {
-            if (!quiet) ShowUpdateProgress();
+            if (!quiet && !_interruptedByActivity) _automaticOperation = false;
             return;
         }
-        _skipAutomaticChecks = false;
-        IsBackgrounded = false;
+        _automaticOperation = quiet;
+        _interruptedByActivity = false;
         using var operation = new CancellationTokenSource();
         _operation = operation;
         IsWorking = IsIndeterminate = true;
         Progress = 0;
-        Status = "Checking for updates…";
+        if (!quiet) Status = "Checking for updates…";
         try
         {
-            var source = (await settings.GetAsync<UpdateSettings>(UpdateSettings.Key, operation.Token)).Source;
+            var source = (await Task.Run(() => settings.GetAsync<UpdateSettings>(UpdateSettings.Key, operation.Token), operation.Token)).Source;
             var manager = await Task.Run(() => CreateManager(source), operation.Token);
             if (!manager.IsInstalled)
             {
-                Status = "Updates are available in the installed copy of VetPOS.";
+                if (!quiet) Status = "Updates are available in the installed copy of VetPOS.";
+                State = ReadyVersion is null ? UpdateState.None : UpdateState.Ready;
                 return;
             }
 
@@ -138,7 +145,6 @@ public sealed partial class UpdateService(SettingsService settings, BackupServic
             {
                 _feedSource = source;
                 _feedCheck = Task.Run(async () => await manager.CheckForUpdatesAsync());
-                // Observe failures even if the UI times out before the feed responds.
                 _ = _feedCheck.ContinueWith(task =>
                     logger.LogDebug(task.Exception, "Update feed request failed"),
                     CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
@@ -147,7 +153,9 @@ public sealed partial class UpdateService(SettingsService settings, BackupServic
             operation.Token.ThrowIfCancellationRequested();
             if (update is null)
             {
-                Status = ReadyVersion is { } ready ? $"VetPOS {ready} is ready to install." : $"VetPOS {CurrentVersion} is up to date.";
+                State = ReadyVersion is null ? UpdateState.None : UpdateState.Ready;
+                if (!quiet)
+                    Status = ReadyVersion is not null ? "Update ready. Restart when you finish work." : $"VetPOS {CurrentVersion} is up to date.";
                 return;
             }
 
@@ -155,22 +163,26 @@ public sealed partial class UpdateService(SettingsService settings, BackupServic
             var previousVersion = ReadyVersion;
             if (version != previousVersion)
             {
-                Status = $"Downloading VetPOS {version}…";
+                State = UpdateState.Downloading;
+                if (!quiet) Status = $"Downloading VetPOS {version}…";
                 using var download = CancellationTokenSource.CreateLinkedTokenSource(operation.Token);
                 download.CancelAfter(TimeSpan.FromMinutes(3));
-                var dispatcher = System.Windows.Application.Current.Dispatcher;
+                var dispatcher = System.Windows.Application.Current?.Dispatcher;
                 await Task.Run(() => manager.DownloadUpdatesAsync(update, percent =>
                 {
-                    if (percent <= 0) return;
+                    if (percent <= 0 || dispatcher is null) return;
                     download.CancelAfter(TimeSpan.FromMinutes(3));
                     _ = dispatcher.InvokeAsync(() =>
                     {
                         if (_operation != operation || operation.IsCancellationRequested) return;
                         IsIndeterminate = percent >= 100;
                         Progress = Math.Clamp(percent, 0, 100);
-                        Status = percent >= 100
-                            ? $"Verifying VetPOS {version}…"
-                            : $"Downloading VetPOS {version} · {Progress}%";
+                        if (!quiet)
+                        {
+                            Status = percent >= 100
+                                ? $"Verifying VetPOS {version}…"
+                                : $"Downloading VetPOS {version} · {Progress}%";
+                        }
                     }, DispatcherPriority.Background);
                 }, download.Token), download.Token);
                 operation.Token.ThrowIfCancellationRequested();
@@ -179,28 +191,34 @@ public sealed partial class UpdateService(SettingsService settings, BackupServic
                 _backedUpForExit = false;
                 ReadyVersion = version;
             }
+            State = UpdateState.Ready;
             if (!quiet || version != previousVersion) Dismissed = false;
-            Status = $"VetPOS {version} is ready to install.";
+            Status = "Update ready. Restart when you finish work.";
         }
         catch (Exception) when (operation.IsCancellationRequested)
         {
-            if (!IsSkipping) Status = "Update cancelled. You can check again any time.";
+            if (!quiet)
+                Status = _interruptedByActivity
+                    ? "The update will retry when the till is idle."
+                    : "Update cancelled. You can check again any time.";
         }
         catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
         {
             logger.LogWarning(ex, "Update timed out");
-            Status = "The update took too long. Check your connection and try again.";
+            State = ReadyVersion is null ? UpdateState.Failed : UpdateState.Ready;
+            if (!quiet) Status = "The update took too long. Check your connection and try again.";
         }
         catch (Exception ex)
         {
             logger.LogWarning(ex, "Update check or download failed (quiet={Quiet})", quiet);
-            Status = "Could not check or download the update. Check your connection and try again.";
+            State = ReadyVersion is null ? UpdateState.Failed : UpdateState.Ready;
+            if (!quiet) Status = "Could not check or download the update. Check your connection and try again.";
         }
         finally
         {
             _operation = null;
+            _automaticOperation = false;
             IsWorking = IsIndeterminate = false;
-            IsSkipping = false;
         }
     }
 
@@ -247,6 +265,7 @@ public sealed partial class UpdateService(SettingsService settings, BackupServic
     /// <summary>Apply on exit only after a verified backup.</summary>
     public void ApplyOnExit()
     {
+        _timer?.Stop();
         Cancel();
         if (_manager is null || _pending is null || IsRestarting || !_backedUpForExit) return;
         try

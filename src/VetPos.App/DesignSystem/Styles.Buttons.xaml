@@ -5,12 +5,12 @@
     <ResourceDictionary Source="Tokens.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-  <!-- Keyboard focus: a clear 2 px accent ring outside the control (the cashier works by keyboard). -->
+  <!-- Keyboard focus: a clear 3 px accent ring outside the control (the cashier works by keyboard). -->
   <Style x:Key="FocusRing">
     <Setter Property="Control.Template">
       <Setter.Value>
         <ControlTemplate>
-          <Border Margin="-3" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource Brush.Accent}" SnapsToDevicePixels="True" />
+          <Border Margin="-4" CornerRadius="10" BorderThickness="3" BorderBrush="{DynamicResource Brush.Accent}" SnapsToDevicePixels="True" />
         </ControlTemplate>
       </Setter.Value>
     </Setter>

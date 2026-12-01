@@ -76,14 +76,14 @@
       </Border.Style>
       <Border.Resources>
         <Style x:Key="RailButton" TargetType="Button">
-          <Setter Property="Focusable" Value="False" />
+          <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
           <Setter Property="Cursor" Value="Hand" />
           <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarMuted}" />
           <Setter Property="HorizontalContentAlignment" Value="Center" />
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="Button">
-                <Border x:Name="Root" MinHeight="38" Margin="8,2" Padding="10,0" CornerRadius="7" Background="Transparent">
+                <Border x:Name="Root" MinHeight="52" Margin="8,2" Padding="10,4" CornerRadius="8" Background="Transparent">
                   <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                 </Border>
                 <ControlTemplate.Triggers>
@@ -102,7 +102,7 @@
           </Style.Triggers>
         </Style>
         <Style x:Key="RailLabel" TargetType="TextBlock">
-          <Setter Property="Margin" Value="14,0,0,0" />
+          <Setter Property="Margin" Value="12,0,0,0" />
           <Setter Property="FontSize" Value="{StaticResource FontSize.Nav}" />
           <Setter Property="VerticalAlignment" Value="Center" />
           <Setter Property="Visibility" Value="{Binding DataContext.Collapsed, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
@@ -111,9 +111,9 @@
       <DockPanel>
         <!-- Shop logo + name -->
         <Button DockPanel.Dock="Top" Style="{StaticResource RailButton}" Command="{Binding GoHomeCommand}"
-                ToolTip="Home (Ctrl+0)" AutomationProperties.Name="Home" Margin="0,10,0,6">
+                ToolTip="Home (Ctrl+0)" AutomationProperties.Name="Home" Margin="0,10,0,4">
           <StackPanel Orientation="Horizontal">
-            <Border Width="42" Height="42" CornerRadius="8" Background="White" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1" Padding="5">
+            <Border Width="40" Height="40" CornerRadius="8" Background="White" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1" Padding="4">
               <Grid>
                 <Image Source="/VetPOS;component/Assets/vetpos-256.png" Visibility="{Binding ShopLogo, Converter={StaticResource NullToVisible}}" />
                 <Image Source="{Binding ShopLogo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
@@ -122,54 +122,39 @@
             <TextBlock Text="VetPOS" Style="{StaticResource RailLabel}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Brush.SidebarText}" />
           </StackPanel>
         </Button>
-        <Button DockPanel.Dock="Top" Style="{StaticResource RailButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Find products, bills and screens (Ctrl+K)" AutomationProperties.Name="Search" Margin="0,0,0,6">
+        <Button DockPanel.Dock="Top" Style="{StaticResource RailButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Find products, bills and screens (Ctrl+K)" AutomationProperties.Name="Search" Margin="0,0,0,4">
           <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE721;" FontFamily="{StaticResource Font.Icons}" FontSize="17" Width="24" TextAlignment="Center" VerticalAlignment="Center" />
+            <TextBlock Text="&#xE721;" FontFamily="{StaticResource Font.Icons}" FontSize="28" Width="32" TextAlignment="Center" VerticalAlignment="Center" />
             <TextBlock Text="Search" Style="{StaticResource RailLabel}" />
           </StackPanel>
         </Button>
 
-        <!-- Bottom: notifications, AI, me, expand -->
+        <!-- Bottom: notifications, user, expand/collapse -->
         <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
           <Border Height="1" Background="{DynamicResource Brush.SidebarLine}" Margin="16,0,16,8" />
-          <Button Style="{StaticResource RailButton}" Command="{Binding Updates.ShowUpdateProgressCommand}"
-                  ToolTip="{Binding Updates.Status}" AutomationProperties.Name="{Binding Updates.Status}"
-                  Visibility="{Binding Updates.ShowBackgroundProgress, Converter={StaticResource BoolToVisibility}}">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Text="&#xE896;" FontFamily="{StaticResource Font.Icons}" FontSize="17" Width="24" TextAlignment="Center"
-                         Foreground="{DynamicResource Brush.AccentText}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding Updates.BackgroundProgressLabel}" Style="{StaticResource RailLabel}" />
-            </StackPanel>
-          </Button>
-          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications">
+          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications" AutomationProperties.Name="Notifications">
             <Grid>
               <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="17" Width="24" TextAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="28" Width="32" TextAlignment="Center" VerticalAlignment="Center" />
                 <TextBlock Text="Notifications" Style="{StaticResource RailLabel}" />
               </StackPanel>
-              <Border CornerRadius="8" MinWidth="16" Height="16" Padding="4,0" Background="{DynamicResource Brush.Danger}" HorizontalAlignment="Left" VerticalAlignment="Top"
-                      Margin="11,-8,0,0" Visibility="{Binding NoticeCount, Converter={StaticResource PositiveToVisible}}">
-                <TextBlock Text="{Binding NoticeCount}" FontSize="13" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Border CornerRadius="8" MinWidth="18" Height="18" Padding="4,0" Background="{DynamicResource Brush.Danger}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                      Margin="16,-4,0,0" Visibility="{Binding NoticeCount, Converter={StaticResource PositiveToVisible}}">
+                <TextBlock Text="{Binding NoticeCount}" FontSize="12" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
             </Grid>
           </Button>
-          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleAssistantCommand}" ToolTip="Ask AI (Ctrl+J)">
+          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleUserMenuCommand}" ToolTip="{Binding Session.User.FullName}" AutomationProperties.Name="User menu" Margin="0,2,0,0">
             <StackPanel Orientation="Horizontal">
-              <Path Style="{StaticResource AiSpark}" Width="24" Height="24" Fill="{DynamicResource Brush.SidebarPrimary}" />
-              <TextBlock Text="Ask AI" Style="{StaticResource RailLabel}" />
-            </StackPanel>
-          </Button>
-          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleUserMenuCommand}" ToolTip="{Binding Session.User.FullName}" Margin="0,2,0,0">
-            <StackPanel Orientation="Horizontal">
-              <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource Brush.SidebarPrimary}" Margin="-6,0,0,0">
+              <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource Brush.SidebarPrimary}">
                 <TextBlock Text="{Binding Session.Initials}" FontWeight="SemiBold" FontSize="13" Foreground="White"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{Binding Session.User.FullName}" Style="{StaticResource RailLabel}" Margin="10,0,0,0" Foreground="{DynamicResource Brush.SidebarText}"
-                         TextTrimming="CharacterEllipsis" MaxWidth="130" />
+              <TextBlock Text="{Binding Session.User.FullName}" Style="{StaticResource RailLabel}" Foreground="{DynamicResource Brush.SidebarText}"
+                         TextTrimming="CharacterEllipsis" MaxWidth="150" />
             </StackPanel>
           </Button>
-          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleSidebarCommand}" Margin="0,2,0,0">
+          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleSidebarCommand}" AutomationProperties.Name="Toggle sidebar width" Margin="0,2,0,0">
             <Button.ToolTip>
               <TextBlock>
                 <TextBlock.Style>
@@ -183,7 +168,7 @@
               </TextBlock>
             </Button.ToolTip>
             <StackPanel Orientation="Horizontal">
-              <TextBlock FontFamily="{StaticResource Font.Icons}" FontSize="18" Width="26" TextAlignment="Center" VerticalAlignment="Center">
+              <TextBlock FontFamily="{StaticResource Font.Icons}" FontSize="28" Width="32" TextAlignment="Center" VerticalAlignment="Center">
                 <TextBlock.Style>
                   <Style TargetType="TextBlock">
                     <Setter Property="Text" Value="&#xE76B;" />
@@ -198,21 +183,21 @@
           </Button>
         </StackPanel>
 
-        <!-- Pages -->
-        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False"
+        <!-- Pages (min 52 px rows, 28 px+ icons, label + shortcut) -->
+        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" Padding="0"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
           <ListBox.ItemContainerStyle>
             <Style TargetType="ListBoxItem">
-              <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+              <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
               <Setter Property="Cursor" Value="Hand" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarMuted}" />
               <Setter Property="Template">
                 <Setter.Value>
                   <ControlTemplate TargetType="ListBoxItem">
-                    <Grid Margin="0,3">
-                      <Border x:Name="Mark" Width="4" Height="30" CornerRadius="0,2,2,0" HorizontalAlignment="Left" Background="{DynamicResource Brush.Accent}" Visibility="Hidden" />
-                      <Border x:Name="Root" Margin="8,0" CornerRadius="7" Background="Transparent">
-                        <ContentPresenter />
+                    <Grid Margin="0,2" MinHeight="52">
+                      <Border x:Name="Mark" Width="4" Height="32" CornerRadius="0,2,2,0" HorizontalAlignment="Left" Background="{DynamicResource Brush.Accent}" Visibility="Hidden" />
+                      <Border x:Name="Root" Margin="8,0" CornerRadius="8" Background="Transparent" MinHeight="52">
+                        <ContentPresenter VerticalAlignment="Center" />
                       </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -235,22 +220,38 @@
           <ListBox.ItemTemplate>
             <DataTemplate DataType="{x:Type shell:NavItem}">
               <Grid ToolTip="{Binding Shortcut}">
-                <StackPanel x:Name="Narrow" Margin="2,5" HorizontalAlignment="Center">
-                  <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="18"
-                             HorizontalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
-                  <TextBlock Text="{Binding ShortTitle}" FontSize="11" Margin="0,2,0,0" HorizontalAlignment="Center"
+                <StackPanel x:Name="Narrow" Margin="2,6" HorizontalAlignment="Center">
+                  <Grid Width="30" Height="30" HorizontalAlignment="Center">
+                    <TextBlock x:Name="NarrowGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="28"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                    <Path x:Name="NarrowAi" Style="{StaticResource AiSpark}" Width="28" Height="28"
+                          Fill="{DynamicResource Brush.SidebarPrimary}" Visibility="Collapsed" />
+                  </Grid>
+                  <TextBlock Text="{Binding ShortTitle}" FontSize="12" Margin="0,3,0,0" HorizontalAlignment="Center"
                              Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
                 </StackPanel>
-                <DockPanel x:Name="Wide" Margin="12,9" Visibility="Collapsed">
-                  <TextBlock DockPanel.Dock="Right" Text="{Binding Shortcut}" FontSize="12" Margin="5,0,0,0" VerticalAlignment="Center"
+                <DockPanel x:Name="Wide" Margin="10,6" Visibility="Collapsed">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Shortcut}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
                              Foreground="{DynamicResource Brush.SidebarMuted}" />
-                  <TextBlock DockPanel.Dock="Left" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="17" Width="26" VerticalAlignment="Center"
-                             Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
-                  <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                  <Grid DockPanel.Dock="Left" Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="WideGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="28"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                    <Path x:Name="WideAi" Style="{StaticResource AiSpark}" Width="28" Height="28"
+                          Fill="{DynamicResource Brush.SidebarPrimary}" Visibility="Collapsed" />
+                  </Grid>
+                  <TextBlock Text="{Binding Title}" FontSize="15" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                              Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
                 </DockPanel>
               </Grid>
               <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsAi}" Value="True">
+                  <Setter TargetName="NarrowGlyph" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="NarrowAi" Property="Visibility" Value="Visible" />
+                  <Setter TargetName="WideGlyph" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="WideAi" Property="Visibility" Value="Visible" />
+                </DataTrigger>
                 <DataTrigger Binding="{Binding DataContext.Collapsed, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="False">
                   <Setter TargetName="Narrow" Property="Visibility" Value="Collapsed" />
                   <Setter TargetName="Wide" Property="Visibility" Value="Visible" />
@@ -264,12 +265,7 @@
 
     <!-- ───────── Page ───────── -->
     <DockPanel Grid.Column="1">
-      <Border DockPanel.Dock="Top" Padding="14,8" Background="{DynamicResource Brush.Surface}"
-              BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1"
-              Visibility="{Binding Updates.ShowProgress, Converter={StaticResource BoolToVisibility}}">
-        <ContentControl Content="{Binding Updates}" ContentTemplate="{StaticResource ActiveUpdateProgress}" Focusable="False" />
-      </Border>
-      <Border DockPanel.Dock="Top" Padding="14,6" Background="{DynamicResource Brush.Surface}"
+      <Border DockPanel.Dock="Top" Padding="14,6" Background="{DynamicResource Brush.AccentSoft}"
               BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1">
         <Border.Style>
           <Style TargetType="Border">
@@ -288,12 +284,13 @@
         </Border.Style>
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding Updates.IsRestarting, Converter={StaticResource Not}}">
-            <Button Style="{StaticResource Button.Subtle}" Content="Later" Command="{Binding UpdateLaterCommand}" />
-            <Button Style="{StaticResource Button.Primary}" Content="Restart now" Command="{Binding RestartToUpdateCommand}" Margin="6,0,0,0" />
+            <Button Style="{StaticResource Button.Small}" Content="Later" Command="{Binding UpdateLaterCommand}" />
+            <Button Style="{StaticResource Button.Primary}" MinHeight="36" Padding="14,0" Content="Restart now" Command="{Binding RestartToUpdateCommand}" Margin="8,0,0,0" />
           </StackPanel>
           <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-            <TextBlock Text="{Binding Updates.Status}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap"
-                       AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="Update ready. Restart when you finish work." ToolTip="{Binding Updates.ReadyVersion, StringFormat='VetPOS {0}'}"
+                       Style="{StaticResource Text.Body}" FontSize="14" FontWeight="Medium" Foreground="{DynamicResource Brush.AccentText}"
+                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <ProgressBar Height="4" Margin="0,6,0,0" IsIndeterminate="True"
                          Visibility="{Binding Updates.IsRestarting, Converter={StaticResource BoolToVisibility}}" />
           </StackPanel>
@@ -383,10 +380,6 @@
       </DockPanel>
     </Border>
 
-    <!-- ───────── Floating AI button (every page) ───────── -->
-    <Button Grid.Column="1" Style="{StaticResource AiFab}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,24"
-            Command="{Binding ToggleAssistantCommand}" Visibility="{Binding ShowAiButton, Converter={StaticResource BoolToVisibility}}" />
-
     <!-- ───────── User menu ───────── -->
     <Grid Grid.ColumnSpan="3" Visibility="{Binding IsUserMenuOpen, Converter={StaticResource BoolToVisibility}}">
       <Border Background="{DynamicResource Brush.Transparent}" MouseLeftButtonDown="OnOverlayClick" />
@@ -452,19 +445,19 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <StackPanel Margin="0,0,24,20">
-                    <TextBlock Text="{Binding Item1}" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
-                    <ItemsControl ItemsSource="{Binding Item2}">
+                    <TextBlock Text="{Binding Section}" Style="{StaticResource Text.Overline}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Keys}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
                           <Grid Margin="0,3">
                             <Grid.ColumnDefinitions>
-                              <ColumnDefinition Width="130" />
+                              <ColumnDefinition Width="136" />
                               <ColumnDefinition />
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource KeyCap}" HorizontalAlignment="Left">
-                              <TextBlock Text="{Binding Item1}" Style="{StaticResource KeyCap.Text}" />
+                              <TextBlock Text="{Binding Key}" Style="{StaticResource KeyCap.Text}" />
                             </Border>
-                            <TextBlock Grid.Column="1" Text="{Binding Item2}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding Description}" TextWrapping="Wrap" VerticalAlignment="Center" />
                           </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>

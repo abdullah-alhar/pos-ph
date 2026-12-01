@@ -158,6 +158,38 @@ namespace VetPos.Data.Migrations
                     b.ToTable("Backups", (string)null);
                 });
 
+            modelBuilder.Entity("VetPos.Core.Domain.BillDesignVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("CreatedById")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DesignJson")
+                        .IsRequired()
+                        .HasMaxLength(500000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("bill_design_history", (string)null);
+                });
+
             modelBuilder.Entity("VetPos.Core.Domain.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -511,6 +543,10 @@ namespace VetPos.Data.Migrations
 
                     b.HasIndex("Name");
 
+                    b.HasIndex("IsActive", "Name");
+
+                    b.HasIndex("IsActive", "ReorderLevel", "StockQty");
+
                     b.ToTable("Products", t =>
                         {
                             t.HasCheckConstraint("CK_Product_Prices", "\"CostPrice\" >= 0 AND \"SellingPrice\" >= 0");
@@ -631,6 +667,8 @@ namespace VetPos.Data.Migrations
                     b.HasIndex("VoidedById");
 
                     b.HasIndex("CashierId", "CreatedAt");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Sales", t =>
                         {
@@ -824,6 +862,8 @@ namespace VetPos.Data.Migrations
                     b.HasIndex("GoodsReceiptLineId");
 
                     b.HasIndex("ProductId", "ExpiryDate");
+
+                    b.HasIndex("QtyOnHand", "ExpiryDate");
 
                     b.ToTable("StockBatches", t =>
                         {

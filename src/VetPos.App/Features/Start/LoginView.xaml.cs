@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using VetPos.App.DesignSystem;
 
 namespace VetPos.App.Features.Start;
 
@@ -10,7 +11,11 @@ public partial class LoginView : UserControl
     public LoginView()
     {
         InitializeComponent();
-        Loaded += (_, _) => Dispatcher.BeginInvoke(FocusFirst, DispatcherPriority.Input);
+        Loaded += (_, _) =>
+        {
+            Motion.ScreenEnter(LoginCard);
+            Dispatcher.BeginInvoke(FocusFirst, DispatcherPriority.Input);
+        };
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter && ReferenceEquals(Keyboard.FocusedElement, UserBox))

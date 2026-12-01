@@ -116,7 +116,7 @@
         <TextBlock Text="Preview (first page)" Style="{StaticResource Text.Overline}" Margin="0,18,0,8" />
         <Border Background="{DynamicResource Brush.SurfaceSunken}" CornerRadius="14" Padding="12" Height="420">
           <Viewbox Stretch="Uniform">
-            <Border Background="White" Effect="{StaticResource Shadow.Card}">
+            <Border Background="White" Effect="{DynamicResource Shadow.Card}">
               <ContentControl Content="{Binding Preview}" />
             </Border>
           </Viewbox>

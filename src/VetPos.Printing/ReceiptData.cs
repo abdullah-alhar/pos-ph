@@ -3,7 +3,7 @@ using VetPos.Core.Pricing;
 
 namespace VetPos.Printing;
 
-public sealed record ReceiptLine(string Name, string? Barcode, int Qty, decimal ListPrice, decimal UnitPrice, string? DiscountText, decimal DiscountAmount, decimal LineTotal)
+public sealed record ReceiptLine(string Name, string? Barcode, int Qty, decimal ListPrice, decimal UnitPrice, string? DiscountText, decimal DiscountAmount, decimal LineTotal, string? BatchNo = null, DateOnly? ExpiryDate = null)
 {
     public bool PriceChanged => UnitPrice != ListPrice;
 }

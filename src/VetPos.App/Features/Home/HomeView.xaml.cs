@@ -12,8 +12,6 @@ namespace VetPos.App.Features.Home;
 
 public partial class HomeView : UserControl
 {
-    // ---------- Items from the shell (same list the sidebar uses) ----------
-
     public static readonly DependencyProperty ItemsProperty =
         DependencyProperty.Register(nameof(Items), typeof(ObservableCollection<NavItem>),
             typeof(HomeView), new PropertyMetadata(null, OnItemsChanged));
@@ -24,9 +22,7 @@ public partial class HomeView : UserControl
         set => SetValue(ItemsProperty, value);
     }
 
-    // The cards on this page. This is OUR OWN copy of the list (without the Home card),
-    // so the sidebar is never affected.
-    private readonly ObservableCollection<NavItem> _cards = new();
+    private readonly ObservableCollection<NavItem> _cards = [];
 
     private static bool IsCardItem(NavItem n) =>
         !string.Equals(n.Title, "Home", StringComparison.OrdinalIgnoreCase);
@@ -45,15 +41,16 @@ public partial class HomeView : UserControl
     {
         _cards.Clear();
         if (Items is null) return;
+        // New sale (Billing) comes first.
+        var billing = Items.FirstOrDefault(n => string.Equals(n.Title, "Billing", StringComparison.OrdinalIgnoreCase));
+        if (billing is not null) _cards.Add(billing);
         foreach (var n in Items)
-            if (IsCardItem(n)) _cards.Add(n);
+            if (IsCardItem(n) && !ReferenceEquals(n, billing)) _cards.Add(n);
     }
-
-    // ---------- Number of cards per row (changes with window width) ----------
 
     public static readonly DependencyProperty ColumnCountProperty =
         DependencyProperty.Register(nameof(ColumnCount), typeof(int),
-            typeof(HomeView), new PropertyMetadata(2));
+            typeof(HomeView), new PropertyMetadata(3));
 
     public int ColumnCount
     {
@@ -65,25 +62,19 @@ public partial class HomeView : UserControl
     {
         InitializeComponent();
         CardList.ItemsSource = _cards;
-
         SizeChanged += (_, e) =>
-            ColumnCount = e.NewSize.Width >= 1080 ? 3 : e.NewSize.Width >= 600 ? 2 : 1;
+            ColumnCount = e.NewSize.Width >= 960 ? 3 : e.NewSize.Width >= 600 ? 2 : 1;
     }
 
     private void QuickAction_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string title }) return;
-
         var item = Items?.FirstOrDefault(n =>
             string.Equals(n.Title, title, StringComparison.OrdinalIgnoreCase));
-
         if (item is not null && DataContext is HomeViewModel vm && vm.OpenCommand.CanExecute(item))
             vm.OpenCommand.Execute(item);
     }
 
-    // ---------- Arrow keys move between cards ----------
-
-    // The list container is a ContentPresenter; the focusable element is the Button inside it.
     private Button? CardAt(int index) =>
         CardList.ItemContainerGenerator.ContainerFromIndex(index) is ContentPresenter cp
         && VisualTreeHelper.GetChildrenCount(cp) > 0
@@ -121,6 +112,15 @@ public partial class HomeView : UserControl
     }
 }
 
+public sealed class HomeTitleConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string title && string.Equals(title, "Billing", StringComparison.OrdinalIgnoreCase) ? "New sale" : value ?? string.Empty;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
 /// <summary>Gives each section card a short plain-language help line.</summary>
 public sealed class NavDescriptionConverter : IValueConverter
 {
@@ -131,8 +131,8 @@ public sealed class NavDescriptionConverter : IValueConverter
         ["Products"]     = "Food, medicine, extras and prices",
         ["Labels"]       = "Print price and shelf labels",
         ["Reports"]      = "Sales, profit and stock reports",
-        ["Bill editor"]  = "Fix or reprint an old bill",
-        ["Receipt"]      = "Fix or reprint an old bill",
+        ["Bill editor"]  = "Design receipt layout and logo",
+        ["Receipt"]      = "Design receipt layout and logo",
         ["Settings"]     = "Shop details, printer and backups",
         ["AI Assistant"] = "Ask questions about your shop",
     };

@@ -16,12 +16,128 @@
     <KeyBinding Key="F6" Command="{Binding BillDiscountEditCommand}" />
     <KeyBinding Key="F8" Command="{Binding HoldCommand}" />
     <KeyBinding Key="F9" Command="{Binding RecallCommand}" />
+    <KeyBinding Gesture="Ctrl+H" Command="{Binding RecallCommand}" />
     <KeyBinding Key="F10" Command="{Binding ReprintLastCommand}" />
     <KeyBinding Key="F7" Command="{Binding PastBillsCommand}" />
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NewBillCommand}" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding OpenLastBillCommand}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding EditLastBillCommand}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding AddCustomerCommand}" />
+    <KeyBinding Gesture="Ctrl+M" Command="{Binding AddNoteCommand}" />
+    <KeyBinding Gesture="Ctrl+R" Command="{Binding ReturnItemCommand}" />
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding CheckProductPriceCommand}" />
+    <KeyBinding Gesture="Ctrl+D" Command="{Binding OpenCashDrawerCommand}" />
+    <KeyBinding Gesture="Ctrl+Delete" Command="{Binding ClearBillWithConfirmCommand}" />
+    <KeyBinding Gesture="Ctrl+I" Command="{Binding ShowProductInfoCommand}" />
+    <KeyBinding Gesture="Ctrl+B" Command="{Binding PickBatchCommand}" />
   </UserControl.InputBindings>
 
-  <Grid>
+  <UserControl.Resources>
+    <Style x:Key="PosMenu" TargetType="ContextMenu">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.LineStrong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="HasDropShadow" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PosMenuItem" TargetType="MenuItem">
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="Root" MinHeight="44" CornerRadius="8" Background="Transparent" Padding="10,6" Margin="0,1">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="32" />
+                  <ColumnDefinition Width="*" MinWidth="180" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="Glyph" Text="{TemplateBinding Tag}" FontFamily="{StaticResource Font.Icons}" FontSize="20"
+                           Foreground="{DynamicResource Brush.AccentText}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,16,0">
+                  <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
+                  <TextBlock x:Name="DisabledReason" Text="{TemplateBinding ToolTip}" FontSize="12"
+                             Foreground="{DynamicResource Brush.TextTertiary}" Visibility="Collapsed" />
+                </StackPanel>
+                <Border x:Name="KeyBox" Grid.Column="2" Style="{StaticResource KeyCap}" VerticalAlignment="Center">
+                  <TextBlock Text="{TemplateBinding InputGestureText}" Style="{StaticResource KeyCap.Text}" />
+                </Border>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="InputGestureText" Value="">
+                <Setter TargetName="KeyBox" Property="Visibility" Value="Collapsed" />
+              </Trigger>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.52" />
+                <Setter TargetName="DisabledReason" Property="Visibility" Value="Visible" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PosMenuSep" TargetType="Separator">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Margin" Value="8,4" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Line}" />
+    </Style>
+
+    <ContextMenu x:Key="BillEmptyMenu" Style="{StaticResource PosMenu}">
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE710;" Header="New bill" InputGestureText="Ctrl+N" Command="{Binding NewBillCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE769;" Header="Hold bill" InputGestureText="F8" Command="{Binding HoldCommand}" IsEnabled="{Binding HasLines}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE81C;" Header="Recall held bill" InputGestureText="Ctrl+H" Command="{Binding RecallCommand}" />
+      <Separator Style="{StaticResource PosMenuSep}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE8A5;" Header="Open last bill" InputGestureText="Ctrl+L" Command="{Binding OpenLastBillCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE823;" Header="Past bills" InputGestureText="F7" Command="{Binding PastBillsCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE749;" Header="Reprint last bill" InputGestureText="F10" Command="{Binding ReprintLastCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE70F;" Header="Edit last bill" InputGestureText="Ctrl+E" Command="{Binding EditLastBillCommand}"
+                IsEnabled="{Binding IsOwner}" ToolTip="{Binding OwnerOnlyHint}" />
+      <Separator Style="{StaticResource PosMenuSep}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE8EC;" Header="Bill discount" InputGestureText="F6" Command="{Binding BillDiscountEditCommand}" IsEnabled="{Binding HasLines}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE77B;" Header="Add customer" InputGestureText="Ctrl+K" Command="{Binding AddCustomerCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE70B;" Header="Add note to bill" InputGestureText="Ctrl+M" Command="{Binding AddNoteCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE7A7;" Header="Return / refund item" InputGestureText="Ctrl+R" Command="{Binding ReturnItemCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE721;" Header="Check product price" InputGestureText="Ctrl+P" Command="{Binding CheckProductPriceCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE8C7;" Header="Open cash drawer" InputGestureText="Ctrl+D" Command="{Binding OpenCashDrawerCommand}"
+                IsEnabled="{Binding IsOwner}" ToolTip="{Binding OwnerOnlyHint}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE74D;" Header="Clear bill" InputGestureText="Ctrl+Del" Command="{Binding ClearBillWithConfirmCommand}" IsEnabled="{Binding HasLines}" />
+      <Separator Style="{StaticResource PosMenuSep}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE72E;" Header="Lock screen / switch cashier" InputGestureText="Ctrl+Shift+L" Click="OnLockOrSwitch" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE897;" Header="All shortcuts" InputGestureText="F1" Click="OnHelp" />
+    </ContextMenu>
+
+    <ContextMenu x:Key="BillLineMenu" Style="{StaticResource PosMenu}">
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE70F;" Header="Change quantity" InputGestureText="F3" Command="{Binding EditQtyCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE8C7;" Header="Change price" InputGestureText="F4" Command="{Binding EditPriceCommand}"
+                IsEnabled="{Binding IsOwner}" ToolTip="{Binding OwnerOnlyHint}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE8EC;" Header="Item discount" InputGestureText="F5" Command="{Binding LineDiscountCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE710;" Header="Add one more" InputGestureText="+" Command="{Binding ChangeQtyCommand}" CommandParameter="1" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE74D;" Header="Remove item" InputGestureText="Del" Command="{Binding RemoveLineCommand}" />
+      <Separator Style="{StaticResource PosMenuSep}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE946;" Header="Product info (stock, batch, expiry)" InputGestureText="Ctrl+I" Command="{Binding ShowProductInfoCommand}" />
+      <MenuItem Style="{StaticResource PosMenuItem}" Tag="&#xE95E;" Header="Pick batch" InputGestureText="Ctrl+B" Command="{Binding PickBatchCommand}" />
+    </ContextMenu>
+  </UserControl.Resources>
+
+  <Grid ContextMenuOpening="OnBillingContextMenuOpening">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" />
       <ColumnDefinition Width="300" />
@@ -31,16 +147,6 @@
     <DockPanel Margin="20,16,20,12">
       <TextBlock DockPanel.Dock="Top" Text="Billing" Style="{StaticResource Text.PageTitle}" Margin="0,0,0,12" />
       <Grid DockPanel.Dock="Top" Margin="0,0,0,14" Panel.ZIndex="10">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <Button Grid.Column="1" Margin="12,0,0,0" Height="48" Padding="14,0" Focusable="False" Click="OnAskAi" ToolTip="Ask AI (Ctrl+J)">
-          <StackPanel Orientation="Horizontal">
-            <Path Style="{StaticResource AiSpark}" Width="18" Height="18" />
-            <TextBlock Text="Ask AI" Margin="8,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center" />
-          </StackPanel>
-        </Button>
         <TextBox x:Name="ScanBox" Style="{StaticResource Input.Search}" ds:Ds.Placeholder="Scan a barcode or type a product name"
                  ds:Ds.KeyHint="F2" ds:Ds.Error="{Binding SearchError}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                  AutomationProperties.Name="Scan or search" />
@@ -214,7 +320,7 @@
               </Grid>
             </Border>
             <ListBox x:Name="LinesList" Style="{StaticResource Table}" ItemsSource="{Binding Lines}" SelectedItem="{Binding Selected}" Focusable="False"
-                     MouseDoubleClick="OnLineDoubleClick">
+                     MouseDoubleClick="OnLineDoubleClick" PreviewMouseRightButtonDown="OnLineRightClick">
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type local:CartLine}">
                   <Grid Margin="-16,0,-16,0" ds:Ds.Flash="{Binding Flash}">

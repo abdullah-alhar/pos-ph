@@ -66,7 +66,7 @@ public sealed record UserTile(UserInfo User)
     }
 }
 
-public sealed partial class LoginViewModel(AuthService auth, SettingsService settings, LogoService logo, Ui ui, UpdateService updates) : ObservableObject
+public sealed partial class LoginViewModel(AuthService auth, SettingsService settings, LogoService logo, Ui ui) : ObservableObject
 {
     public System.Windows.Media.ImageSource? ShopLogo { get; } = logo.Load();
 
@@ -78,12 +78,6 @@ public sealed partial class LoginViewModel(AuthService auth, SettingsService set
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private UserTile? _selectedUser;
     [ObservableProperty] private bool _typeUsername;
-
-    /// <summary>
-    /// The update service: the login screen shows a banner when a new version is ready,
-    /// so the shop owner sees it even before signing in.
-    /// </summary>
-    public UpdateService Updates { get; } = updates;
 
     public event EventHandler<UserInfo>? Done;
 
@@ -107,8 +101,13 @@ public sealed partial class LoginViewModel(AuthService auth, SettingsService set
 
     public async Task LoadAsync()
     {
-        ShopName = (await settings.GetAsync<ShopSettings>(ShopSettings.Key)).Name;
-        var users = (await auth.ListAsync()).Where(u => u.IsActive).ToList();
+        var (name, users) = await Task.Run(async () =>
+        {
+            var shop = await settings.GetAsync<ShopSettings>(ShopSettings.Key);
+            var activeUsers = (await auth.ListAsync()).Where(u => u.IsActive).ToList();
+            return (shop.Name, activeUsers);
+        });
+        ShopName = name;
         Users.Clear();
         // Up to 8 faces; a bigger team types the username.
         if (users.Count <= 8) foreach (var u in users) Users.Add(new UserTile(u));

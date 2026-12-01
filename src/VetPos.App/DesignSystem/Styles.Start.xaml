@@ -1,4 +1,4 @@
-<!-- Sign-in, lock and first-start screens: brand panel, PIN keys, PIN dots. -->
+<!-- Sign-in, lock and first-start screens: brand panel, subtle paw pattern, PIN keys, PIN dots. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:start="clr-namespace:VetPos.App.Features.Start">
@@ -9,41 +9,75 @@
 
   <SolidColorBrush x:Key="Brush.Brand" Color="#174B4D" />
 
+  <!-- Soft repeating paw/dot vector pattern (low-contrast, frozen, GPU-free). -->
+  <DrawingBrush x:Key="Brush.StartPattern" TileMode="Tile" Viewport="0,0,56,56" ViewportUnits="Absolute"
+                RenderOptions.CachingHint="Cache">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <GeometryDrawing Brush="#0F0F8B8D">
+          <GeometryDrawing.Geometry>
+            <GeometryGroup>
+              <EllipseGeometry Center="28,32" RadiusX="6" RadiusY="5" />
+              <EllipseGeometry Center="20,23" RadiusX="2.4" RadiusY="2.8" />
+              <EllipseGeometry Center="25.5,20" RadiusX="2.3" RadiusY="2.8" />
+              <EllipseGeometry Center="31,20" RadiusX="2.3" RadiusY="2.8" />
+              <EllipseGeometry Center="36,23" RadiusX="2.4" RadiusY="2.8" />
+              <EllipseGeometry Center="6,6" RadiusX="1.4" RadiusY="1.4" />
+            </GeometryGroup>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+
+  <DrawingBrush x:Key="Brush.BrandPattern" TileMode="Tile" Viewport="0,0,72,72" ViewportUnits="Absolute"
+                RenderOptions.CachingHint="Cache">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <GeometryDrawing Brush="#0DFFFFFF">
+          <GeometryDrawing.Geometry>
+            <GeometryGroup>
+              <EllipseGeometry Center="36,42" RadiusX="7" RadiusY="5.8" />
+              <EllipseGeometry Center="26,31" RadiusX="2.8" RadiusY="3.3" />
+              <EllipseGeometry Center="32.5,27" RadiusX="2.7" RadiusY="3.3" />
+              <EllipseGeometry Center="39.5,27" RadiusX="2.7" RadiusY="3.3" />
+              <EllipseGeometry Center="46,31" RadiusX="2.8" RadiusY="3.3" />
+            </GeometryGroup>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+
   <Style TargetType="start:BrandPanel">
     <Setter Property="Foreground" Value="White" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="start:BrandPanel">
           <Grid Background="{DynamicResource Brush.Brand}" ClipToBounds="True">
+            <Rectangle Fill="{StaticResource Brush.BrandPattern}" IsHitTestVisible="False" />
             <DockPanel Margin="56,48">
               <!-- Logo -->
               <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
-                <Border Width="76" Height="76" CornerRadius="10" Background="White" Padding="8">
+                <Border Width="76" Height="76" CornerRadius="12" Background="White" Padding="8">
                   <Grid>
                     <Image x:Name="AppIcon" Source="/VetPOS;component/Assets/vetpos-256.png" Stretch="Uniform" Visibility="Collapsed" />
                     <Image Source="{TemplateBinding Logo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
                   </Grid>
                 </Border>
-                <StackPanel VerticalAlignment="Center" Margin="16,0,0,0">
-                  <TextBlock Text="VetPOS" FontSize="15" FontWeight="SemiBold" Opacity="0.9" />
-                  <TextBlock Text="Point of sale" FontSize="13" Opacity="0.65" />
-                </StackPanel>
+                <TextBlock Text="VetPOS" FontSize="17" FontWeight="SemiBold" Opacity="0.92" VerticalAlignment="Center" Margin="16,0,0,0" />
               </StackPanel>
 
-              <!-- Clock -->
+              <!-- Clock and date -->
               <StackPanel DockPanel.Dock="Bottom">
                 <TextBlock Text="{TemplateBinding TimeText}" FontSize="60" FontWeight="Light" Typography.NumeralAlignment="Tabular" />
-                <TextBlock Text="{TemplateBinding DateText}" FontSize="17" Opacity="0.8" Margin="2,0,0,0" />
-                <StackPanel Orientation="Horizontal" Margin="2,22,0,0" Opacity="0.65">
-                  <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource Font.Icons}" FontSize="13" VerticalAlignment="Center" />
-                  <TextBlock Text="Billing works offline." FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" />
-                </StackPanel>
+                <TextBlock Text="{TemplateBinding DateText}" FontSize="18" Opacity="0.85" Margin="2,2,0,0" Typography.NumeralAlignment="Tabular" />
               </StackPanel>
 
               <!-- Shop name -->
-              <StackPanel VerticalAlignment="Center" Margin="0,0,0,40">
+              <StackPanel VerticalAlignment="Center" Margin="0,0,0,28">
                 <TextBlock Text="{TemplateBinding Title}" FontSize="42" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="50" LineStackingStrategy="BlockLineHeight" />
-                <TextBlock Text="{TemplateBinding Subtitle}" FontSize="17" Opacity="0.8" TextWrapping="Wrap" Margin="2,12,0,0" />
+                <TextBlock x:Name="SubtitleText" Text="{TemplateBinding Subtitle}" FontSize="17" Opacity="0.8" TextWrapping="Wrap" Margin="2,12,0,0" />
               </StackPanel>
             </DockPanel>
           </Grid>
@@ -51,37 +85,45 @@
             <Trigger Property="Logo" Value="{x:Null}">
               <Setter TargetName="AppIcon" Property="Visibility" Value="Visible" />
             </Trigger>
+            <Trigger Property="Subtitle" Value="{x:Null}">
+              <Setter TargetName="SubtitleText" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="Subtitle" Value="">
+              <Setter TargetName="SubtitleText" Property="Visibility" Value="Collapsed" />
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
-  <!-- Round phone-style key of the PIN pad -->
+  <!-- Round keypad button (76 px >= 72 px minimum). -->
   <Style x:Key="PinKey" TargetType="Button">
     <Setter Property="Width" Value="76" />
     <Setter Property="Height" Value="76" />
-    <Setter Property="Margin" Value="10,7" />
+    <Setter Property="Margin" Value="9,7" />
     <Setter Property="Focusable" Value="False" />
     <Setter Property="FontSize" Value="28" />
-    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="FontFamily" Value="{StaticResource Font.Text}" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
-    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceSubtle}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
-            <Ellipse x:Name="Disc" Fill="{TemplateBinding Background}" />
+            <Ellipse x:Name="Disc" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1" />
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,2" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource Brush.AccentSoft}" />
+              <Setter TargetName="Disc" Property="Stroke" Value="{DynamicResource Brush.Accent}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-              <Setter TargetName="Root" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.94" ScaleY="0.94" /></Setter.Value></Setter>
+              <Setter TargetName="Root" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97" /></Setter.Value></Setter>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -90,6 +132,7 @@
   </Style>
   <Style x:Key="PinKey.Go" TargetType="Button" BasedOn="{StaticResource PinKey}">
     <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
     <Setter Property="Template">
       <Setter.Value>
@@ -103,7 +146,7 @@
               <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource Brush.AccentHover}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-              <Setter TargetName="Root" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.94" ScaleY="0.94" /></Setter.Value></Setter>
+              <Setter TargetName="Root" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97" /></Setter.Value></Setter>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="Root" Property="Opacity" Value="0.5" />
@@ -115,6 +158,7 @@
   </Style>
   <Style x:Key="PinKey.Plain" TargetType="Button" BasedOn="{StaticResource PinKey}">
     <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
   </Style>
 </ResourceDictionary>

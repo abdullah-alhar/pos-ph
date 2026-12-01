@@ -65,7 +65,12 @@ public sealed partial class BillingViewModel : PageViewModel
     [ObservableProperty] private int _heldCount;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasBillDiscount), nameof(BillDiscountLabel))] private Discount? _billDiscount;
     [ObservableProperty] private CartTotals _totals = CartTotals.Empty;
+    [ObservableProperty] private string? _customerName;
+    [ObservableProperty] private string? _customerPhone;
+    [ObservableProperty] private string? _billNote;
 
+    public bool IsOwner => Ui.Session.IsOwner;
+    public string OwnerOnlyHint => IsOwner ? "" : "Owner permission needed";
     public bool HasLines => Lines.Count > 0;
     public bool ShowSuccess => LastSale is not null && !HasLines;
     public bool HasBillDiscount => Totals.BillDiscountAmount > 0;
@@ -430,7 +435,9 @@ public sealed partial class BillingViewModel : PageViewModel
     [RelayCommand]
     private async Task EditPrice()
     {
+        if (!IsOwner) { Ui.Toasts.Show("Changing prices needs owner permission.", ToastKind.Warning); Focus(); return; }
         if (Selected is not { } line) { Focus(); return; }
+        var oldPrice = line.UnitPrice;
         var text = await Ui.Dialogs.PromptAsync($"Price — {line.Name}", "Price for this bill (Rs)", Money.ToInput(line.UnitPrice),
             t =>
             {
@@ -442,6 +449,8 @@ public sealed partial class BillingViewModel : PageViewModel
         if (text is not null && Money.TryParse(text, out var price))
         {
             line.UnitPrice = price;
+            if (price != oldPrice)
+                await ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.PriceChange, $"Price of {line.Name} changed on bill: {Money.Format(oldPrice, true)} → {Money.Format(price, true)}", Ui.Session.Actor), "audit price change");
             if (price != line.ListPrice) Ui.Toasts.Show($"Price changed to {Money.Format(price, true)} for this bill.", ToastKind.Info);
         }
         Focus();
@@ -450,6 +459,11 @@ public sealed partial class BillingViewModel : PageViewModel
     /// <summary>Price typed straight into the bill line (click the price). Returns false when it was not accepted.</summary>
     public bool SetPriceFromText(CartLine line, string text)
     {
+        if (!IsOwner)
+        {
+            Ui.Toasts.Show("Changing prices needs owner permission.", ToastKind.Warning);
+            return false;
+        }
         if (!Money.TryParse(text, out var price))
         {
             Ui.Toasts.Show("Type a price like 450 or 450.50.", ToastKind.Error);
@@ -461,7 +475,9 @@ public sealed partial class BillingViewModel : PageViewModel
             return false;
         }
         if (price == line.UnitPrice) return true;
+        var oldPrice = line.UnitPrice;
         line.UnitPrice = price;
+        _ = ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.PriceChange, $"Price of {line.Name} changed on bill: {Money.Format(oldPrice, true)} → {Money.Format(price, true)}", Ui.Session.Actor), "audit price change");
         Ui.Toasts.Show(price == line.ListPrice ? "Back to the shelf price." : $"Price changed to {Money.Format(price, true)} for this bill.", ToastKind.Info);
         return true;
     }
@@ -471,7 +487,11 @@ public sealed partial class BillingViewModel : PageViewModel
     {
         if (Selected is not { } line) { Focus(); return; }
         var result = await DiscountDialog.ShowAsync(Ui.Dialogs, $"Discount — {line.Name}", line.Gross, line.UnitPrice, line.Qty, line.Discount, isBill: false);
-        if (result is { } r) line.Discount = r.Discount;
+        if (result is { } r)
+        {
+            line.Discount = r.Discount;
+            await ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.LineDiscount, $"Item discount on {line.Name}: {r.Discount?.Describe() ?? "removed"}", Ui.Session.Actor), "audit line discount");
+        }
         Focus();
     }
 
@@ -480,7 +500,11 @@ public sealed partial class BillingViewModel : PageViewModel
     {
         if (!HasLines) { Focus(); return; }
         var result = await DiscountDialog.ShowAsync(Ui.Dialogs, "Bill discount", Totals.Subtotal - Totals.LineDiscountTotal, 0, 1, BillDiscount, isBill: true);
-        if (result is { } r) BillDiscount = r.Discount;
+        if (result is { } r)
+        {
+            BillDiscount = r.Discount;
+            await ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.BillDiscount, $"Bill discount set: {r.Discount?.Describe() ?? "removed"}", Ui.Session.Actor), "audit bill discount");
+        }
         Focus();
     }
 
@@ -501,13 +525,43 @@ public sealed partial class BillingViewModel : PageViewModel
     [RelayCommand]
     public async Task NewBill()
     {
-        if (HasLines && !await Ui.Dialogs.ConfirmAsync("Start a new bill?", "The items on this bill will be cleared.", "Clear bill", danger: true))
+        if (HasLines)
+        {
+            var sheet = new DialogSheet(Ui.Dialogs, "Start a new bill?", "The current bill has items on it.", 420);
+            var holdFirst = new System.Windows.Controls.CheckBox { Content = "Hold the current bill first (so you can recall it later)", IsChecked = true, Margin = new System.Windows.Thickness(0, 8, 0, 0) };
+            sheet.Add(holdFirst);
+            sheet.Buttons("Continue", () => sheet.Close(true));
+            if (await Ui.Dialogs.ShowAsync(sheet) is not true) { Focus(); return; }
+            if (holdFirst.IsChecked == true)
+            {
+                await _store.HoldAsync(Cart(), CustomerName, Ui.Session.Actor);
+                HeldCount = await _store.HeldCountAsync();
+                Ui.Toasts.Show("Previous bill put on hold.");
+            }
+            else
+            {
+                await ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.ClearBill, $"Cleared bill ({Lines.Count} line(s)) for new bill", Ui.Session.Actor), "audit clear bill");
+            }
+        }
+        ClearBill();
+        CustomerName = CustomerPhone = BillNote = null;
+        LastSale = null;
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task ClearBillWithConfirm()
+    {
+        if (!HasLines) { Ui.Toasts.Show("The bill is already empty.", ToastKind.Info); Focus(); return; }
+        if (!await Ui.Dialogs.ConfirmAsync("Clear the current bill?", $"All {Lines.Count} item(s) will be removed from this bill.", "Clear bill", danger: true))
         {
             Focus();
             return;
         }
+        var count = Lines.Count;
+        await ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.ClearBill, $"Cleared bill ({count} line(s))", Ui.Session.Actor), "audit clear bill");
         ClearBill();
-        LastSale = null;
+        CustomerName = CustomerPhone = BillNote = null;
         Focus();
     }
 
@@ -548,6 +602,17 @@ public sealed partial class BillingViewModel : PageViewModel
         Focus();
     }
 
+    public async Task RecallHeldAsync(int heldId)
+    {
+        await Ui.Run(async () =>
+        {
+            if (HasLines) throw new PosException("Finish or hold this bill first, then recall the other one.");
+            LoadCart(await _store.RecallAsync(heldId));
+            HeldCount = await _store.HeldCountAsync();
+        });
+        Focus();
+    }
+
     // ───────── Pay ─────────
 
     [RelayCommand]
@@ -564,10 +629,18 @@ public sealed partial class BillingViewModel : PageViewModel
         if (payments is null) { Focus(); return; }
 
         CheckoutResult? result = null;
-        await Ui.Run(async () => result = await _sales.CheckoutAsync(new CheckoutRequest(Cart(), payments, _replacesNumber is { } n ? $"Replaces bill {n}" : null), Ui.Session.Actor));
+        var noteParts = new List<string>();
+        if (_replacesNumber is { } n) noteParts.Add($"Replaces bill {n}");
+        if (!string.IsNullOrWhiteSpace(CustomerName) || !string.IsNullOrWhiteSpace(CustomerPhone))
+            noteParts.Add($"Customer: {string.Join(" · ", new[] { CustomerName, CustomerPhone }.Where(x => !string.IsNullOrWhiteSpace(x)))}");
+        if (!string.IsNullOrWhiteSpace(BillNote)) noteParts.Add(BillNote.Trim());
+        var finalNote = noteParts.Count == 0 ? null : string.Join(" | ", noteParts);
+
+        await Ui.Run(async () => result = await _sales.CheckoutAsync(new CheckoutRequest(Cart(), payments, finalNote), Ui.Session.Actor));
         if (result is null) { Focus(); return; }
 
         ClearBill();
+        CustomerName = CustomerPhone = BillNote = null;
         LastSale = result;
         Ui.Toasts.Show(result.Change > 0 ? $"Bill #{result.Number} saved · change {Money.Format(result.Change, true)}" : $"Bill #{result.Number} saved");
         foreach (var w in result.Warnings) Ui.Toasts.Show(w, ToastKind.Warning);
@@ -659,8 +732,193 @@ public sealed partial class BillingViewModel : PageViewModel
     public async Task ReprintLast()
     {
         var id = LastSale?.SaleId ?? await _sales.LastSaleIdAsync(Ui.Session.Actor.Id);
-        if (id is null) { Ui.Toasts.Show("There is no bill to print yet.", ToastKind.Info); return; }
+        if (id is null) { Ui.Toasts.Show("There is no bill to print yet.", ToastKind.Info); Focus(); return; }
         await PrintAsync(id.Value, reprint: true);
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task OpenLastBill()
+    {
+        var id = LastSale?.SaleId ?? await _sales.LastSaleIdAsync(Ui.Session.Actor.Id);
+        if (id is null) { Ui.Toasts.Show("There is no saved bill yet.", ToastKind.Info); Focus(); return; }
+        var sale = await _sales.GetAsync(id.Value);
+        if (sale is null) { Ui.Toasts.Show("That bill could not be found.", ToastKind.Warning); Focus(); return; }
+
+        var sheet = new DialogSheet(Ui.Dialogs, $"Last bill #{sale.Number}",
+            $"{sale.CreatedAtLocal:dd/MM/yyyy HH:mm} · Cashier: {sale.Cashier}{(sale.Status == SaleStatus.Voided ? " · VOIDED" : "")}", 520);
+        foreach (var l in sale.Lines)
+            sheet.Add(new System.Windows.Controls.TextBlock
+            {
+                Text = $"{l.Qty} × {l.Name} — {Money.Format(l.LineTotal, true)}",
+                FontSize = 15,
+                Margin = new System.Windows.Thickness(0, 2, 0, 2),
+                TextWrapping = System.Windows.TextWrapping.Wrap,
+            });
+        sheet.Add(new System.Windows.Controls.TextBlock
+        {
+            Text = $"Total: {Money.Format(sale.Total, true)} · Paid: {Money.Format(sale.Paid, true)} · Change: {Money.Format(sale.Change, true)}",
+            FontSize = 16,
+            FontWeight = System.Windows.FontWeights.SemiBold,
+            Margin = new System.Windows.Thickness(0, 12, 0, 0),
+        });
+        if (!string.IsNullOrWhiteSpace(sale.Note))
+            sheet.Add(new System.Windows.Controls.TextBlock { Text = $"Note: {sale.Note}", Margin = new System.Windows.Thickness(0, 6, 0, 0), TextWrapping = System.Windows.TextWrapping.Wrap });
+        sheet.Buttons("Reprint (COPY)", () => sheet.Close(true), cancelText: "Close");
+        if (await Ui.Dialogs.ShowAsync(sheet) is true)
+            await PrintAsync(sale.Id, reprint: true);
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task EditLastBill()
+    {
+        if (!IsOwner) { Ui.Toasts.Show("Editing a saved bill needs owner permission.", ToastKind.Warning); Focus(); return; }
+        var id = LastSale?.SaleId ?? await _sales.LastSaleIdAsync(Ui.Session.Actor.Id);
+        if (id is null) { Ui.Toasts.Show("There is no bill to edit yet.", ToastKind.Info); Focus(); return; }
+        await ChangeBillAsync(id.Value);
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task AddCustomer()
+    {
+        var sheet = new DialogSheet(Ui.Dialogs, "Add customer", "Optional customer name or phone for this bill.", 420);
+        var nameBox = sheet.Field("Customer name", DialogSheet.Input(CustomerName));
+        var phoneBox = sheet.Field("Phone number", DialogSheet.Input(CustomerPhone));
+        nameBox.Loaded += (_, _) => nameBox.Focus();
+        sheet.Buttons("Save", () =>
+        {
+            CustomerName = string.IsNullOrWhiteSpace(nameBox.Text) ? null : nameBox.Text.Trim();
+            CustomerPhone = string.IsNullOrWhiteSpace(phoneBox.Text) ? null : phoneBox.Text.Trim();
+            sheet.Close(true);
+        });
+        if (await Ui.Dialogs.ShowAsync(sheet) is true)
+            Ui.Toasts.Show(CustomerName is null && CustomerPhone is null ? "Customer cleared." : $"Customer set: {CustomerName ?? CustomerPhone}");
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task AddNote()
+    {
+        var text = await Ui.Dialogs.PromptAsync("Add note to bill", "Bill note (prints if receipt has {note})", BillNote,
+            okText: "Save note");
+        if (text is not null)
+        {
+            BillNote = string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+            await ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.BillNote, $"Bill note updated: {BillNote ?? "(cleared)"}", Ui.Session.Actor), "audit bill note");
+            Ui.Toasts.Show(BillNote is null ? "Bill note removed." : "Bill note saved.");
+        }
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task ReturnItem()
+    {
+        var choice = await PastBillsDialog.ShowAsync(Ui.Dialogs, _sales, _clock);
+        if (choice is null) { Focus(); return; }
+        await ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.ReturnItem, $"Opened bill #{choice.Number} for return/refund", Ui.Session.Actor), "audit return");
+        await ChangeBillAsync(choice.SaleId);
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task CheckProductPrice()
+    {
+        var query = await Ui.Dialogs.PromptAsync("Check product price", "Barcode or product name", "", okText: "Look up",
+            message: "Checks price and stock without adding the item to the bill.");
+        if (string.IsNullOrWhiteSpace(query)) { Focus(); return; }
+        var rows = await Task.Run(() => _catalog.SearchAsync(query.Trim(), limit: 5));
+        if (rows.Count == 0)
+        {
+            Ui.Toasts.Show($"No product found for \"{query}\".", ToastKind.Warning);
+            Focus();
+            return;
+        }
+        var sheet = new DialogSheet(Ui.Dialogs, "Price lookup", $"Matches for \"{query.Trim()}\"", 480);
+        foreach (var r in rows)
+            sheet.Add(new System.Windows.Controls.TextBlock
+            {
+                Text = $"{r.Name} — {Money.Format(r.SellingPrice, true)} ({r.SellableQty} in stock)",
+                FontSize = 15,
+                Margin = new System.Windows.Thickness(0, 4, 0, 4),
+                TextWrapping = System.Windows.TextWrapping.Wrap,
+            });
+        sheet.Buttons("OK", () => sheet.Close(true), cancelText: "Close");
+        await Ui.Dialogs.ShowAsync(sheet);
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task OpenCashDrawer()
+    {
+        if (!IsOwner) { Ui.Toasts.Show("Opening the cash drawer needs owner permission.", ToastKind.Warning); Focus(); return; }
+        await Ui.Run(async () =>
+        {
+            await _printer.OpenDrawerAsync();
+            await _store.LogActionAsync(AuditActions.OpenDrawer, "Cash drawer opened manually from Billing", Ui.Session.Actor);
+            Ui.Toasts.Show("Cash drawer opened.");
+        });
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task ShowProductInfo()
+    {
+        if (Selected is not { } line) { Focus(); return; }
+        var detail = await Task.Run(() => _catalog.GetAsync(line.ProductId));
+        if (detail is null) { Ui.Toasts.Show("Product details not found.", ToastKind.Warning); Focus(); return; }
+        var sheet = new DialogSheet(Ui.Dialogs, detail.Name,
+            $"Shelf price: {Money.Format(detail.SellingPrice, true)} · Stock: {detail.StockQty}", 480);
+        if (detail.Batches.Count == 0)
+        {
+            sheet.Add(new System.Windows.Controls.TextBlock { Text = "No batch records on hand.", Margin = new System.Windows.Thickness(0, 6, 0, 0) });
+        }
+        else
+        {
+            foreach (var b in detail.Batches.Where(x => x.QtyOnHand > 0))
+            {
+                var exp = b.ExpiryDate is { } d ? $"Exp {d:dd/MM/yyyy}" : "No expiry";
+                sheet.Add(new System.Windows.Controls.TextBlock
+                {
+                    Text = $"Batch {b.BatchNo ?? "—"} · {exp} · {b.QtyOnHand} left · {Money.Format(b.SellingPrice, true)}",
+                    FontSize = 14,
+                    Margin = new System.Windows.Thickness(0, 3, 0, 3),
+                });
+            }
+        }
+        sheet.Buttons("Close", () => sheet.Close(true), cancelText: "Done");
+        await Ui.Dialogs.ShowAsync(sheet);
+        Focus();
+    }
+
+    [RelayCommand]
+    private async Task PickBatch()
+    {
+        if (Selected is not { } line) { Focus(); return; }
+        var item = await Task.Run(() => _sales.GetBillingItemAsync(line.ProductId));
+        if (item is null || item.Batches.Count == 0)
+        {
+            Ui.Toasts.Show("No batches available for this item.", ToastKind.Info);
+            Focus();
+            return;
+        }
+        var sellable = item.Batches.Where(b => b.QtyOnHand > 0 && (b.ExpiryDate is null || b.ExpiryDate >= item.Today)).OrderBy(b => b.ExpiryDate ?? DateOnly.MaxValue).ToList();
+        if (sellable.Count == 0)
+        {
+            Ui.Toasts.Show("No sellable batches on hand.", ToastKind.Warning);
+            Focus();
+            return;
+        }
+        var choice = await Ui.Dialogs.ChooseAsync($"Pick batch — {line.Name}", "Select which batch/price to use for this line.",
+            sellable.Select(b => ($"{Money.Format(b.SellingPrice, true)} · {b.QtyOnHand} left",
+                b.ExpiryDate is { } e ? $"Expires {e:dd/MM/yyyy}" : "No expiry date")).ToList(),
+            "Use batch");
+        if (choice is null) { Focus(); return; }
+        var chosen = sellable[choice.Value];
+        line.PriceGroup = chosen.SellingPrice;
+        line.UnitPrice = chosen.SellingPrice;
+        Ui.Toasts.Show($"Selected batch at {Money.Format(chosen.SellingPrice, true)}.");
         Focus();
     }
 }

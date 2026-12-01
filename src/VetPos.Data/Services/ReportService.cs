@@ -54,7 +54,8 @@ public sealed class ReportService(IDbContextFactory<VetPosDbContext> dbFactory, 
     private async Task<List<Sale>> SalesAsync(VetPosDbContext db, DateOnly from, DateOnly to, bool withLines, CancellationToken ct)
     {
         var (f, t) = clock.Range(from, to);
-        IQueryable<Sale> q = db.Sales.AsNoTracking().Include(s => s.Payments).Include(s => s.Cashier);
+        // Never INNER JOIN Users here; collection Includes use LEFT JOIN so missing user/payment/line rows never hide a bill.
+        IQueryable<Sale> q = db.Sales.AsNoTracking().Include(s => s.Payments);
         if (withLines) q = q.Include(s => s.Lines);
         return await q.Where(s => s.CreatedAt >= f && s.CreatedAt < t).ToListAsync(ct);
     }
@@ -68,12 +69,14 @@ public sealed class ReportService(IDbContextFactory<VetPosDbContext> dbFactory, 
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var all = await SalesAsync(db, from, to, withLines: true, ct);
+        var cashierNames = await db.Users.AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.FullName, ct);
+        string CashierName(Sale s) => cashierNames.GetValueOrDefault(s.CashierId, "?");
         var sales = all.Where(s => s.Status == SaleStatus.Completed).ToList();
         if (productId is { } pid)
         {
             var withIt = sales.Select(s => (Sale: s, Lines: s.Lines.Where(l => l.ProductId == pid).ToList())).Where(x => x.Lines.Count > 0).ToList();
             var lines = withIt.SelectMany(x => x.Lines).ToList();
-            var cashiers = withIt.GroupBy(x => x.Sale.Cashier?.FullName ?? "?").OrderByDescending(g => g.Sum(x => x.Lines.Sum(l => l.LineTotal)))
+            var cashiers = withIt.GroupBy(x => CashierName(x.Sale)).OrderByDescending(g => g.Sum(x => x.Lines.Sum(l => l.LineTotal)))
                 .Select(g => new AmountRow(g.Key, g.Count(), g.Sum(x => x.Lines.Sum(l => l.LineTotal)))).ToList();
             return new SalesSummary(from, to, withIt.Count, all.Count(s => s.Status != SaleStatus.Completed && s.Lines.Any(l => l.ProductId == pid)),
                 lines.Sum(l => l.Qty), lines.Sum(l => l.ListPrice * l.Qty), lines.Sum(l => l.DiscountAmount + l.BillDiscountShare),
@@ -82,7 +85,7 @@ public sealed class ReportService(IDbContextFactory<VetPosDbContext> dbFactory, 
         var byPayment = sales.SelectMany(s => s.Payments.Select(p => (s.Id, p.Method, p.Amount)))
             .GroupBy(x => x.Method).OrderBy(g => g.Key)
             .Select(g => new AmountRow(SaleService.MethodName(g.Key), g.Select(x => x.Id).Distinct().Count(), g.Sum(x => x.Amount))).ToList();
-        var byCashier = sales.GroupBy(s => s.Cashier?.FullName ?? "?").OrderByDescending(g => g.Sum(s => s.Total))
+        var byCashier = sales.GroupBy(CashierName).OrderByDescending(g => g.Sum(s => s.Total))
             .Select(g => new AmountRow(g.Key, g.Count(), g.Sum(s => s.Total))).ToList();
         return new SalesSummary(from, to, sales.Count, all.Count - sales.Count, sales.Sum(s => s.Lines.Sum(l => l.Qty)),
             sales.Sum(s => s.Subtotal), sales.Sum(s => s.LineDiscountTotal + s.BillDiscountAmount), sales.Sum(s => s.Total),
@@ -182,9 +185,10 @@ public sealed class ReportService(IDbContextFactory<VetPosDbContext> dbFactory, 
     {
         var today = clock.Today;
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var products = await db.Products.AsNoTracking().Include(p => p.Category).Include(p => p.Batches.Where(b => b.QtyOnHand > 0))
+        var categories = await db.Categories.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, ct);
+        var products = await db.Products.AsNoTracking().Include(p => p.Batches.Where(b => b.QtyOnHand > 0))
             .Where(p => p.IsActive).OrderBy(p => p.Name).ToListAsync(ct);
-        return products.Select(p => new StockRow(p.Id, p.Name, p.Category?.Name ?? "", p.StockQty,
+        return products.Select(p => new StockRow(p.Id, p.Name, categories.GetValueOrDefault(p.CategoryId, ""), p.StockQty,
             p.Batches.Where(b => b.ExpiryDate < today).Sum(b => b.QtyOnHand),
             p.Batches.Sum(b => b.CostPrice * b.QtyOnHand), p.Batches.Sum(b => b.SellingPrice * b.QtyOnHand), p.ReorderLevel)).ToList();
     }

@@ -304,6 +304,16 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
+
+            <TextBlock Text="Lite mode (old or slow laptops)" Style="{StaticResource L}" Margin="0,18,0,4" />
+            <TextBlock Text="{Binding LiteModeAutoNote}" Style="{StaticResource Text.Caption}" Margin="2,0,0,10" TextWrapping="Wrap" />
+            <Border CornerRadius="12" Padding="4" Background="{DynamicResource Brush.SurfaceSubtle}" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton Style="{StaticResource Segment}" Content="Auto" MinWidth="84" IsChecked="{Binding LiteModeChoice, Converter={StaticResource Equals}, ConverterParameter=Auto}" />
+                <RadioButton Style="{StaticResource Segment}" Content="On" MinWidth="84" IsChecked="{Binding LiteModeChoice, Converter={StaticResource Equals}, ConverterParameter=On}" />
+                <RadioButton Style="{StaticResource Segment}" Content="Off" MinWidth="84" IsChecked="{Binding LiteModeChoice, Converter={StaticResource Equals}, ConverterParameter=Off}" />
+              </StackPanel>
+            </Border>
           </StackPanel>
         </Border>
 
@@ -326,6 +336,9 @@
             </StackPanel>
             <TextBlock Text="Updates" Style="{StaticResource Text.Overline}" Margin="0,28,0,0" />
             <TextBlock Text="{Binding Updates.Status}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0" />
+            <ProgressBar Height="4" Maximum="100" Width="320" HorizontalAlignment="Left" Margin="0,8,0,0"
+                         Value="{Binding Updates.Progress, Mode=OneWay}" IsIndeterminate="{Binding Updates.IsIndeterminate}"
+                         Visibility="{Binding Updates.IsWorking, Converter={StaticResource BoolToVisibility}}" />
             <Button Style="{StaticResource Button.Primary}" Content="Check now" Command="{Binding CheckUpdatesCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" />
             <TextBlock Text="Uninstall" Style="{StaticResource Text.Overline}" Margin="0,28,0,0" />
             <TextBlock Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0"

@@ -13,18 +13,19 @@ namespace VetPos.App.DesignSystem;
 /// </summary>
 public static class Motion
 {
-    public static readonly Duration Press = TimeSpan.FromMilliseconds(100);
-    public static readonly Duration Enter = TimeSpan.FromMilliseconds(180);
+    public static readonly Duration Press = TimeSpan.FromMilliseconds(80);
+    public static readonly Duration Enter = TimeSpan.FromMilliseconds(150);
     public static readonly Duration Exit = TimeSpan.FromMilliseconds(120);
     public static readonly Duration FlashFade = TimeSpan.FromMilliseconds(900);
 
     /// <summary>Strong ease-out: starts fast so the UI feels instant, settles softly.</summary>
     public static readonly KeySpline EaseOut = Freeze(new KeySpline(0.23, 1, 0.32, 1));
 
-    /// <summary>Windows "Show animations in Windows" setting.</summary>
-    /// <summary>Off when Windows animations are off, or when there is no graphics card (virtual machines,
-    /// remote desktop): software drawing makes animation stutter, so changes just appear.</summary>
-    public static bool Enabled => SystemParameters.ClientAreaAnimation && (System.Windows.Media.RenderCapability.Tier >> 16) >= 2;
+    /// <summary>Turns off all animations on weak hardware or when the user chooses Lite mode.</summary>
+    public static bool LiteMode { get; set; }
+
+    /// <summary>Off in Lite mode, when Windows animations are off, or when there is no graphics card.</summary>
+    public static bool Enabled => !LiteMode && SystemParameters.ClientAreaAnimation && (System.Windows.Media.RenderCapability.Tier >> 16) >= 2;
 
     private static KeySpline Freeze(KeySpline k)
     {
@@ -118,12 +119,16 @@ public static class Motion
         e.BeginAnimation(UIElement.OpacityProperty, fade);
     }
 
-    /// <summary>Invalid input: three quick 4 px shakes (240 ms). Kept even with animations off, but shorter.</summary>
+    /// <summary>Screen entrance: fade + 8 px vertical slide in 150 ms (opacity and transform only).</summary>
+    public static void ScreenEnter(UIElement e) => SlideIn(e);
+
+    /// <summary>Invalid input: quick 5 px horizontal shake (250 ms). Skipped when animations are off.</summary>
     public static void Shake(FrameworkElement e)
     {
+        if (!Enabled) return;
         var (_, move) = Transforms(e);
-        var anim = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(Enabled ? 240 : 120) };
-        double[] steps = Enabled ? [0, -4, 4, -4, 4, -2, 0] : [0, -2, 2, 0];
+        var anim = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(250) };
+        double[] steps = [0, -5, 5, -4, 4, -2, 0];
         for (var i = 0; i < steps.Length; i++)
             anim.KeyFrames.Add(new LinearDoubleKeyFrame(steps[i], KeyTime.FromPercent((double)i / (steps.Length - 1))));
         move.BeginAnimation(TranslateTransform.XProperty, anim);

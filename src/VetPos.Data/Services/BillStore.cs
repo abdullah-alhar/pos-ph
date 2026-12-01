@@ -90,4 +90,11 @@ public sealed class BillStore(IDbContextFactory<VetPosDbContext> dbFactory, Shop
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         await db.HeldBills.Where(h => h.Id == id).ExecuteDeleteAsync(ct);
     }
+
+    public async Task LogActionAsync(string action, string summary, Actor actor, string? oldValue = null, string? newValue = null, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        Audit.Add(db, actor, action, summary, oldValue: oldValue, newValue: newValue);
+        await db.SaveChangesAsync(ct);
+    }
 }

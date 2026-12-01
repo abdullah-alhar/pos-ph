@@ -20,7 +20,7 @@ public sealed record UserInput(int? Id, string Username, string FullName, UserRo
 public sealed class AuthService(IDbContextFactory<VetPosDbContext> dbFactory, ShopClock clock)
 {
     private const int MaxFails = 5;
-    private static readonly TimeSpan LockFor = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan LockFor = TimeSpan.FromSeconds(30);
     private readonly ConcurrentDictionary<string, (int Fails, DateTime Until)> _fails = new(StringComparer.OrdinalIgnoreCase);
 
     public async Task<bool> HasUsersAsync(CancellationToken ct = default)
@@ -55,10 +55,13 @@ public sealed class AuthService(IDbContextFactory<VetPosDbContext> dbFactory, Sh
         if (user is null || !user.IsActive || !PinHasher.Verify(pin ?? "", user.PinHash))
         {
             var fails = (_fails.TryGetValue(username, out var old) ? old.Fails : 0) + 1;
-            _fails[username] = fails >= MaxFails ? (0, clock.UtcNow + LockFor) : (fails, DateTime.MinValue);
+            var locked = fails >= MaxFails;
+            _fails[username] = locked ? (0, clock.UtcNow + LockFor) : (fails, DateTime.MinValue);
             Audit.Add(db, null, AuditActions.LoginFailed, $"Wrong username or PIN for \"{username}\"");
             await db.SaveChangesAsync(ct);
-            throw new PosException(user is { IsActive: false } ? "This account is switched off. Ask the owner." : "Wrong username or PIN.");
+            if (user is { IsActive: false }) throw new PosException("This account is switched off. Ask the owner.");
+            if (locked) throw new PosException("Too many wrong PINs. Wait 30 seconds.");
+            throw new PosException($"Wrong username or PIN. {MaxFails - fails} tries left.");
         }
 
         _fails.TryRemove(username, out _);

@@ -18,7 +18,7 @@ using VetPos.Data.Services;
 
 namespace VetPos.App.Shell;
 
-public sealed record NavItem(string Title, string Icon, string Shortcut, Type PageType, bool OwnerOnly = false)
+public sealed record NavItem(string Title, string Icon, string Shortcut, Type PageType, bool OwnerOnly = false, bool IsAi = false)
 {
     public string ShortTitle => Title switch
     {
@@ -27,8 +27,6 @@ public sealed record NavItem(string Title, string Icon, string Shortcut, Type Pa
         "Home" => "Home",
         _ => Title,
     };
-
-
 }
 
 public sealed record PaletteCommand(string Title, string Section, string? Shortcut, Func<Task> Run);
@@ -73,7 +71,7 @@ public sealed partial class ShellViewModel : ObservableObject
             new("Reports", "", "Ctrl+4", typeof(ReportsViewModel)),
             new("Bill editor", "", "Ctrl+5", typeof(BillEditorViewModel), OwnerOnly: true),
             new("Settings", "", "Ctrl+6", typeof(SettingsViewModel), OwnerOnly: true),
-            new("AI Assistant", "", "Ctrl+7", typeof(AssistantViewModel)),
+            new("AI Assistant", "", "Ctrl+7", typeof(AssistantViewModel), IsAi: true),
         };
         Items = new ObservableCollection<NavItem>(all.Where(i => !i.OwnerOnly || session.IsOwner));
         BuildCommands();
@@ -118,7 +116,11 @@ public sealed partial class ShellViewModel : ObservableObject
 
     private void OnLogoChanged(object? sender, EventArgs e) => ShopLogo = _logo.Load();
 
-    private async void OnNoticeTimer(object? sender, EventArgs e) => await RefreshNoticesAsync();
+    private async void OnNoticeTimer(object? sender, EventArgs e)
+    {
+        _noticeTimer.Interval = TimeSpan.FromMinutes(3);
+        await RefreshNoticesAsync();
+    }
 
     public void EndSession()
     {
@@ -128,16 +130,36 @@ public sealed partial class ShellViewModel : ObservableObject
         _logo.Changed -= OnLogoChanged;
         if (_pages.TryGetValue(typeof(AssistantViewModel), out var page) && page is AssistantViewModel assistant)
             assistant.ClearCommand.Execute(null);
+        foreach (var cached in _pages.Values)
+            if (cached is IDisposable d) d.Dispose();
+        _pages.Clear();
     }
 
-    /// <summary>The floating AI button shows on every page except billing (it is in the scan bar there), the AI page, and the bill/receipt editor (which has its own inline Design with AI panel).</summary>
-    public bool ShowAiButton => !IsAssistantOpen && CurrentPage is not BillingViewModel and not AssistantViewModel and not BillEditorViewModel;
-
-    partial void OnCurrentPageChanged(object? value) => OnPropertyChanged(nameof(ShowAiButton));
     partial void OnIsAssistantOpenChanged(bool value)
     {
         if (value) DrawerAssistant ??= Assistant;
-        OnPropertyChanged(nameof(ShowAiButton));
+    }
+
+    public async Task OpenLowStockProductAsync(int productId)
+    {
+        Go<ProductsViewModel>();
+        var vm = Page<ProductsViewModel>();
+        vm.Filter = ProductFilter.LowStock;
+        await vm.OpenAsync(productId);
+    }
+
+    public async Task OpenHeldBillAsync(int heldId)
+    {
+        Go<BillingViewModel>();
+        await Page<BillingViewModel>().RecallHeldAsync(heldId);
+    }
+
+    public void OpenPastBill(int billNumber)
+    {
+        Go<ReportsViewModel>();
+        var vm = Page<ReportsViewModel>();
+        vm.BillSearch = billNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        vm.Section = ReportSection.Bills;
     }
 
     /// <summary>Opens a screen named by the AI ("products:low", "reports:profit" …).</summary>
@@ -267,12 +289,16 @@ public sealed partial class ShellViewModel : ObservableObject
     public async Task StartAsync()
     {
         Collapsed = !(await _settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key)).SidebarExpanded;
-        // Home is Items[0]; wire card-click → navigation before selecting it
+        // Home is Items[0]; wire card & list actions → navigation before selecting it
         var homeVm = Page<Features.Home.HomeViewModel>();
         homeVm.CardActivated += (_, item) => Selected = item;
+        homeVm.TargetRequested += (_, target) => OpenTarget(target);
+        homeVm.LowStockProductRequested += async (_, id) => await OpenLowStockProductAsync(id);
+        homeVm.HeldBillRequested += async (_, id) => await OpenHeldBillAsync(id);
+        homeVm.PastBillRequested += (_, billNo) => OpenPastBill(billNo);
         Selected = Items[0]; // lands on Home
+        _noticeTimer.Interval = TimeSpan.FromSeconds(30);
         _noticeTimer.Start();
-        _ = RefreshNoticesAsync();
     }
 
     public T Page<T>() where T : class => (T)PageFor(typeof(T));
@@ -288,9 +314,27 @@ public sealed partial class ShellViewModel : ObservableObject
     partial void OnSelectedChanged(NavItem? value)
     {
         if (value is null) return;
+        var previous = CurrentPage;
         var page = value.PageType == typeof(AssistantViewModel) ? Assistant : PageFor(value.PageType);
         CurrentPage = page;
+        if (previous is not null && !ReferenceEquals(previous, page))
+            ReleaseIfHeavy(previous);
         PageReady = page is PageViewModel p ? _ui.Run(p.OnShownAsync) : Task.FromResult(true);
+    }
+
+    private void ReleaseIfHeavy(object previous)
+    {
+        var release = previous switch
+        {
+            ReportsViewModel => true,
+            Features.Labels.LabelsViewModel => true,
+            SettingsViewModel => true,
+            BillEditorViewModel be when !be.IsDirty => true,
+            _ => false,
+        };
+        if (!release) return;
+        _pages.Remove(previous.GetType());
+        if (previous is IDisposable d) d.Dispose();
     }
 
     [RelayCommand]
@@ -449,20 +493,6 @@ public sealed partial class ShellViewModel : ObservableObject
         IsNoticesOpen = false;
     }
 
-    /// <summary>All shortcuts, for the F1 help panel.</summary>
-    public static IReadOnlyList<(string Section, IReadOnlyList<(string Key, string What)> Keys)> Help { get; } =
-    [
-        ("Everywhere", [("Ctrl+K", "Find any screen or action"), ("Ctrl+0", "Home — all pages at a glance"), ("Ctrl+1 … Ctrl+8", "Billing, Stock in, Products, Reports, Bill editor, Settings, AI, Labels"),
-            ("Ctrl+J", "AI assistant panel on any page"),
-            ("F1", "This list"), ("Ctrl+L", "Lock the screen (the bill stays)"), ("Ctrl+Shift+L", "Log out"),
-            ("Esc", "Close / cancel / back"), ("Enter", "OK in dialogs, next field in forms")]),
-        ("Billing", [("Type or scan", "Barcode adds at once; a name shows a list (↑↓ Enter)"), ("3*", "then scan or Enter: add 3"),
-            ("↑ ↓", "Choose a line on the bill"), ("+ / −", "One more / one less"), ("F2", "Back to the scan box"), ("F3", "Change quantity"),
-            ("F4 or click the price", "Change price (this bill only)"), ("F5", "Line discount: 100 = Rs 100 off each, Tab for whole line / %"),
-            ("F6", "Bill discount"), ("F7", "Past bills: print again or change"), ("F8", "Hold bill"), ("F9", "Recall held bill"), ("F10", "Reprint last bill"), ("F12", "Pay and print"),
-            ("Del", "Remove line"), ("Ctrl+N", "New bill")]),
-        ("Paying (F12)", [("C / K / B", "Cash / card / bank transfer"), ("Type amount, Enter", "Add the payment"), ("F12", "Exact cash and finish"),
-            ("Esc", "Back to the bill")]),
-        ("Forms", [("Ctrl+S", "Save"), ("Ctrl+N", "New item (Products)"), ("Tab / Enter", "Next field")]),
-    ];
+    /// <summary>All shortcuts, for the F1 help panel (sourced from Infrastructure/Shortcuts.cs).</summary>
+    public static IReadOnlyList<ShortcutGroup> Help => Shortcuts.AllGroups;
 }

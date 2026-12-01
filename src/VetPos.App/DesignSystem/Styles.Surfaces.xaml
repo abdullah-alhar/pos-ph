@@ -93,7 +93,7 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource Radius.Sheet}" />
     <Setter Property="Padding" Value="{StaticResource Pad.Card}" />
-    <Setter Property="Effect" Value="{StaticResource Shadow.Sheet}" />
+    <Setter Property="Effect" Value="{DynamicResource Shadow.Sheet}" />
   </Style>
 
   <!-- Drop-down lists under a search box: redrawn on every key press, so no blur shadow (fast on any PC). -->

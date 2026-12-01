@@ -168,7 +168,14 @@ public sealed partial class SettingsViewModel : PageViewModel
         AiCustomUrl = ai.CustomUrl;
         AiKeyHint = AiKeyLabel(ai.Provider);
 
-        AccentChoice = _theme.Accent;
+        var appearance = await _settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key);
+        _loadingAppearance = true;
+        try
+        {
+            AccentChoice = _theme.Accent;
+            LiteModeChoice = FromLiteSetting(appearance.LiteMode);
+        }
+        finally { _loadingAppearance = false; }
         UpdateSource = (await _settings.GetAsync<UpdateSettings>(UpdateSettings.Key)).Source;
     });
 
@@ -372,17 +379,38 @@ public sealed partial class SettingsViewModel : PageViewModel
         AiTestStatus = "The connection test failed. See the message on screen.";
     }
 
+    private bool _loadingAppearance;
+
     /// <summary>The colour swatches in Settings → Appearance.</summary>
     public IReadOnlyList<AccentOption> Accents { get; } = ThemeManager.Accents;
 
     [ObservableProperty] private string _accentChoice = "Teal";
+    [ObservableProperty] private string _liteModeChoice = "Auto";
+
+    public static string LiteModeAutoNote => SystemCheck.IsLowEndHardware()
+        ? "Auto is On right now (4 GB RAM or 2-core CPU detected). Turns off animations and shadows for faster billing."
+        : "Auto turns off animations and shadows automatically on 4 GB RAM or 2-core laptops.";
+
+    private static string FromLiteSetting(bool? value) => value switch { true => "On", false => "Off", _ => "Auto" };
 
     async partial void OnAccentChoiceChanged(string value)
     {
-        if (value == _theme.Accent) return;
+        if (_loadingAppearance || value == _theme.Accent) return;
         _theme.ApplyAccent(value);
         var current = await _settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key);
         await Ui.Run(() => _settings.SaveAsync(AppearanceSettings.Key, current with { Accent = value }, Ui.Session.Actor));
+    }
+
+    async partial void OnLiteModeChoiceChanged(string value)
+    {
+        if (_loadingAppearance) return;
+        bool? setting = value switch { "On" => true, "Off" => false, _ => null };
+        var resolved = setting ?? SystemCheck.IsLowEndHardware();
+        Motion.LiteMode = resolved;
+        _theme.ApplyLiteMode(resolved);
+        var current = await _settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key);
+        if (current.LiteMode == setting) return;
+        await Ui.Run(() => _settings.SaveAsync(AppearanceSettings.Key, current with { LiteMode = setting }, Ui.Session.Actor));
     }
 
     [RelayCommand]

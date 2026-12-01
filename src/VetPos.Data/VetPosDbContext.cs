@@ -26,6 +26,7 @@ public class VetPosDbContext(DbContextOptions<VetPosDbContext> options) : DbCont
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
     public DbSet<AiLogEntry> AiLog => Set<AiLogEntry>();
     public DbSet<BackupRecord> Backups => Set<BackupRecord>();
+    public DbSet<BillDesignVersion> BillDesignHistory => Set<BillDesignVersion>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

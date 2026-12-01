@@ -51,3 +51,10 @@ public class BackupRecord : Entity
     public bool Verified { get; set; }
     public string? Error { get; set; }
 }
+
+/// <summary>Snapshot of a receipt design so the owner can restore any of the last 30 versions.</summary>
+public class BillDesignVersion : Entity
+{
+    public string Summary { get; set; } = "";
+    public string DesignJson { get; set; } = "{}";
+}

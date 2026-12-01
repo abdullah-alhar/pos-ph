@@ -24,9 +24,12 @@ public static class DataServiceCollectionExtensions
         services.AddSingleton(paths);
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<EntityStampInterceptor>();
+        services.AddSingleton<SqlitePragmaInterceptor>();
         services.AddDbContextFactory<VetPosDbContext>((sp, options) => options
             .UseSqlite(ConnectionStringFor(paths.DatabaseFile))
-            .AddInterceptors(sp.GetRequiredService<EntityStampInterceptor>()));
+            .AddInterceptors(
+                sp.GetRequiredService<EntityStampInterceptor>(),
+                sp.GetRequiredService<SqlitePragmaInterceptor>()));
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<Services.ShopClock>();
         services.AddSingleton<Services.SettingsService>();
@@ -38,6 +41,7 @@ public static class DataServiceCollectionExtensions
         services.AddSingleton<Services.ReportService>();
         services.AddSingleton<Services.BackupService>();
         services.AddSingleton<Services.NotificationService>();
+        services.AddSingleton<Services.BillDesignHistoryService>();
         return services;
     }
 }

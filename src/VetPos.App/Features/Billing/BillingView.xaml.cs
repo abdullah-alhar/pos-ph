@@ -48,6 +48,36 @@ public partial class BillingView : UserControl
             e.Handled = true;
             return;
         }
+        if (e.Key == Key.Apps || (e.Key == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift))
+        {
+            OpenContextMenu(Vm.Selected is not null && !ReferenceEquals(e.OriginalSource, ScanBox));
+            e.Handled = true;
+            return;
+        }
+        if (Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            switch (e.Key)
+            {
+                case Key.L:
+                    await Vm.OpenLastBillCommand.ExecuteAsync(null);
+                    e.Handled = true;
+                    return;
+                case Key.K:
+                    await Vm.AddCustomerCommand.ExecuteAsync(null);
+                    e.Handled = true;
+                    return;
+                case Key.B when Vm.Selected is not null:
+                    await Vm.PickBatchCommand.ExecuteAsync(null);
+                    e.Handled = true;
+                    return;
+            }
+        }
+        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.L)
+        {
+            FindParentShell()?.LockCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
         if (!ReferenceEquals(e.OriginalSource, ScanBox)) return;
         var empty = ScanBox.Text.Length == 0;
         switch (e.Key)
@@ -142,12 +172,35 @@ public partial class BillingView : UserControl
         box.Text = VetPos.Core.Pricing.Money.Format(line.UnitPrice);
     }
 
-    private void OnAskAi(object sender, RoutedEventArgs e) => FindParentShell()?.ToggleAssistantCommand.Execute(null);
-
     private void OnHelp(object sender, RoutedEventArgs e)
     {
         var shell = FindParentShell();
         shell?.ShowHelpCommand.Execute(null);
+    }
+
+    private void OnLockOrSwitch(object sender, RoutedEventArgs e) => FindParentShell()?.LockCommand.Execute(null);
+
+    private void OnLineRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject d && ItemsControl.ContainerFromElement(LinesList, d) is ListBoxItem { DataContext: CartLine line })
+            Vm.Selected = line;
+    }
+
+    private void OnBillingContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        e.Handled = true;
+        var overRow = e.OriginalSource is DependencyObject d && ItemsControl.ContainerFromElement(LinesList, d) is ListBoxItem;
+        OpenContextMenu(forRow: overRow && Vm.Selected is not null, target: e.OriginalSource as UIElement);
+    }
+
+    private void OpenContextMenu(bool forRow, UIElement? target = null)
+    {
+        var key = forRow && Vm.Selected is not null ? "BillLineMenu" : "BillEmptyMenu";
+        if (Resources[key] is not ContextMenu menu) return;
+        menu.DataContext = Vm;
+        menu.PlacementTarget = target ?? this;
+        menu.Placement = target is null ? System.Windows.Controls.Primitives.PlacementMode.Center : System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        menu.IsOpen = true;
     }
 
     private Shell.ShellViewModel? FindParentShell()

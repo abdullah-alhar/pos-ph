@@ -34,6 +34,6 @@ public sealed class BrandPanel : ContentControl
     {
         var now = DateTime.Now;
         TimeText = now.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
-        DateText = now.ToString("dddd, d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        DateText = now.ToString("ddd, dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture);
     }
 }

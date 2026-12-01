@@ -4,9 +4,29 @@ public enum IssueLevel { Error, Warning, Tip }
 
 public sealed record ReceiptIssue(IssueLevel Level, string Message, string? PieceId, Func<ReceiptDesign, ReceiptDesign>? Fix, string? FixLabel);
 
+public sealed record ReceiptValidation(bool IsValid, string? Reason);
+
 /// <summary>A preflight for the receipt design, with one-click fixes where possible.</summary>
 public static class ReceiptCheck
 {
+    /// <summary>
+    /// Hard validity gate: a design is valid only if it has at least one layer, no unknown layer types,
+    /// and at least one visible Items piece and one visible Totals piece.
+    /// </summary>
+    public static ReceiptValidation Validate(ReceiptDesign? d)
+    {
+        if (d is null || d.Pieces.Count == 0)
+            return new(false, "The receipt has no layers.");
+        if (d.Pieces.Any(p => !Enum.IsDefined(p.Type)))
+            return new(false, "The receipt contains an unknown layer type.");
+        var visible = d.Pieces.Where(p => !p.Hidden).ToList();
+        if (!visible.Any(p => p.Type == PieceType.Items))
+            return new(false, "The receipt does not show the items bought.");
+        if (!visible.Any(p => p.Type == PieceType.Totals))
+            return new(false, "The receipt does not show the total.");
+        return new(true, null);
+    }
+
     public static IReadOnlyList<ReceiptIssue> Check(ReceiptDesign d, int charsPerLine = 48)
     {
         var issues = new List<ReceiptIssue>();
@@ -36,19 +56,19 @@ public static class ReceiptCheck
         return issues;
     }
 
-    /// <summary>Less paper: no empty lines, one line per item, no two lines in a row (locked pieces stay).</summary>
+    /// <summary>Less paper: removes empty spaces and consecutive dividers, switches items to one line, and NEVER removes Items or Totals.</summary>
     public static ReceiptDesign SavePaper(ReceiptDesign d)
     {
         var copy = d.Clone();
         var result = new List<ReceiptPiece>();
         foreach (var p in copy.Pieces)
         {
-            if (!p.Locked)
+            if (!p.Locked && p.Type is not (PieceType.Items or PieceType.Totals))
             {
                 if (p.Type == PieceType.Space) continue;
-                if (p.Type == PieceType.Items) p.Layout = ItemLayout.OneLine;
                 if (p.Type == PieceType.Divider && result.LastOrDefault(x => !x.Hidden)?.Type == PieceType.Divider) continue;
             }
+            if (!p.Locked && p.Type == PieceType.Items) p.Layout = ItemLayout.OneLine;
             result.Add(p);
         }
         copy.Pieces = result;
@@ -58,7 +78,18 @@ public static class ReceiptCheck
     private static ReceiptDesign Insert(ReceiptDesign d, PieceType type)
     {
         var copy = d.Clone();
-        var at = type == PieceType.Items ? copy.Pieces.FindIndex(p => p.Type == PieceType.Totals) : copy.Pieces.FindIndex(p => p.Type == PieceType.Text && p.Text.Contains("{footer}", StringComparison.Ordinal));
+        // If a hidden piece of this type already exists, show it instead of duplicating; otherwise insert in a sensible spot.
+        var hidden = copy.Pieces.FirstOrDefault(p => p.Type == type && p.Hidden);
+        if (hidden is not null)
+        {
+            hidden.Hidden = false;
+            return copy;
+        }
+        var at = type == PieceType.Items
+            ? copy.Pieces.FindIndex(p => p.Type == PieceType.Totals)
+            : type == PieceType.Totals
+                ? copy.Pieces.FindIndex(p => p.Type == PieceType.Payments)
+                : copy.Pieces.FindIndex(p => p.Type == PieceType.Text && p.Text.Contains("{footer}", StringComparison.Ordinal));
         copy.Pieces.Insert(at < 0 ? copy.Pieces.Count : at, new ReceiptPiece { Type = type });
         return copy;
     }
@@ -66,21 +97,15 @@ public static class ReceiptCheck
     private static ReceiptDesign Remove(ReceiptDesign d, string id)
     {
         var copy = d.Clone();
-        copy.Pieces = d.Pieces.Where(p => p.Id != id).Select(p => p).ToList();
+        copy.Pieces = copy.Pieces.Where(p => p.Id != id).ToList();
         return copy;
     }
 
     private static ReceiptDesign Set(ReceiptDesign d, string id, Action<ReceiptPiece> change)
     {
-        var copy = new ReceiptDesign { HeaderText = d.HeaderText, FooterText = d.FooterText, Pieces = [.. d.Pieces] };
+        var copy = d.Clone();
         var i = copy.Pieces.FindIndex(p => p.Id == id);
-        if (i >= 0)
-        {
-            var clone = copy.Pieces[i].Clone();
-            clone.Id = id;
-            change(clone);
-            copy.Pieces[i] = clone;
-        }
+        if (i >= 0) change(copy.Pieces[i]);
         return copy;
     }
 }

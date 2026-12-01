@@ -25,6 +25,10 @@ public static class AuditActions
     public const string Backup = "BACKUP";
     public const string Restore = "RESTORE";
     public const string HoldBill = "BILL_HOLD";
+    public const string ClearBill = "BILL_CLEAR";
+    public const string OpenDrawer = "OPEN_DRAWER";
+    public const string BillNote = "BILL_NOTE";
+    public const string ReturnItem = "RETURN_ITEM";
 }
 
 internal static class Audit

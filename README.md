@@ -100,10 +100,12 @@ change all stock to the new price · keep the old price until the old stock is s
 
 ## Updates
 
-VetPOS updates itself. Every 2 hours (and 30 seconds after sign-in) it looks at the project's
-GitHub releases (<https://github.com/abdullah-alhar/pos-ph/releases>), downloads a new version
-quietly, and shows **“VetPOS x.y.z is ready”** at the bottom left: *Restart now* (backup first, about
-a minute) or *Later* (it installs by itself when VetPOS next closes). Settings → About, updates &
+VetPOS checks the project's GitHub releases (<https://github.com/abdullah-alhar/pos-ph/releases>)
+in the background. The first check waits at least five minutes after launch and one minute of till
+inactivity. Later checks run every two hours when the till is idle. If work resumes during an
+automatic download, VetPOS cancels it and retries when the till is idle again.
+After download, **“VetPOS x.y.z is ready”** appears at the bottom left. Choose *Restart now* to
+back up and install immediately or *Later* to install when VetPOS next closes. Settings → About, updates &
 uninstall → *Check now* does it at once. A shared folder or another web address can be set there
 instead of GitHub (for shops without internet). No .NET install is needed, ever: it is inside VetPOS.
 The default GitHub source must be publicly readable by the shop PCs.

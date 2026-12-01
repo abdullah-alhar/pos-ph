@@ -126,4 +126,53 @@ public class ReceiptTests
         Assert.Equal(EscPos.DrawerKick(), bytes[^5..]);
         Assert.Contains((byte)'V', bytes);
     }
+
+    [Fact]
+    public void Logo_left_with_shop_name_beside_it_renders_two_column_row()
+    {
+        var d = new ReceiptDesign
+        {
+            Pieces =
+            [
+                new ReceiptPiece { Type = PieceType.Logo, LogoLayout = LogoLayout.LogoLeftTextRight, Text = "{shop_name}", Bold = true },
+                new ReceiptPiece { Type = PieceType.Items },
+                new ReceiptPiece { Type = PieceType.Totals },
+            ],
+        };
+        var doc = ReceiptRenderer.Render(d, Bill, hasLogo: true);
+        var row = Assert.Single(doc.Ops.OfType<LogoRowOp>());
+        Assert.Equal(PieceAlign.Left, row.LogoSide);
+        Assert.Equal("Happy Paws Vet Shop", row.Text);
+        var text = ReceiptRenderer.ToText(doc);
+        Assert.Contains("[LOGO]", text, StringComparison.Ordinal);
+        Assert.Contains("Happy Paws Vet Shop", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Validate_rejects_empty_and_missing_required_layers()
+    {
+        Assert.False(ReceiptCheck.Validate(new ReceiptDesign()).IsValid);
+        Assert.False(ReceiptCheck.Validate(new ReceiptDesign { Pieces = [new ReceiptPiece { Type = PieceType.Items }] }).IsValid);
+        Assert.False(ReceiptCheck.Validate(new ReceiptDesign { Pieces = [new ReceiptPiece { Type = PieceType.Totals }] }).IsValid);
+        Assert.False(ReceiptCheck.Validate(new ReceiptDesign { Pieces = [new ReceiptPiece { Type = (PieceType)999 }] }).IsValid);
+        Assert.True(ReceiptCheck.Validate(ReceiptTemplates.Classic()).IsValid);
+    }
+
+    [Fact]
+    public void Save_paper_never_removes_items_or_totals()
+    {
+        var d = new ReceiptDesign
+        {
+            Pieces =
+            [
+                new ReceiptPiece { Type = PieceType.Space },
+                new ReceiptPiece { Type = PieceType.Items },
+                new ReceiptPiece { Type = PieceType.Totals },
+            ],
+        };
+        var saved = ReceiptCheck.SavePaper(d);
+        Assert.Contains(saved.Pieces, p => p.Type == PieceType.Items);
+        Assert.Contains(saved.Pieces, p => p.Type == PieceType.Totals);
+        Assert.True(ReceiptCheck.Validate(saved).IsValid);
+    }
 }

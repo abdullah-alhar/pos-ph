@@ -14,7 +14,7 @@ public sealed partial class CartLine : ObservableObject
     public required decimal ListPrice { get; init; }
 
     /// <summary>Batch price group (only batches at this price are sold); null = FEFO across all.</summary>
-    public decimal? PriceGroup { get; init; }
+    public decimal? PriceGroup { get; set; }
 
     /// <summary>Amber note: "Expires 03 Dec" when the batch that sells first expires within 30 days.</summary>
     public string? ExpiryNote { get; init; }
