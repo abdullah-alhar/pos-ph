@@ -27,6 +27,7 @@ public partial class App : Application
 {
     private IHost? _host;
     private SingleInstance? _singleInstance;
+    private bool _isPreview;
 
     public static string Version { get; } =
         typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
@@ -46,6 +47,7 @@ public partial class App : Application
     {
         var startupWatch = System.Diagnostics.Stopwatch.StartNew();
         var preview = e.Args is ["--startup-preview", var imagePath] ? imagePath : null;
+        _isPreview = preview is not null;
         if (SystemCheck.IsLowEndHardware()) Motion.LiteMode = true;
         // The loading window shows at once (< 300 ms), so the shop never wonders whether VetPOS is opening.
         StartSplash? splash = null;
@@ -272,14 +274,24 @@ public partial class App : Application
                 _host.Services.GetService<UpdateService>()?.ApplyOnExit();
                 try
                 {
-                    _host.Services.GetService<VetPos.Data.Services.BackupService>()?.EnsureBackupOnCloseAsync().GetAwaiter().GetResult();
-                    _host.Services.GetService<DatabaseInitializer>()?.OptimizeAsync().GetAwaiter().GetResult();
+                    using var exitCts = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+                    var backups = _host.Services.GetService<VetPos.Data.Services.BackupService>();
+                    var initializer = _host.Services.GetService<DatabaseInitializer>();
+                    var skipBackup = _isPreview;
+                    // Run off the WPF Dispatcher synchronization context to avoid sync-over-async deadlocks on exit.
+                    Task.Run(async () =>
+                    {
+                        if (!skipBackup && backups is not null)
+                            await backups.EnsureBackupOnCloseAsync(exitCts.Token).ConfigureAwait(false);
+                        if (initializer is not null)
+                            await initializer.OptimizeAsync(exitCts.Token).ConfigureAwait(false);
+                    }).GetAwaiter().GetResult();
                 }
                 catch (Exception ex)
                 {
                     Log.Warning(ex, "Exit backup/optimize skipped");
                 }
-                _host.StopAsync(TimeSpan.FromSeconds(3)).GetAwaiter().GetResult();
+                Task.Run(() => _host.StopAsync(TimeSpan.FromSeconds(3))).GetAwaiter().GetResult();
                 _host.Dispose();
             }
             Log.Information("VetPOS closed (exit code {Code})", e.ApplicationExitCode);

@@ -120,8 +120,8 @@ public sealed class DatabaseInitializer(
         if (!File.Exists(paths.DatabaseFile)) return;
         try
         {
-            await using var db = await dbFactory.CreateDbContextAsync(ct);
-            await db.Database.ExecuteSqlRawAsync("PRAGMA optimize;", ct);
+            await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+            await db.Database.ExecuteSqlRawAsync("PRAGMA optimize;", ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is SqliteException or InvalidOperationException)
         {

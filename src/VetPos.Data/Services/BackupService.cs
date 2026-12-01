@@ -81,11 +81,11 @@ public sealed class BackupService(
     public async Task<BackupFile?> EnsureBackupOnCloseAsync(CancellationToken ct = default)
     {
         if (!File.Exists(paths.DatabaseFile)) return null;
-        var options = await settings.GetAsync<BackupSettings>(BackupSettings.Key, ct);
+        var options = await settings.GetAsync<BackupSettings>(BackupSettings.Key, ct).ConfigureAwait(false);
         if (!options.DailyBackup) return null;
         var latest = List().FirstOrDefault(b => b.Kind is BackupKind.Auto or BackupKind.Manual);
         if (latest is not null && (clock.LocalNow - latest.CreatedLocal) < TimeSpan.FromHours(24)) return null;
-        return await CreateAsync(BackupKind.Auto, null, ct);
+        return await CreateAsync(BackupKind.Auto, null, ct).ConfigureAwait(false);
     }
 
     public IReadOnlyList<BackupFile> List()
