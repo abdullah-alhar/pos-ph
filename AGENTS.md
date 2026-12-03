@@ -8,7 +8,7 @@ VetPOS is a point-of-sale app for vet pharmacies and other small shops (pet shop
 - Used all day by cashiers, mostly on the KEYBOARD (with a barcode scanner).
 - Clients use OLD laptops: Intel 5th/6th gen U-series (i3/i5), 4 GB or 8 GB RAM, often a slow hard drive.
 - Currency: Sri Lankan Rupee (Rs). Date format: DD/MM/YYYY.
-- Current version: 1.1.1.
+- Current version: 1.1.10.
 
 ## Step 0 — before you change anything
 1. Detect the real tech stack by reading the project files (.csproj, package.json, etc.). The owner says it is ".NET". Do not guess. Write what you found at the top of `docs/STACK_NOTES.md`.
