@@ -1,4 +1,29 @@
 # STACK_NOTES.md (filled during Task 0)
+
+## Loading screen archive
+
+- C# / .NET 10 WPF with SQLite. Source snapshot: `/tmp/vetpos-before-loading-reference.tar.gz`. The loading design adds no database calls and uses the shop name already read for sign-in.
+- The baseline launch attempt exited on macOS because the Windows Desktop runtime is unavailable. Windows before/after timings and memory measurements are pending.
+
+## Advanced Bill editor
+
+- Stack confirmed as C# / .NET 10 WPF with SQLite. Source snapshot: `/tmp/vetpos-before-editor-design-20261203.tar.gz`. The editor adds an optional field to receipt-design JSON. Saved designs without that field print a full-width line. No database migration is needed.
+- Windows startup, RAM, CPU, keyboard and screenshots are pending because the Windows guest is at its sign-in screen. The macOS host lacks the Windows Desktop runtime.
+
+## Design archive integration baseline
+
+- Confirmed C# / .NET 10 and Windows WPF in the app project. SQLite uses `%LocalAppData%\VetPOS\vetpos.db` unless `VETPOS_DATA` overrides the folder.
+- Source snapshot before edits: `/tmp/vetpos-before-zip-design-20261203.tar.gz`. No shop database was found in the workspace or the host’s default VetPOS directory.
+- A baseline launch on macOS exited before startup because the Windows Desktop runtime is unavailable. Windows startup time, idle RAM and idle CPU could not be measured.
+
+## System specification review (VetPOS 1.1.1)
+
+- Current working-tree stack: C# on .NET 10, Windows WPF app, and SQLite through Entity Framework Core. SDK 10.0.404 and runtime 10.0.15 were used on macOS arm64. The default shop file is `%LocalAppData%\VetPOS\vetpos.db`. `VETPOS_DATA` can override the directory.
+- Verification: solution build completed with zero warnings and errors. All 213 existing cross-platform tests passed in process, including data search and bill history thresholds.
+- Windows startup time, idle RAM, billing RAM and idle CPU: unavailable. The app targets Windows and the guest management socket could not be accessed from this session. No active shop data was accessed.
+
+## Prior implementation baseline
+
 - Real language / framework: C# (`LangVersion: latest`) on **.NET 10** (`net10.0` for libraries/tests, `net10.0-windows` for the desktop app; SDK `10.0.404` on this machine, `Directory.Build.props` version `1.1.0`).
 - Solution structure (`VetPos.slnx`):
   - `src/VetPos.Core` (`net10.0`) — domain entities, money/discounts/payments, FEFO, PIN hashing, `AppPaths`.

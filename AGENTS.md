@@ -8,7 +8,7 @@ VetPOS is a point-of-sale app for vet pharmacies and other small shops (pet shop
 - Used all day by cashiers, mostly on the KEYBOARD (with a barcode scanner).
 - Clients use OLD laptops: Intel 5th/6th gen U-series (i3/i5), 4 GB or 8 GB RAM, often a slow hard drive.
 - Currency: Sri Lankan Rupee (Rs). Date format: DD/MM/YYYY.
-- Current version: 1.1.0.
+- Current version: 1.1.1.
 
 ## Step 0 — before you change anything
 1. Detect the real tech stack by reading the project files (.csproj, package.json, etc.). The owner says it is ".NET". Do not guess. Write what you found at the top of `docs/STACK_NOTES.md`.
@@ -25,6 +25,9 @@ VetPOS is a point-of-sale app for vet pharmacies and other small shops (pet shop
 6. **Background work stays in the background.** Update checks, backups, syncing: never block the screen, never ask the cashier to choose.
 7. **Use LEFT JOIN** when reading bills, items, products, customers and payments, so a missing or deleted row never makes a bill disappear. See `docs/DATABASE.md`.
 8. **Plain English everywhere** in the UI text. Short sentences. No technical words for the cashier.
+
+## Skills (read before UI work)
+`.agent/skills/vetpos-pos-design`, `vetpos-billing-screen`, `vetpos-ui-review`, `vetpos-low-end-performance`. For any UI change use `vetpos-pos-design` first and finish with `vetpos-ui-review`. Main design size is 1366 x 768.
 
 ## Files in this setup
 | File | Use it when |

@@ -1,0 +1,25 @@
+/* VetPOS design tokens. If the UI is not CSS-based, create the same names in the project's own style system. */
+:root {
+  --teal-900:#0F3D44; --teal-700:#14595F; --teal-600:#0F8B8D; --teal-100:#DDF1F0;
+  --green-600:#16A34A; --green-100:#DCFCE7;
+  --amber-500:#F59E0B; --amber-100:#FEF3C7;
+  --red-600:#DC2626;   --red-100:#FEE2E2;
+  --ink:#0F1F24; --muted:#52646A; --bg:#F3F6F6; --surface:#FFFFFF;
+
+  --radius-card:14px; --radius-btn:12px; --radius-chip:999px;
+  --shadow-card:0 1px 2px rgba(15,31,36,.06), 0 4px 12px rgba(15,31,36,.06);
+
+  --fs-min:14px; --fs-body:16px; --fs-nav:18px; --fs-item:20px;
+  --fs-title:32px; --fs-stat:44px; --fs-due:64px;
+
+  --btn-h:52px; --btn-h-main:64px; --btn-h-pay:80px; --target-min:48px;
+  --nav-row-h:56px; --nav-icon:32px; --tile-icon:64px; --tile-h:150px;
+  --gap:12px; --pad-card:20px;
+
+  --dur-fast:120ms; --dur:160ms;
+  font-family: "Segoe UI", system-ui, sans-serif; /* replace with ONE bundled font */
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible { outline:3px solid var(--teal-600); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce){ *{ animation:none!important; transition:none!important; } }
+.lite *{ animation:none!important; transition:none!important; box-shadow:none!important; }
