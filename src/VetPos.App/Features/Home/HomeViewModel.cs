@@ -19,6 +19,22 @@ public sealed partial class HomeViewModel(
 {
     public string TodayText => clock.Today.ToString("dddd, dd/MM/yyyy", CultureInfo.InvariantCulture);
 
+    public string Greeting
+    {
+        get
+        {
+            var greeting = clock.LocalNow.Hour switch
+            {
+                < 12 => "Good morning",
+                < 17 => "Good afternoon",
+                _ => "Good evening"
+            };
+            var name = Ui.Session.User?.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            return string.IsNullOrEmpty(name) ? greeting : $"{greeting}, {name}";
+        }
+    }
+
+    [ObservableProperty] private int? _heldCount;
     [ObservableProperty] private string? _billsToday;
     [ObservableProperty] private string? _salesToday;
     [ObservableProperty] private string? _lowStock;
@@ -26,17 +42,17 @@ public sealed partial class HomeViewModel(
 
     public ObservableCollection<ProductRow> LowStockItems { get; } = [];
     public ObservableCollection<ExpiryRow> ExpiringItems { get; } = [];
-    public ObservableCollection<HeldBillRow> HeldBills { get; } = [];
     public ObservableCollection<BillRow> RecentBills { get; } = [];
 
     public bool HasLowStockItems => LowStockItems.Count > 0;
     public bool HasExpiringItems => ExpiringItems.Count > 0;
-    public bool HasHeldBills => HeldBills.Count > 0;
     public bool HasRecentBills => RecentBills.Count > 0;
 
     public override async Task OnShownAsync()
     {
         if (IsBusy) return;
+        OnPropertyChanged(nameof(TodayText));
+        OnPropertyChanged(nameof(Greeting));
         await LoadAsync(async () =>
         {
             var today = clock.Today;
@@ -45,7 +61,7 @@ public sealed partial class HomeViewModel(
                 var overview = await reports.OverviewAsync(today);
                 var lowAll = await catalog.LowStockAsync();
                 var expiring = await catalog.ExpiringAsync(30);
-                var held = await bills.HeldAsync();
+                var heldCount = await bills.HeldCountAsync();
                 var recent = await sales.ListAsync(today.AddDays(-7), today, take: 5);
                 return (
                     overview.Bills,
@@ -53,7 +69,7 @@ public sealed partial class HomeViewModel(
                     LowCount: lowAll.Count,
                     LowList: lowAll.Take(5).ToList(),
                     ExpiringList: expiring.Take(5).ToList(),
-                    HeldList: held.Take(5).ToList(),
+                    HeldCount: heldCount,
                     RecentList: recent.Take(5).ToList());
             });
 
@@ -68,15 +84,13 @@ public sealed partial class HomeViewModel(
             ExpiringItems.Clear();
             foreach (var r in result.ExpiringList) ExpiringItems.Add(r);
 
-            HeldBills.Clear();
-            foreach (var r in result.HeldList) HeldBills.Add(r);
+            HeldCount = result.HeldCount;
 
             RecentBills.Clear();
             foreach (var r in result.RecentList) RecentBills.Add(r);
 
             OnPropertyChanged(nameof(HasLowStockItems));
             OnPropertyChanged(nameof(HasExpiringItems));
-            OnPropertyChanged(nameof(HasHeldBills));
             OnPropertyChanged(nameof(HasRecentBills));
         });
     }
@@ -84,7 +98,6 @@ public sealed partial class HomeViewModel(
     public event EventHandler<NavItem>? CardActivated;
     public event EventHandler<string>? TargetRequested;
     public event EventHandler<int>? LowStockProductRequested;
-    public event EventHandler<int>? HeldBillRequested;
     public event EventHandler<int>? PastBillRequested;
 
     [RelayCommand]
@@ -101,12 +114,6 @@ public sealed partial class HomeViewModel(
 
     [RelayCommand]
     private void OpenExpiryAlerts() => TargetRequested?.Invoke(this, "reports:expiry");
-
-    [RelayCommand]
-    private void OpenHeldBill(HeldBillRow? row)
-    {
-        if (row is not null) HeldBillRequested?.Invoke(this, row.Id);
-    }
 
     [RelayCommand]
     private void OpenRecentBill(BillRow? row)

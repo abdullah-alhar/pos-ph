@@ -1,5 +1,10 @@
 # STACK_NOTES.md (filled during Task 0)
 
+## Home and shared navigation artboard
+
+- Source baseline is commit `fa15981`. The app is C# / .NET 10 WPF with SQLite at `%LocalAppData%/VetPOS/vetpos.db` by default. The Home metrics use existing read-only queries. No shop database was opened or altered.
+- The solution build and 219 automated tests passed. The Windows VM is locked, so before/after startup and memory figures and keyboard-only checks are pending.
+
 ## Loading screen archive
 
 - C# / .NET 10 WPF with SQLite. Source snapshot: `/tmp/vetpos-before-loading-reference.tar.gz`. The loading design adds no database calls and uses the shop name already read for sign-in.

@@ -1,194 +1,217 @@
 <UserControl x:Class="VetPos.App.Features.Home.HomeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ds="clr-namespace:VetPos.App.DesignSystem"
              xmlns:local="clr-namespace:VetPos.App.Features.Home">
   <UserControl.Resources>
+    <Style x:Key="HomeCard" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
     <Style x:Key="MetricCard" TargetType="Button">
       <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
       <Setter Property="Cursor" Value="Hand" />
-      <Setter Property="Margin" Value="0,0,12,0" />
-      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="0,0,14,0" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Box" Background="{DynamicResource Brush.Surface}" CornerRadius="{StaticResource Radius.Card}"
-                    Effect="{DynamicResource Shadow.Card}" Padding="20,12">
+            <Border x:Name="Card" Style="{StaticResource HomeCard}" Padding="18,12">
               <ContentPresenter />
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
-    <Style x:Key="ListRowButton" TargetType="Button" BasedOn="{StaticResource Button.Subtle}">
-      <Setter Property="MinHeight" Value="56" />
-      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-      <Setter Property="Padding" Value="12,6" />
-      <Setter Property="Margin" Value="0,2" />
+    <Style x:Key="MetricNumber" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
+    <Style x:Key="ListRowButton" TargetType="Button" BasedOn="{StaticResource Button.Subtle}">
+      <Setter Property="MinHeight" Value="48" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="12,4" />
+    </Style>
+    <Style x:Key="PanelHeading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Margin" Value="16,10,12,8" />
+    </Style>
+    <SolidColorBrush x:Key="Tile.Teal.Background" Color="#E3F2EF" />
+    <SolidColorBrush x:Key="Tile.Teal.Ink" Color="#0F766E" />
+    <SolidColorBrush x:Key="Tile.Blue.Background" Color="#E0EBFB" />
+    <SolidColorBrush x:Key="Tile.Blue.Ink" Color="#1D4ED8" />
+    <SolidColorBrush x:Key="Tile.Amber.Background" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="Tile.Amber.Ink" Color="#8A4B08" />
+    <SolidColorBrush x:Key="Tile.Purple.Background" Color="#EDE7F9" />
+    <SolidColorBrush x:Key="Tile.Purple.Ink" Color="#6D28D9" />
+    <SolidColorBrush x:Key="Tile.Grey.Background" Color="#ECEFF1" />
+    <SolidColorBrush x:Key="Tile.Grey.Ink" Color="#33433E" />
+    <SolidColorBrush x:Key="Tile.Red.Background" Color="#FDE8E6" />
+    <SolidColorBrush x:Key="Tile.Red.Ink" Color="#B42318" />
   </UserControl.Resources>
 
-  <Grid Margin="24,14,24,14">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
-    </Grid.RowDefinitions>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="28,22">
+      <TextBlock Text="{Binding TodayText}" Style="{StaticResource Text.Secondary}" />
+      <TextBlock Text="{Binding Greeting}" FontSize="26" FontWeight="Bold" Margin="0,2,0,16" />
+      <UniformGrid Columns="4" Margin="0,0,-14,14">
+        <Button Style="{StaticResource MetricCard}" Command="{Binding OpenTargetCommand}" CommandParameter="reports:today" AutomationProperties.Name="Sales today">
+          <StackPanel>
+            <TextBlock Text="Sales today" Style="{StaticResource Text.Secondary}" />
+            <TextBlock Text="{Binding SalesToday, TargetNullValue=—}" Style="{StaticResource MetricNumber}" />
+          </StackPanel>
+        </Button>
+        <Button Style="{StaticResource MetricCard}" Command="{Binding OpenTargetCommand}" CommandParameter="reports:bills" AutomationProperties.Name="Bills today">
+          <StackPanel>
+            <TextBlock Text="Bills today" Style="{StaticResource Text.Secondary}" />
+            <TextBlock Text="{Binding BillsToday, TargetNullValue=—}" Style="{StaticResource MetricNumber}" />
+          </StackPanel>
+        </Button>
+        <Button Style="{StaticResource MetricCard}" Command="{Binding OpenTargetCommand}" CommandParameter="products:low" AutomationProperties.Name="Low stock">
+          <StackPanel>
+            <TextBlock Text="Low stock" Style="{StaticResource Text.Secondary}" />
+            <TextBlock Text="{Binding LowStock, TargetNullValue=—}" Style="{StaticResource MetricNumber}" />
+          </StackPanel>
+        </Button>
+        <Button Style="{StaticResource MetricCard}" Command="{Binding OpenTargetCommand}" CommandParameter="billing:held" AutomationProperties.Name="Held bills">
+          <StackPanel>
+            <TextBlock Text="Held bills" Style="{StaticResource Text.Secondary}" />
+            <TextBlock Text="{Binding HeldCount, TargetNullValue=—}" Style="{StaticResource MetricNumber}" />
+          </StackPanel>
+        </Button>
+      </UniformGrid>
 
-    <!-- Header + 72 px hero New sale CTA (36 px icon) -->
-    <Grid Grid.Row="0" Margin="0,0,0,14">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <StackPanel VerticalAlignment="Center">
-        <TextBlock Text="Home" Style="{StaticResource Text.PageTitle}" />
-        <TextBlock Text="{Binding TodayText}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,0" />
-      </StackPanel>
-      <Button Grid.Column="1" MinHeight="72" MinWidth="250" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
-              Tag="Billing" Click="QuickAction_Click" VerticalAlignment="Center" AutomationProperties.Name="New sale">
-        <Button.Template>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Root" Background="{DynamicResource Brush.Accent}" CornerRadius="{StaticResource Radius.Button}"
-                    Effect="{DynamicResource Shadow.Card}" Padding="22,0">
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="&#xE7BF;" FontFamily="{StaticResource Font.Icons}" FontSize="36" Foreground="White" VerticalAlignment="Center" Margin="0,0,14,0" />
-                <TextBlock Text="New sale" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
-                <Border Background="#2EFFFFFF" CornerRadius="6" Padding="8,2" Margin="14,0,0,0" VerticalAlignment="Center">
-                  <TextBlock Text="Ctrl+1" FontSize="14" FontWeight="SemiBold" Foreground="White" />
-                </Border>
-              </StackPanel>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.AccentHover}" />
-              </Trigger>
-              <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.AccentPressed}" />
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Button.Template>
-      </Button>
-    </Grid>
-
-    <!-- 3 big number cards (44 px bold) -->
-    <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,-12,12">
-      <Button Style="{StaticResource MetricCard}" Command="{Binding OpenTargetCommand}" CommandParameter="reports:today" AutomationProperties.Name="Sales today">
-        <StackPanel>
-          <TextBlock Text="Sales today" Style="{StaticResource Text.Secondary}" FontWeight="Medium" />
-          <TextBlock Text="{Binding SalesToday, TargetNullValue=—}" FontSize="{StaticResource FontSize.Stat}" FontWeight="Bold"
-                     Foreground="{DynamicResource Brush.Text}" Margin="0,2,0,0" Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis" />
-        </StackPanel>
-      </Button>
-      <Button Style="{StaticResource MetricCard}" Command="{Binding OpenTargetCommand}" CommandParameter="reports:bills" AutomationProperties.Name="Bills today">
-        <StackPanel>
-          <TextBlock Text="Bills today" Style="{StaticResource Text.Secondary}" FontWeight="Medium" />
-          <TextBlock Text="{Binding BillsToday, TargetNullValue=—}" FontSize="{StaticResource FontSize.Stat}" FontWeight="Bold"
-                     Foreground="{DynamicResource Brush.Text}" Margin="0,2,0,0" Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis" />
-        </StackPanel>
-      </Button>
-      <Button Style="{StaticResource MetricCard}" Command="{Binding OpenTargetCommand}" CommandParameter="products:low" AutomationProperties.Name="Low stock">
-        <StackPanel>
-          <TextBlock Text="Low stock" Style="{StaticResource Text.Secondary}" FontWeight="Medium" />
-          <TextBlock Text="{Binding LowStock, TargetNullValue=—}" FontSize="{StaticResource FontSize.Stat}" FontWeight="Bold"
-                     Margin="0,2,0,0" Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis">
-            <TextBlock.Style>
-              <Style TargetType="TextBlock">
-                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding LowStockCount, Converter={StaticResource PositiveToVisible}}" Value="Visible">
-                    <Setter Property="Foreground" Value="{DynamicResource Brush.WarningIcon}" />
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </TextBlock.Style>
-          </TextBlock>
-        </StackPanel>
-      </Button>
-    </UniformGrid>
-
-    <!-- 4 quick tiles: 64 px icons, label only, no menu repetition -->
-    <StackPanel Grid.Row="2" Margin="0,0,0,12">
       <Border CornerRadius="10" Background="{DynamicResource Brush.DangerSoft}" Padding="14,8" Margin="0,0,0,10"
               Visibility="{Binding LoadError, Converter={StaticResource NullToCollapsed}}">
-        <TextBlock Text="{Binding LoadError}" Foreground="{DynamicResource Brush.Danger}" FontWeight="Medium" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding LoadError}" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" />
       </Border>
-      <ItemsControl x:Name="CardList" Margin="0,0,-12,0">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <UniformGrid Columns="{Binding ColumnCount, RelativeSource={RelativeSource AncestorType=local:HomeView}}" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <Button Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=local:HomeView}}"
-                    CommandParameter="{Binding}" Margin="0,0,12,0" MinHeight="140"
-                    FocusVisualStyle="{StaticResource FocusRing}" AutomationProperties.Name="{Binding Title}">
-              <Button.Template>
-                <ControlTemplate TargetType="Button">
-                  <Border x:Name="Surface" CornerRadius="{StaticResource Radius.Card}" Padding="16,14"
-                          Background="{DynamicResource Brush.Surface}" Effect="{DynamicResource Shadow.Card}">
-                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
-                  </Border>
-                  <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True">
-                      <Setter TargetName="Surface" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-                    </Trigger>
-                  </ControlTemplate.Triggers>
-                </ControlTemplate>
-              </Button.Template>
-              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="64"
-                           Foreground="{DynamicResource Brush.AccentText}" HorizontalAlignment="Center" />
-                <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" Margin="0,10,0,0"
-                           Foreground="{DynamicResource Brush.Text}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              </StackPanel>
-            </Button>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </StackPanel>
+      <Border Style="{StaticResource HomeCard}" Margin="0,0,0,14" Padding="12,8">
+        <StackPanel>
+          <TextBlock Text="All apps" Style="{StaticResource Text.Secondary}" Margin="8,0,0,2" />
+          <ItemsControl x:Name="CardList">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="{Binding ColumnCount, RelativeSource={RelativeSource AncestorType=local:HomeView}}" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type local:HomeTile}">
+                <Button Click="QuickAction_Click" AutomationProperties.Name="{Binding Title}" FocusVisualStyle="{StaticResource FocusRing}">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <Border x:Name="Tile" Background="Transparent" CornerRadius="10" Padding="4,6">
+                        <ContentPresenter HorizontalAlignment="Center" />
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="Tile" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Button.Template>
+                  <StackPanel TextElement.Foreground="{DynamicResource Brush.Text}">
+                    <Border x:Name="TileIcon" Width="76" Height="76" CornerRadius="22" HorizontalAlignment="Center">
+                      <Grid>
+                        <TextBlock x:Name="Glyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="34"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border x:Name="LowBadge" Style="{StaticResource Badge.Warning}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,-4,-4,0" Visibility="Collapsed">
+                          <TextBlock Text="{Binding DataContext.LowStockCount, RelativeSource={RelativeSource AncestorType=local:HomeView}, StringFormat='{}{0} low'}" />
+                        </Border>
+                        <Border x:Name="HeldBadge" Style="{StaticResource Badge.Warning}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,-4,-4,0" Visibility="Collapsed">
+                          <TextBlock Text="{Binding DataContext.HeldCount, RelativeSource={RelativeSource AncestorType=local:HomeView}}" />
+                        </Border>
+                        <Path x:Name="Spark" Style="{StaticResource AiSpark}" Width="34" Height="34" Visibility="Collapsed"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding Title}" TextAlignment="Center" TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0" />
+                  </StackPanel>
+                </Button>
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding Tone}" Value="Teal">
+                    <Setter TargetName="TileIcon" Property="Background" Value="{StaticResource Tile.Teal.Background}" />
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Tile.Teal.Ink}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Tone}" Value="Blue">
+                    <Setter TargetName="TileIcon" Property="Background" Value="{StaticResource Tile.Blue.Background}" />
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Tile.Blue.Ink}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Tone}" Value="Amber">
+                    <Setter TargetName="TileIcon" Property="Background" Value="{StaticResource Tile.Amber.Background}" />
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Tile.Amber.Ink}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Tone}" Value="Purple">
+                    <Setter TargetName="TileIcon" Property="Background" Value="{StaticResource Tile.Purple.Background}" />
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Tile.Purple.Ink}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Tone}" Value="Grey">
+                    <Setter TargetName="TileIcon" Property="Background" Value="{StaticResource Tile.Grey.Background}" />
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Tile.Grey.Ink}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding Tone}" Value="Red">
+                    <Setter TargetName="TileIcon" Property="Background" Value="{StaticResource Tile.Red.Background}" />
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Tile.Red.Ink}" />
+                  </DataTrigger>
+                  <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                      <Condition Binding="{Binding Title}" Value="Products" />
+                      <Condition Binding="{Binding DataContext.LowStockCount, RelativeSource={RelativeSource AncestorType=local:HomeView}, Converter={StaticResource PositiveToVisible}}" Value="Visible" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="LowBadge" Property="Visibility" Value="Visible" />
+                  </MultiDataTrigger>
+                  <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                      <Condition Binding="{Binding Title}" Value="Held bills" />
+                      <Condition Binding="{Binding DataContext.HeldCount, RelativeSource={RelativeSource AncestorType=local:HomeView}, Converter={StaticResource PositiveToVisible}}" Value="Visible" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="HeldBadge" Property="Visibility" Value="Visible" />
+                  </MultiDataTrigger>
+                  <DataTrigger Binding="{Binding IsAi}" Value="True">
+                    <Setter TargetName="Spark" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Spark" Property="Fill" Value="{StaticResource Tile.Purple.Ink}" />
+                  </DataTrigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
 
-    <!-- Bottom split: Needs attention (Low stock + Expiring) | Today (Held + Last 5 bills) -->
-    <Grid Grid.Row="3">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="12" />
-        <ColumnDefinition Width="*" />
-      </Grid.ColumnDefinitions>
-
-      <!-- Needs attention -->
-      <Border Grid.Column="0" Style="{StaticResource Card}" Padding="18,14">
-        <DockPanel>
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-              <Button Style="{StaticResource Button.Small}" Content="Expiry" Command="{Binding OpenExpiryAlertsCommand}" Margin="0,0,8,0" MinHeight="48" />
-              <Button Style="{StaticResource Button.Small}" Content="Low stock" Command="{Binding OpenTargetCommand}" CommandParameter="products:low" MinHeight="48" />
-            </StackPanel>
-            <TextBlock Text="Needs attention" Style="{StaticResource Text.Title}" VerticalAlignment="Center" />
-          </DockPanel>
-          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel>
+      <UniformGrid Columns="3" Margin="0,0,-14,0">
+        <Border Style="{StaticResource HomeCard}" Margin="0,0,14,0" MinHeight="144">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Stock needing attention" Style="{StaticResource PanelHeading}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="180" Focusable="False">
+              <StackPanel>
               <ItemsControl ItemsSource="{Binding LowStockItems}" Visibility="{Binding HasLowStockItems, Converter={StaticResource BoolToVisibility}}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Button Style="{StaticResource ListRowButton}" MinHeight="64"
+                    <Button Style="{StaticResource ListRowButton}"
                             Command="{Binding DataContext.OpenLowStockProductCommand, RelativeSource={RelativeSource AncestorType=local:HomeView}}"
                             CommandParameter="{Binding}">
                       <DockPanel>
                         <Border x:Name="Chip" DockPanel.Dock="Right" Style="{StaticResource Badge.Warning}">
-                          <TextBlock Text="{Binding StockQty, StringFormat='{}{0} left'}" Typography.NumeralAlignment="Tabular" />
+                          <TextBlock Typography.NumeralAlignment="Tabular">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding StockQty, StringFormat='{}{0} left'}" />
+                                <Style.Triggers><DataTrigger Binding="{Binding IsOut}" Value="True"><Setter Property="Text" Value="Out of stock" /></DataTrigger></Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
                         </Border>
-                        <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
+                        <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
                           <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Text="{Binding ReorderLevel, StringFormat='Reorder at {0}'}" Style="{StaticResource Text.Caption}" />
                         </StackPanel>
                       </DockPanel>
                     </Button>
@@ -200,11 +223,21 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-
-              <ItemsControl ItemsSource="{Binding ExpiringItems}" Visibility="{Binding HasExpiringItems, Converter={StaticResource BoolToVisibility}}" Margin="0,4,0,0">
+              <TextBlock Text="No low-stock products." Style="{StaticResource Text.Secondary}" Margin="16,4,12,10" TextWrapping="Wrap"
+                         Visibility="{Binding HasLowStockItems, Converter={StaticResource InverseBoolToVisibility}}" />
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+        <Border Style="{StaticResource HomeCard}" Margin="0,0,14,0" MinHeight="144">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Expiry" Style="{StaticResource PanelHeading}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="180" Focusable="False">
+              <StackPanel>
+              <ItemsControl ItemsSource="{Binding ExpiringItems}" Visibility="{Binding HasExpiringItems, Converter={StaticResource BoolToVisibility}}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Button Style="{StaticResource ListRowButton}" MinHeight="56"
+                    <Button Style="{StaticResource ListRowButton}"
                             Command="{Binding DataContext.OpenExpiryAlertsCommand, RelativeSource={RelativeSource AncestorType=local:HomeView}}">
                       <DockPanel>
                         <Border x:Name="ExpChip" DockPanel.Dock="Right" Style="{StaticResource Badge.Warning}">
@@ -212,9 +245,6 @@
                         </Border>
                         <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
                           <TextBlock Text="{Binding ProductName}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Style="{StaticResource Text.Caption}">
-                            <Run Text="{Binding QtyOnHand, Mode=OneWay}" /><Run Text=" units · expires " /><Run Text="{Binding ExpiryDate, Converter={StaticResource Date}, Mode=OneWay}" />
-                          </TextBlock>
                         </StackPanel>
                       </DockPanel>
                     </Button>
@@ -226,97 +256,50 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-
-              <StackPanel Margin="0,6,0,0">
-                <StackPanel.Style>
-                  <Style TargetType="StackPanel">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                      <MultiDataTrigger>
-                        <MultiDataTrigger.Conditions>
-                          <Condition Binding="{Binding HasLowStockItems}" Value="False" />
-                          <Condition Binding="{Binding HasExpiringItems}" Value="False" />
-                        </MultiDataTrigger.Conditions>
-                        <Setter Property="Visibility" Value="Visible" />
-                      </MultiDataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </StackPanel.Style>
-                <TextBlock Text="Stock levels and expiry dates look healthy." Style="{StaticResource Text.Secondary}" />
-                <Button Style="{StaticResource Button.Outline}" Content="Check products" HorizontalAlignment="Left" Margin="0,10,0,0"
-                        MinHeight="52" Command="{Binding OpenTargetCommand}" CommandParameter="products" />
+              <TextBlock Text="No products expiring soon." Style="{StaticResource Text.Secondary}" Margin="16,4,12,10" TextWrapping="Wrap"
+                         Visibility="{Binding HasExpiringItems, Converter={StaticResource InverseBoolToVisibility}}" />
               </StackPanel>
-            </StackPanel>
-          </ScrollViewer>
-        </DockPanel>
-      </Border>
-
-      <!-- Today: Held bills + Last 5 bills -->
-      <Border Grid.Column="2" Style="{StaticResource Card}" Padding="18,14">
-        <DockPanel>
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Small}" Content="All bills"
-                    Command="{Binding OpenTargetCommand}" CommandParameter="reports:bills" MinHeight="48" />
-            <TextBlock Text="Today" Style="{StaticResource Text.Title}" VerticalAlignment="Center" />
+            </ScrollViewer>
           </DockPanel>
-          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel>
-              <ItemsControl ItemsSource="{Binding HeldBills}" Visibility="{Binding HasHeldBills, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,6">
+        </Border>
+        <Border Style="{StaticResource HomeCard}" Margin="0,0,14,0" MinHeight="144">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Recent bills" Style="{StaticResource PanelHeading}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="180" Focusable="False">
+              <StackPanel>
+              <ItemsControl ItemsSource="{Binding RecentBills}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Button Style="{StaticResource ListRowButton}" MinHeight="56"
-                            Command="{Binding DataContext.OpenHeldBillCommand, RelativeSource={RelativeSource AncestorType=local:HomeView}}"
-                            CommandParameter="{Binding}">
-                      <DockPanel>
-                        <Border DockPanel.Dock="Right" Style="{StaticResource Badge.Accent}" Margin="8,0,0,0">
-                          <TextBlock Text="{Binding Total, Converter={StaticResource MoneyWithSymbol}}" Typography.NumeralAlignment="Tabular" />
-                        </Border>
-                        <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
-                          <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis">
-                            <Run Text="Held: " /><Run Text="{Binding Label, TargetNullValue=Customer bill, Mode=OneWay}" />
-                          </TextBlock>
-                          <TextBlock Style="{StaticResource Text.Caption}">
-                            <Run Text="{Binding ItemCount, Mode=OneWay}" /><Run Text=" item(s) · " /><Run Text="{Binding CreatedAtLocal, Converter={StaticResource Time}, Mode=OneWay}" />
-                          </TextBlock>
-                        </StackPanel>
-                      </DockPanel>
-                    </Button>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-
-              <ItemsControl ItemsSource="{Binding RecentBills}" Visibility="{Binding HasRecentBills, Converter={StaticResource BoolToVisibility}}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Button Style="{StaticResource ListRowButton}" MinHeight="56"
+                    <Button Style="{StaticResource ListRowButton}"
                             Command="{Binding DataContext.OpenRecentBillCommand, RelativeSource={RelativeSource AncestorType=local:HomeView}}"
                             CommandParameter="{Binding}">
                       <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Total, Converter={StaticResource MoneyWithSymbol}}" FontSize="16"
-                                   FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
-                        <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
-                          <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}">
-                            <Run Text="Bill #" /><Run Text="{Binding Number, Mode=OneWay}" />
-                          </TextBlock>
-                          <TextBlock Style="{StaticResource Text.Caption}">
-                            <Run Text="{Binding CreatedAtLocal, Converter={StaticResource DateTime}, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Methods, Mode=OneWay}" />
-                          </TextBlock>
-                        </StackPanel>
+                        <TextBlock x:Name="BillAmount" DockPanel.Dock="Right" Text="{Binding Total, Converter={StaticResource MoneyWithSymbol}}"
+                                   FontWeight="SemiBold" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                        <Border x:Name="VoidBadge" DockPanel.Dock="Right" Style="{StaticResource Badge.Danger}" Margin="4,0,8,0" Visibility="Collapsed">
+                          <TextBlock Text="Voided" />
+                        </Border>
+                        <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0">
+                          <Run Text="#" /><Run Text="{Binding Number, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Methods, Mode=OneWay}" />
+                        </TextBlock>
                       </DockPanel>
                     </Button>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding Status}" Value="Voided">
+                        <Setter TargetName="BillAmount" Property="TextDecorations" Value="Strikethrough" />
+                        <Setter TargetName="VoidBadge" Property="Visibility" Value="Visible" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-
-              <StackPanel Margin="0,6,0,0" Visibility="{Binding HasRecentBills, Converter={StaticResource InverseBoolToVisibility}}">
-                <TextBlock Text="No bills yet. Start a sale." Style="{StaticResource Text.Secondary}" />
-                <Button Style="{StaticResource Button.Primary}" Content="Start a sale" HorizontalAlignment="Left" Margin="0,10,0,0"
-                        MinHeight="52" Command="{Binding OpenTargetCommand}" CommandParameter="billing" />
+              <TextBlock Text="No recent bills." Style="{StaticResource Text.Secondary}" Margin="16,4,12,10" TextWrapping="Wrap"
+                         Visibility="{Binding HasRecentBills, Converter={StaticResource InverseBoolToVisibility}}" />
               </StackPanel>
-            </StackPanel>
-          </ScrollViewer>
-        </DockPanel>
-      </Border>
-    </Grid>
-  </Grid>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </UniformGrid>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

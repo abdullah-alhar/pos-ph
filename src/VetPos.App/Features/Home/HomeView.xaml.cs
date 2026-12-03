@@ -1,9 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using VetPos.App.Shell;
@@ -22,10 +20,23 @@ public partial class HomeView : UserControl
         set => SetValue(ItemsProperty, value);
     }
 
-    private readonly ObservableCollection<NavItem> _cards = [];
+    private readonly ObservableCollection<HomeTile> _cards = [];
 
-    private static bool IsCardItem(NavItem n) =>
-        !string.Equals(n.Title, "Home", StringComparison.OrdinalIgnoreCase);
+    private static readonly HomeTile[] Tiles =
+    [
+        new("Billing", "\uE8A5", "Teal"),
+        new("Stock in", "\uE7B8", "Blue"),
+        new("Products", "\uE719", "Amber"),
+        new("Reports", "\uE9D2", "Purple"),
+        new("Labels", "\uE8EC", "Grey"),
+        new("Held bills", "\uE769", "Amber", "billing:held"),
+        new("Past bills", "\uE81C", "Grey", "billing:past"),
+        new("Customers", "\uE716", "Teal", "billing:customer"),
+        new("Bill editor", "\uE70F", "Red"),
+        new("Settings", "\uE713", "Grey"),
+        new("AI Assistant", "", "Purple"),
+        new("Lock", "\uE72E", "Blue", "home:lock"),
+    ];
 
     private static void OnItemsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -41,18 +52,14 @@ public partial class HomeView : UserControl
     {
         _cards.Clear();
         if (Items is null) return;
-        // 4 focused quick tiles only (the sidebar already lists every screen).
-        string[] wanted = ["Stock in", "Products", "Reports", "Bill editor", "Labels"];
-        foreach (var title in wanted)
-        {
-            var item = Items.FirstOrDefault(n => string.Equals(n.Title, title, StringComparison.OrdinalIgnoreCase));
-            if (item is not null && _cards.Count < 4) _cards.Add(item);
-        }
+        foreach (var tile in Tiles)
+            if (tile.Target is not null || Items.Any(item => item.Title == tile.Title))
+                _cards.Add(tile);
     }
 
     public static readonly DependencyProperty ColumnCountProperty =
         DependencyProperty.Register(nameof(ColumnCount), typeof(int),
-            typeof(HomeView), new PropertyMetadata(4));
+            typeof(HomeView), new PropertyMetadata(6));
 
     public int ColumnCount
     {
@@ -65,16 +72,19 @@ public partial class HomeView : UserControl
         InitializeComponent();
         CardList.ItemsSource = _cards;
         SizeChanged += (_, e) =>
-            ColumnCount = e.NewSize.Width >= 760 ? 4 : 2;
+            ColumnCount = e.NewSize.Width >= 760 ? 6 : 4;
     }
 
     private void QuickAction_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: string title }) return;
-        var item = Items?.FirstOrDefault(n =>
-            string.Equals(n.Title, title, StringComparison.OrdinalIgnoreCase));
-        if (item is not null && DataContext is HomeViewModel vm && vm.OpenCommand.CanExecute(item))
-            vm.OpenCommand.Execute(item);
+        if (sender is not FrameworkElement { DataContext: HomeTile tile } || DataContext is not HomeViewModel vm) return;
+        if (tile.Target is not null)
+        {
+            vm.OpenTargetCommand.Execute(tile.Target);
+            return;
+        }
+        var item = Items?.FirstOrDefault(n => n.Title == tile.Title);
+        if (item is not null) vm.OpenCommand.Execute(item);
     }
 
     private Button? CardAt(int index) =>
@@ -114,34 +124,7 @@ public partial class HomeView : UserControl
     }
 }
 
-public sealed class HomeTitleConverter : IValueConverter
+public sealed record HomeTile(string Title, string Icon, string Tone, string? Target = null)
 {
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is string title && string.Equals(title, "Billing", StringComparison.OrdinalIgnoreCase) ? "New sale" : value ?? string.Empty;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
-}
-
-/// <summary>Gives each section card a short plain-language help line.</summary>
-public sealed class NavDescriptionConverter : IValueConverter
-{
-    private static readonly Dictionary<string, string> Map = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["Billing"]      = "Make a sale and print the bill",
-        ["Stock in"]     = "Add new stock when goods arrive",
-        ["Products"]     = "Food, medicine, extras and prices",
-        ["Labels"]       = "Print price and shelf labels",
-        ["Reports"]      = "Sales, profit and stock reports",
-        ["Bill editor"]  = "Design receipt layout and logo",
-        ["Receipt"]      = "Design receipt layout and logo",
-        ["Settings"]     = "Shop details, printer and backups",
-        ["AI Assistant"] = "Ask questions about your shop",
-    };
-
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is string title && Map.TryGetValue(title, out var text) ? text : string.Empty;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Binding.DoNothing;
+    public bool IsAi => Title == "AI Assistant";
 }

@@ -62,14 +62,14 @@
       <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
 
-    <!-- ───────── Sidebar: dark teal (#0F3D44), 32 px icons, 56 px rows, fits 768 px with zero scroll ───────── -->
-    <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.SidebarLine}" BorderThickness="0,0,1,0">
+    <!-- Shared navigation rail -->
+    <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,1,0">
       <Border.Style>
         <Style TargetType="Border">
-          <Setter Property="Width" Value="{StaticResource Width.Sidebar}" />
+          <Setter Property="Width" Value="216" />
           <Style.Triggers>
             <DataTrigger Binding="{Binding Collapsed}" Value="True">
-              <Setter Property="Width" Value="{StaticResource Width.SidebarCollapsed}" />
+              <Setter Property="Width" Value="76" />
             </DataTrigger>
           </Style.Triggers>
         </Style>
@@ -78,7 +78,7 @@
         <Style x:Key="RailButton" TargetType="Button">
           <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
           <Setter Property="Cursor" Value="Hand" />
-          <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarMuted}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
           <Setter Property="HorizontalContentAlignment" Value="Center" />
           <Setter Property="Template">
             <Setter.Value>
@@ -88,8 +88,8 @@
                 </Border>
                 <ControlTemplate.Triggers>
                   <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SidebarHover}" />
-                    <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
+                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>
@@ -104,7 +104,7 @@
         <Style x:Key="RailLabel" TargetType="TextBlock">
           <Setter Property="Margin" Value="12,0,0,0" />
           <Setter Property="FontSize" Value="{StaticResource FontSize.Nav}" />
-          <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
           <Setter Property="VerticalAlignment" Value="Center" />
           <Setter Property="Visibility" Value="{Binding DataContext.Collapsed, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
         </Style>
@@ -120,34 +120,46 @@
                 <Image Source="{Binding ShopLogo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
               </Grid>
             </Border>
-            <TextBlock Text="VetPOS" Style="{StaticResource RailLabel}" FontSize="19" FontWeight="SemiBold" Foreground="White" />
+            <TextBlock Text="VetPOS" Style="{StaticResource RailLabel}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" />
           </StackPanel>
         </Button>
-        <Button DockPanel.Dock="Top" Style="{StaticResource RailButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Search (Ctrl+K)" AutomationProperties.Name="Search" Margin="0,0,0,4">
+        <Button DockPanel.Dock="Top" Style="{StaticResource RailButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Search (Ctrl+K)" AutomationProperties.Name="Search" Margin="0,0,0,4"
+                Visibility="{Binding IsHomePage, Converter={StaticResource InverseBoolToVisibility}}">
           <Grid>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <TextBlock Text="&#xE721;" FontFamily="{StaticResource Font.Icons}" FontSize="30" Width="32" TextAlignment="Center" VerticalAlignment="Center" Foreground="White" />
+              <TextBlock Text="&#xE721;" FontFamily="{StaticResource Font.Icons}" FontSize="22" Width="32" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text}" />
               <TextBlock Text="Search" Style="{StaticResource RailLabel}" />
             </StackPanel>
-            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#28FFFFFF" CornerRadius="6" Padding="6,2"
+            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource Brush.SurfaceSunken}" CornerRadius="6" Padding="6,2"
                     Visibility="{Binding Collapsed, Converter={StaticResource InverseBoolToVisibility}}">
-              <TextBlock Text="Ctrl+K" FontSize="14" Foreground="White" />
+              <TextBlock Text="Ctrl+K" FontSize="14" Foreground="{DynamicResource Brush.Text}" />
             </Border>
           </Grid>
         </Button>
 
+        <Button DockPanel.Dock="Bottom" Style="{StaticResource RailButton}" Command="{Binding LogoutCommand}"
+                ToolTip="Log out (Ctrl+Shift+L)" AutomationProperties.Name="Log out"
+                Visibility="{Binding IsHomePage, Converter={StaticResource BoolToVisibility}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE8AC;" FontFamily="{StaticResource Font.Icons}" FontSize="22"
+                       Foreground="{DynamicResource Brush.Danger}" VerticalAlignment="Center" />
+            <TextBlock Text="Log out" Style="{StaticResource RailLabel}" Foreground="{DynamicResource Brush.Danger}" />
+          </StackPanel>
+        </Button>
+
         <!-- Compact bottom row: notifications, user, expand/collapse -->
-        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.SidebarLine}" BorderThickness="0,1,0,0" Margin="8,4,8,8" Padding="0,6,0,0">
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="8,4,8,8" Padding="0,6,0,0">
           <Grid>
             <!-- Expanded: single compact horizontal row [bell] [user] [<] -->
             <DockPanel Visibility="{Binding Collapsed, Converter={StaticResource InverseBoolToVisibility}}">
               <Button DockPanel.Dock="Left" Width="48" Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
-                      Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications" AutomationProperties.Name="Notifications">
+                      Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications" AutomationProperties.Name="Notifications"
+                      Visibility="{Binding IsHomePage, Converter={StaticResource InverseBoolToVisibility}}">
                 <Button.Template>
                   <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
                       <Grid>
-                        <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="22" Foreground="{DynamicResource Brush.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <Border CornerRadius="8" MinWidth="20" Height="20" Padding="4,0" Background="{DynamicResource Brush.Danger}" HorizontalAlignment="Right" VerticalAlignment="Top"
                                 Margin="0,4,4,0" Visibility="{Binding NoticeCount, Converter={StaticResource PositiveToVisible}}">
                           <TextBlock Text="{Binding NoticeCount}" FontSize="14" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -155,7 +167,7 @@
                       </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" /></Trigger>
                     </ControlTemplate.Triggers>
                   </ControlTemplate>
                 </Button.Template>
@@ -165,28 +177,29 @@
                 <Button.Template>
                   <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
-                      <TextBlock Text="&#xE76B;" FontFamily="{StaticResource Font.Icons}" FontSize="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      <TextBlock Text="&#xE76B;" FontFamily="{StaticResource Font.Icons}" FontSize="20" Foreground="{DynamicResource Brush.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
-                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" /></Trigger>
                     </ControlTemplate.Triggers>
                   </ControlTemplate>
                 </Button.Template>
               </Button>
               <Button Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
-                      Command="{Binding ToggleUserMenuCommand}" ToolTip="{Binding Session.User.FullName}" AutomationProperties.Name="User menu" Margin="2,0">
+                      Command="{Binding ToggleUserMenuCommand}" ToolTip="{Binding Session.User.FullName}" AutomationProperties.Name="User menu" Margin="2,0"
+                      Visibility="{Binding IsHomePage, Converter={StaticResource InverseBoolToVisibility}}">
                 <Button.Template>
                   <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" CornerRadius="10" Background="Transparent" Padding="6,0">
                       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource Brush.SidebarAccent}">
+                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource Brush.Accent}">
                           <TextBlock Text="{Binding Session.Initials}" FontWeight="SemiBold" FontSize="14" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
-                        <TextBlock Text="{Binding Session.User.FullName}" FontSize="14" Foreground="White" TextTrimming="CharacterEllipsis" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Session.User.FullName}" FontSize="14" Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis" Margin="8,0,0,0" VerticalAlignment="Center" />
                       </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
-                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" /></Trigger>
                     </ControlTemplate.Triggers>
                   </ControlTemplate>
                 </Button.Template>
@@ -194,19 +207,20 @@
             </DockPanel>
             <!-- Collapsed (80 px): compact stacked icon buttons -->
             <StackPanel Visibility="{Binding Collapsed, Converter={StaticResource BoolToVisibility}}" HorizontalAlignment="Center">
-              <Button Width="48" Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications">
+              <Button Width="48" Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications"
+                      Visibility="{Binding IsHomePage, Converter={StaticResource InverseBoolToVisibility}}">
                 <Button.Template>
                   <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
                       <Grid>
-                        <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="22" Foreground="{DynamicResource Brush.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <Border CornerRadius="8" MinWidth="18" Height="18" Padding="3,0" Background="{DynamicResource Brush.Danger}" HorizontalAlignment="Right" VerticalAlignment="Top"
                                 Margin="0,4,4,0" Visibility="{Binding NoticeCount, Converter={StaticResource PositiveToVisible}}">
                           <TextBlock Text="{Binding NoticeCount}" FontSize="14" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                       </Grid>
                     </Border>
-                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger></ControlTemplate.Triggers>
+                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" /></Trigger></ControlTemplate.Triggers>
                   </ControlTemplate>
                 </Button.Template>
               </Button>
@@ -214,9 +228,9 @@
                 <Button.Template>
                   <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
-                      <TextBlock Text="&#xE76C;" FontFamily="{StaticResource Font.Icons}" FontSize="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      <TextBlock Text="&#xE76C;" FontFamily="{StaticResource Font.Icons}" FontSize="20" Foreground="{DynamicResource Brush.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger></ControlTemplate.Triggers>
+                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" /></Trigger></ControlTemplate.Triggers>
                   </ControlTemplate>
                 </Button.Template>
               </Button>
@@ -224,9 +238,9 @@
           </Grid>
         </Border>
 
-        <!-- Pages (56 px rows, 32 px icons, fits 768 px with zero scrolling) -->
+        <!-- Pages -->
         <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" Padding="0"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
           <ListBox.ItemContainerStyle>
             <Style TargetType="ListBoxItem">
               <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
@@ -235,15 +249,15 @@
               <Setter Property="Template">
                 <Setter.Value>
                   <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Root" Margin="8,1" CornerRadius="10" Background="Transparent" MinHeight="56">
+                    <Border x:Name="Root" Margin="8,1" CornerRadius="10" Background="Transparent" MinHeight="48">
                       <ContentPresenter VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                       <Trigger Property="IsMouseOver" Value="True">
-                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SidebarHover}" />
+                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" />
                       </Trigger>
                       <Trigger Property="IsSelected" Value="True">
-                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SidebarAccent}" />
+                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
                         <Setter Property="FontWeight" Value="SemiBold" />
                       </Trigger>
                     </ControlTemplate.Triggers>
@@ -257,21 +271,21 @@
               <Grid ToolTip="{Binding Shortcut}">
                 <StackPanel x:Name="Narrow" Margin="2,4" HorizontalAlignment="Center">
                   <Grid Width="34" Height="34" HorizontalAlignment="Center">
-                    <TextBlock x:Name="NarrowGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="32"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" />
-                    <Path x:Name="NarrowAi" Style="{StaticResource AiSpark.White}" Width="30" Height="30" Visibility="Collapsed" />
+                    <TextBlock x:Name="NarrowGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="22"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text}" />
+                    <Path x:Name="NarrowAi" Style="{StaticResource AiSpark}" Width="22" Height="22" Visibility="Collapsed" />
                   </Grid>
                 </StackPanel>
                 <DockPanel x:Name="Wide" Margin="10,6" Visibility="Collapsed">
-                  <Border DockPanel.Dock="Right" Background="#24FFFFFF" CornerRadius="6" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Shortcut}" FontSize="14" Foreground="White" />
+                  <Border DockPanel.Dock="Right" Background="{DynamicResource Brush.SurfaceSunken}" CornerRadius="6" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Shortcut}" FontSize="14" Foreground="{DynamicResource Brush.Text}" />
                   </Border>
                   <Grid DockPanel.Dock="Left" Width="34" Height="34" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="WideGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="32"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" />
-                    <Path x:Name="WideAi" Style="{StaticResource AiSpark.White}" Width="30" Height="30" Visibility="Collapsed" />
+                    <TextBlock x:Name="WideGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="22"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text}" />
+                    <Path x:Name="WideAi" Style="{StaticResource AiSpark}" Width="22" Height="22" Visibility="Collapsed" />
                   </Grid>
-                  <TextBlock Text="{Binding Title}" FontSize="18" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="White" />
+                  <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text}" />
                 </DockPanel>
               </Grid>
               <DataTemplate.Triggers>
@@ -294,6 +308,41 @@
 
     <!-- ───────── Page ───────── -->
     <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Top" MinHeight="60" Padding="24,6" Background="{DynamicResource Brush.Surface}"
+              BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1"
+              Visibility="{Binding IsHomePage, Converter={StaticResource BoolToVisibility}}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Button Style="{StaticResource Button.Outline}" HorizontalAlignment="Left" MaxWidth="360" MinHeight="48"
+                  Command="{Binding OpenPaletteCommand}" ds:Ds.Icon="&#xE721;" ds:Ds.KeyHint="Ctrl+K"
+                  Content="Type a screen or an action…" />
+          <Button Grid.Column="1" Style="{StaticResource Button.Outline}" MinHeight="48" Margin="8,0,0,0"
+                  Command="{Binding ToggleNoticesCommand}" ds:Ds.Icon="&#xEA8F;">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="Notifications" VerticalAlignment="Center" />
+              <Border Style="{StaticResource Badge.Warning}" Margin="8,0,0,0"
+                      Visibility="{Binding NoticeCount, Converter={StaticResource PositiveToVisible}}">
+                <TextBlock Text="{Binding NoticeCount}" />
+              </Border>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Style="{StaticResource Button.Outline}" MinHeight="48" Margin="8,0,0,0" MaxWidth="236"
+                  Command="{Binding ToggleUserMenuCommand}" AutomationProperties.Name="User menu">
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="14" Background="{DynamicResource Brush.Accent}" Margin="0,0,8,0">
+                <TextBlock Text="{Binding Session.Initials}" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                <Run Text="{Binding Session.User.FullName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Session.User.Role, Mode=OneWay}" />
+              </TextBlock>
+            </DockPanel>
+          </Button>
+        </Grid>
+      </Border>
       <Border DockPanel.Dock="Top" Height="48" Padding="24,0" Background="{DynamicResource Brush.Surface}"
               BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1"
               Visibility="{Binding ShowAiButton, Converter={StaticResource BoolToVisibility}}">
@@ -366,7 +415,21 @@
     <!-- ───────── Notifications panel ───────── -->
     <Grid Grid.ColumnSpan="3" Visibility="{Binding IsNoticesOpen, Converter={StaticResource BoolToVisibility}}">
       <Border Background="{DynamicResource Brush.Transparent}" MouseLeftButtonDown="OnOverlayClick" />
-      <Border Style="{StaticResource Sheet}" Width="400" Padding="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="250,0,0,16" MaxHeight="560">
+      <Border Width="400" Padding="0" MaxHeight="560">
+        <Border.Style>
+          <Style TargetType="Border" BasedOn="{StaticResource Sheet}">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="250,0,0,16" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsHomePage}" Value="True">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Margin" Value="0,62,24,0" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
         <DockPanel>
           <Grid DockPanel.Dock="Top" Margin="18,14,12,8">
             <TextBlock Text="Notifications" Style="{StaticResource Text.Title}" />
@@ -446,7 +509,21 @@
     <!-- ───────── User menu ───────── -->
     <Grid Grid.ColumnSpan="3" Visibility="{Binding IsUserMenuOpen, Converter={StaticResource BoolToVisibility}}">
       <Border Background="{DynamicResource Brush.Transparent}" MouseLeftButtonDown="OnOverlayClick" />
-      <Border Style="{StaticResource Sheet}" Width="240" Padding="6" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,64">
+      <Border Width="240" Padding="6">
+        <Border.Style>
+          <Style TargetType="Border" BasedOn="{StaticResource Sheet}">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="12,0,0,64" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsHomePage}" Value="True">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Margin" Value="0,62,24,0" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
         <StackPanel>
           <TextBlock Margin="10,8,10,2" Text="{Binding Session.User.FullName}" FontWeight="SemiBold" />
           <TextBlock Margin="10,0,10,8" Style="{StaticResource Text.Caption}">

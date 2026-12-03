@@ -144,7 +144,9 @@ public sealed partial class ShellViewModel : ObservableObject
 
     [ObservableProperty] private bool _showAiButton = true;
 
-    private void UpdateShowAiButton() => ShowAiButton = !IsAssistantOpen && CurrentPage is not AssistantViewModel;
+    public bool IsHomePage => CurrentPage is HomeViewModel;
+
+    private void UpdateShowAiButton() => ShowAiButton = !IsAssistantOpen && CurrentPage is not (AssistantViewModel or HomeViewModel);
 
     private static string ScreenKeyFor(object? page) => page switch
     {
@@ -383,9 +385,31 @@ public sealed partial class ShellViewModel : ObservableObject
         // Home is Items[0]; wire card & list actions → navigation before selecting it
         var homeVm = Page<Features.Home.HomeViewModel>();
         homeVm.CardActivated += (_, item) => Selected = item;
-        homeVm.TargetRequested += (_, target) => OpenTarget(target);
+        homeVm.TargetRequested += async (_, target) =>
+        {
+            switch (target)
+            {
+                case "billing:held" or "billing:past" or "billing:customer":
+                    Go<BillingViewModel>();
+                    var billing = Page<BillingViewModel>();
+                    if (!await PageReady || !ReferenceEquals(CurrentPage, billing)) break;
+                    var action = target switch
+                    {
+                        "billing:held" => billing.RecallCommand,
+                        "billing:past" => billing.PastBillsCommand,
+                        _ => billing.AddCustomerCommand
+                    };
+                    if (action.CanExecute(null)) await action.ExecuteAsync(null);
+                    break;
+                case "home:lock":
+                    Lock();
+                    break;
+                default:
+                    OpenTarget(target);
+                    break;
+            }
+        };
         homeVm.LowStockProductRequested += async (_, id) => await OpenLowStockProductAsync(id);
-        homeVm.HeldBillRequested += async (_, id) => await OpenHeldBillAsync(id);
         homeVm.PastBillRequested += (_, billNo) => OpenPastBill(billNo);
         Selected = Items[0]; // lands on Home
         _noticeTimer.Interval = TimeSpan.FromSeconds(30);
@@ -408,6 +432,7 @@ public sealed partial class ShellViewModel : ObservableObject
         var previous = CurrentPage;
         var page = value.PageType == typeof(AssistantViewModel) ? Assistant : PageFor(value.PageType);
         CurrentPage = page;
+        OnPropertyChanged(nameof(IsHomePage));
         ApplySidebarForPage(page);
         UpdateShowAiButton();
         if (_pages.TryGetValue(typeof(AssistantViewModel), out var cachedAi) && cachedAi is AssistantViewModel aiVm)
