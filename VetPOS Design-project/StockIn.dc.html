@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stock in</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#16231F;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+a{text-decoration:none;color:inherit}
+.nav{display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 12px;border-radius:8px;color:#33433E;font-weight:500}
+.nav.on{background:#E3F2EF;color:#0B5E57;font-weight:600}
+.k{font-size:11px;color:#5B6B66;border:1px solid #CBD5D1;border-radius:4px;padding:1px 5px;background:#fff;font-weight:500}
+.btn{height:44px;padding:0 14px;border-radius:8px;border:1px solid #CBD5D1;background:#fff;font:600 14px Inter,sans-serif;color:#16231F;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:#0F766E;border-color:#0F766E;color:#fff}
+.card{background:#fff;border:1px solid #DDE4E1;border-radius:12px}
+.lbl{font-size:12px;color:#5B6B66;font-weight:500}
+.tr{display:grid;grid-template-columns:1fr 70px 100px 100px 120px 110px;align-items:center;gap:8px;padding:0 16px;height:54px;border-top:1px solid #EEF2F0}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600}
+.f{display:flex;flex-direction:column;gap:4px}
+.f input{height:44px;border:1px solid #CBD5D1;border-radius:8px;padding:0 12px;font:500 14px Inter,sans-serif;background:#fff;color:#16231F;width:100%}
+.sum{display:flex;justify-content:space-between;padding:4px 0;color:#33433E}
+.hid{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+.side{width:216px;background:#fff;border-right:1px solid #DDE4E1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;flex:none;overflow:hidden}
+.nav{gap:12px;justify-content:flex-start;white-space:nowrap}
+.nav .k{margin-left:auto}
+.nav.out{color:#9A1C12}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 4px 14px}
+.tgl{width:32px;height:32px;border-radius:8px;border:1px solid #CBD5D1;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#33433E;background:#fff;flex:none}
+.brand .tgl{margin-left:auto}
+#col-stockin:checked ~ .side{width:76px}
+#col-stockin:checked ~ .side .tx{display:none}
+#col-stockin:checked ~ .side .nav{justify-content:center;padding:0}
+#col-stockin:checked ~ .side .brand{flex-direction:column;padding:4px 0 10px}
+#col-stockin:checked ~ .side .brand .tgl{margin:0;transform:rotate(180deg)}
+.fab{position:absolute;right:24px;bottom:24px;width:56px;height:56px;border-radius:28px;background:#0F766E;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(15,118,110,.4);cursor:pointer;z-index:30;border:3px solid #fff}
+.aipanel{display:none;position:absolute;right:24px;bottom:92px;width:340px;height:440px;background:#fff;border:1px solid #DDE4E1;border-radius:16px;box-shadow:0 16px 48px rgba(22,35,31,.22);z-index:30;flex-direction:column;overflow:hidden}
+#aip-stockin:checked ~ .aipanel{display:flex}
+.pm{padding:8px 12px;border-radius:12px;font-size:13px;max-width:90%}
+.pm.u{align-self:flex-end;background:#0F766E;color:#fff}
+.pm.a{align-self:flex-start;background:#F4F6F5;border:1px solid #DDE4E1}
+.pc{height:32px;padding:0 12px;border-radius:16px;border:1px solid #CBD5D1;background:#fff;font:600 12px Inter,sans-serif;color:#16231F}
+</style>
+</helmet>
+<div class="shell" style="position:relative;width:1366px;height:768px;display:flex;background:#F4F6F5;overflow:hidden"><input type="checkbox" id="col-stockin" class="hid" aria-label="Minimise menu"><input type="checkbox" id="aip-stockin" class="hid" aria-label="AI panel">
+  <aside class="side"><div class="brand"><div style="width:32px;height:32px;border-radius:8px;background:#0F766E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">V</div><div class="tx"><div style="font-weight:700">VetPOS</div><div class="lbl">Happy Paws Vet Shop</div></div><label for="col-stockin" class="tgl" title="Minimise or expand the menu" aria-label="Minimise or expand the menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M15 6l-6 6 6 6"></path></svg></label></div><a class="nav" href="Home.dc.html" title="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg><span class="tx">Home</span><span class="k tx">Ctrl+0</span></a><a class="nav" href="Billing.dc.html" title="Billing"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg><span class="tx">Billing</span><span class="k tx">Ctrl+1</span></a><a class="nav on" href="StockIn.dc.html" title="Stock in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"></path><path d="M3 8l9 5 9-5M12 13v8"></path></svg><span class="tx">Stock in</span><span class="k tx">Ctrl+2</span></a><a class="nav" href="Products.dc.html" title="Products"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 12l-8 8-9-9V3h8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg><span class="tx">Products</span><span class="k tx">Ctrl+3</span></a><a class="nav" href="Reports.dc.html" title="Reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"></path></svg><span class="tx">Reports</span><span class="k tx">Ctrl+4</span></a><a class="nav" href="#" title="Labels"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 5v14M8 5v14M12 5v14M17 5v14M20 5v14"></path></svg><span class="tx">Labels</span><span class="k tx">Ctrl+8</span></a><div class="lbl tx" style="padding:14px 12px 4px">OWNER</div><a class="nav" href="BillEditor.dc.html" title="Bill editor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg><span class="tx">Bill editor</span><span class="k tx">Ctrl+5</span></a><a class="nav" href="Settings.dc.html" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg><span class="tx">Settings</span><span class="k tx">Ctrl+6</span></a><a class="nav" href="AI.dc.html" title="AI Assistant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path></svg><span class="tx">AI Assistant</span><span class="k tx">Ctrl+7</span></a><a class="nav out" href="SignIn.dc.html" title="Log out" style="margin-top:auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"></path></svg><span class="tx">Log out</span></a></aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:60px;background:#fff;border-bottom:1px solid #DDE4E1;display:flex;align-items:center;gap:12px;padding:0 24px;flex:none">
+      <div style="font-size:20px;font-weight:700">Stock in</div>
+      <span class="badge" style="background:#ECEFF1;color:#33433E">Draft · 3 lines</span>
+      <span style="flex:1"></span>
+      <button class="btn">Read invoice photo</button>
+      <button class="btn">Discard draft</button>
+    </header>
+    <main style="flex:1;display:flex;gap:20px;padding:20px 24px;min-height:0">
+      <section style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="card" style="padding:14px 16px;display:grid;grid-template-columns:1fr 1fr 160px;gap:12px">
+          <div class="f"><label class="lbl" for="s">Supplier</label><input id="s" value="Example Pet Supplies"></div>
+          <div class="f"><label class="lbl" for="i">Invoice number</label><input id="i" value="INV-2026-0412"></div>
+          <div class="f"><label class="lbl" for="d">Delivery date</label><input id="d" value="02/12/2026"></div>
+        </div>
+        <input aria-label="Scan or search a product to receive" placeholder="Scan a barcode or type a product name" style="height:52px;border:2px solid #0F766E;border-radius:10px;padding:0 16px;font:500 16px Inter,sans-serif;box-shadow:0 0 0 4px #E3F2EF">
+        <div class="card" style="flex:1;overflow:hidden">
+          <div class="tr" style="height:40px;border-top:0;background:#F8FAF9"><span class="lbl">PRODUCT</span><span class="lbl" style="text-align:right">QTY</span><span class="lbl" style="text-align:right">COST (RS)</span><span class="lbl" style="text-align:right">SELL (RS)</span><span class="lbl">EXPIRY</span><span class="lbl">NOTE</span></div>
+          <div class="tr"><span><b>Adult Dog Dry Food 1 kg</b><span class="lbl" style="display:block">VET-001</span></span><b style="text-align:right">24</b><span style="text-align:right">1,080.00</span><span style="text-align:right">1,500.00</span><span>10/10/2027</span><span class="badge" style="background:#E3F2EF;color:#0B5E57">Same price</span></div>
+          <div class="tr" style="background:#FFFBEB"><span><b>Flea Tablet, 1 dose</b><span class="lbl" style="display:block">VET-005 · medicine</span></span><b style="text-align:right">10</b><span style="text-align:right">690.00</span><span style="text-align:right">950.00</span><span>25/04/2027</span><span class="badge" style="background:#FEF3C7;color:#8A4B08">New price</span></div>
+          <div class="tr"><span><b>Paw Balm 35 g</b><span class="lbl" style="display:block">VET-015</span></span><b style="text-align:right">12</b><span style="text-align:right">900.00</span><span style="text-align:right">1,350.00</span><span>30/06/2027</span><span class="badge" style="background:#E3F2EF;color:#0B5E57">Same price</span></div>
+          <div style="padding:14px 16px;border-top:1px solid #EEF2F0" class="lbl">A new selling price creates a separate batch, so older stock keeps its old price until sold. Expiry is required for medicines.</div>
+        </div>
+      </section>
+      <aside style="width:360px;display:flex;flex-direction:column;gap:12px;flex:none">
+        <div class="card" style="padding:20px 24px">
+          <div class="lbl">Delivery total (cost)</div>
+          <div style="font-size:36px;font-weight:700;letter-spacing:-.02em;margin:2px 0 12px">Rs 35,340.00</div>
+          <div class="sum"><span>Units received</span><span>46</span></div>
+          <div class="sum"><span>Lines</span><span>3</span></div>
+          <div class="sum"><span>Prices changed</span><span style="color:#8A4B08;font-weight:600">1</span></div>
+        </div>
+        <button class="btn p" style="height:60px;font-size:18px;border-radius:12px">Receive stock <span style="font-size:12px;opacity:.9">Ctrl+S</span></button>
+        <div class="card" style="overflow:hidden">
+          <div style="padding:12px 16px;font-weight:700;font-size:13px">Recent deliveries</div>
+          <div style="display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid #EEF2F0"><span><b>Example Pet Supplies</b><span class="lbl" style="display:block">INV-2026-0398 · 25/11/2026</span></span><b>Rs 18,200.00</b></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid #EEF2F0"><span><b>Example Vet Distributor</b><span class="lbl" style="display:block">INV-7741 · 18/11/2026</span></span><b>Rs 42,650.00</b></div>
+        </div>
+        <div class="card" style="padding:12px 16px;font-size:13px;background:#F8FAF9"><b>Draft saved.</b> A half-entered delivery survives a power cut.</div>
+      </aside>
+    </main>
+  </div>
+<label for="aip-stockin" class="fab" title="Ask AI (Ctrl+J)" aria-label="Open the AI assistant"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path></svg></label><div class="aipanel" role="dialog" aria-label="AI assistant"><div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #EEF2F0"><span style="width:30px;height:30px;border-radius:15px;background:#0F766E;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path></svg></span><div style="flex:1"><b>Ask VetPOS AI</b><div class="lbl">Sees this screen · asks before changing</div></div><label for="aip-stockin" class="tgl" title="Close" aria-label="Close AI"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"></path></svg></label></div><div style="flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden"><div class="pm a">Hi Kasun. I can look things up and make changes on any screen. I always ask before saving anything.</div></div><div style="padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap"><button class="pc">What needs my attention?</button><button class="pc">Low stock today</button></div><div style="padding:10px 14px 14px;display:flex;gap:8px;border-top:1px solid #EEF2F0"><input aria-label="Ask the AI" placeholder="Ask or tell the AI what to do" style="flex:1;height:44px;border:1px solid #CBD5D1;border-radius:22px;padding:0 16px;font:500 14px Inter,sans-serif"><button class="btn p" style="width:44px;padding:0;border-radius:22px" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

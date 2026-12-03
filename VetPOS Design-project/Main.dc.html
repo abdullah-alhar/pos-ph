@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VetPOS design foundations</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#16231F;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+a{text-decoration:none;color:inherit}
+.k{font-size:11px;color:#5B6B66;border:1px solid #CBD5D1;border-radius:4px;padding:1px 5px;background:#fff;font-weight:500}
+.btn{height:44px;padding:0 16px;border-radius:8px;border:1px solid #CBD5D1;background:#fff;font:600 14px Inter,sans-serif;color:#16231F;display:inline-flex;align-items:center;gap:8px}
+.btn.p{background:#0F766E;border-color:#0F766E;color:#fff}
+.card{background:#fff;border:1px solid #DDE4E1;border-radius:12px}
+.lbl{font-size:12px;color:#5B6B66;font-weight:500}
+.h2{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0B5E57;margin:0 0 12px}
+.badge{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600}
+</style>
+</helmet>
+<div style="width:1366px;height:1180px;background:#F4F6F5;padding:48px 56px;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div class="h2">VetPOS 1.1.1 · Windows till design</div>
+      <h1 style="margin:0;font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.02em">A till built for speed, calm and the keyboard</h1>
+      <p style="margin:12px 0 0;max-width:760px;font-size:16px;color:#33433E">Every screen is designed for a 1366 × 768 laptop, a barcode scanner that types into the focused field, and a cashier who never looks away from the counter. Money is in rupees, dates are DD/MM/YYYY, and nothing in checkout depends on the internet.</p>
+    </div>
+    <div class="card" style="padding:16px 20px;width:340px">
+      <div class="lbl">Wednesday, 02/12/2026</div>
+      <div style="font-weight:600;margin-top:4px">12 screens · 8 dialogs · 2 roles</div>
+      <div class="lbl" style="margin-top:4px">Owner and Cashier share the same layouts. Owner-only items are marked, never hidden by surprise.</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+    <div class="card" style="padding:20px"><div style="font-weight:700;margin-bottom:6px">1. Keyboard first</div><div class="muted" style="color:#5B6B66">Focus stays in the scan box. Each action shows its key (F2, F7, F12) beside its name.</div></div>
+    <div class="card" style="padding:20px"><div style="font-weight:700;margin-bottom:6px">2. Numbers you can read at arm’s length</div><div style="color:#5B6B66">Amount due is the biggest thing on Billing. Tabular figures keep columns aligned.</div></div>
+    <div class="card" style="padding:20px"><div style="font-weight:700;margin-bottom:6px">3. Safe by default</div><div style="color:#5B6B66">Owner-only actions say so. Voids, returns and stock fixes always ask for a reason.</div></div>
+    <div class="card" style="padding:20px"><div style="font-weight:700;margin-bottom:6px">4. Honest about state</div><div style="color:#5B6B66">Saved, held, voided, offline and out-of-stock each have a distinct label, never colour alone.</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:20px">
+    <div class="card" style="padding:24px">
+      <div class="h2">Colour</div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px">
+        <div><div style="height:64px;border-radius:8px;background:#0F766E"></div><div style="font-weight:600;margin-top:6px">Teal 700</div><div class="lbl">#0F766E · primary, Pay</div></div>
+        <div><div style="height:64px;border-radius:8px;background:#E3F2EF;border:1px solid #CBE4DF"></div><div style="font-weight:600;margin-top:6px">Teal tint</div><div class="lbl">#E3F2EF · selected</div></div>
+        <div><div style="height:64px;border-radius:8px;background:#16231F"></div><div style="font-weight:600;margin-top:6px">Ink</div><div class="lbl">#16231F · text</div></div>
+        <div><div style="height:64px;border-radius:8px;background:#B45309"></div><div style="font-weight:600;margin-top:6px">Amber 700</div><div class="lbl">#B45309 · low, expiring</div></div>
+        <div><div style="height:64px;border-radius:8px;background:#B42318"></div><div style="font-weight:600;margin-top:6px">Red 700</div><div class="lbl">#B42318 · void, expired</div></div>
+        <div><div style="height:64px;border-radius:8px;background:#F4F6F5;border:1px solid #DDE4E1"></div><div style="font-weight:600;margin-top:6px">Ground</div><div class="lbl">#F4F6F5 · app</div></div>
+      </div>
+      <div class="lbl" style="margin-top:14px">Status always pairs colour with a word and a shape: “Low stock”, “Expired”, “Voided”, “Held”.</div>
+    </div>
+    <div class="card" style="padding:24px">
+      <div class="h2">Type · Inter</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:44px;font-weight:700;letter-spacing:-.02em">Rs 4,275.00</span><span class="lbl">Amount due · 44/700</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:22px;font-weight:700">Screen title</span><span class="lbl">22/700</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:16px;font-weight:600">Item name and dialog action</span><span class="lbl">16/600</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:14px">Body, table cells, helper text</span><span class="lbl">14/400</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><span class="lbl">Field label, shortcut key</span><span class="lbl">12/500</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">
+    <div class="card" style="padding:24px">
+      <div class="h2">Controls</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn p">Pay and print <span style="opacity:.85;font-size:12px">Enter</span></button>
+        <button class="btn">Hold <span class="k">F8</span></button>
+        <button class="btn" style="color:#B42318;border-color:#E8B4AE">Void bill</button>
+      </div>
+      <div class="lbl" style="margin-bottom:4px">Scan or search</div>
+      <input aria-label="Sample scan field" value="3*kitten" style="width:100%;height:48px;border:2px solid #0F766E;border-radius:8px;padding:0 14px;font:500 16px Inter,sans-serif;box-shadow:0 0 0 4px #E3F2EF">
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <span class="badge" style="background:#FEF3C7;color:#8A4B08">Low stock</span>
+        <span class="badge" style="background:#FDE8E6;color:#9A1C12">Expired</span>
+        <span class="badge" style="background:#E3F2EF;color:#0B5E57">In stock</span>
+        <span class="badge" style="background:#ECEFF1;color:#33433E">Held</span>
+        <span class="badge" style="background:#FDE8E6;color:#9A1C12">Voided</span>
+      </div>
+    </div>
+    <div class="card" style="padding:24px">
+      <div class="h2">Roles</div>
+      <div style="display:grid;grid-template-columns:1fr 70px 70px;font-size:13px;row-gap:9px;align-items:center">
+        <span class="lbl">Action</span><span class="lbl">Owner</span><span class="lbl">Cashier</span>
+        <span>Sell, hold, discount</span><span>Yes</span><span>Yes</span>
+        <span>Change bill price</span><span>Yes</span><span style="color:#B45309">Owner</span>
+        <span>Void, return, edit bill</span><span>Yes</span><span style="color:#B45309">Owner PIN</span>
+        <span>Profit and activity log</span><span>Yes</span><span style="color:#B45309">Hidden</span>
+        <span>Settings, Bill editor</span><span>Yes</span><span style="color:#B45309">No access</span>
+        <span>Correct stock by hand</span><span>Yes</span><span style="color:#B45309">Owner</span>
+      </div>
+    </div>
+    <div class="card" style="padding:24px">
+      <div class="h2">Keyboard map</div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;align-items:center">
+        <span class="k">F2</span><span>Focus scan box</span>
+        <span class="k">F12</span><span>Take payment, then exact cash</span>
+        <span class="k">F8 / F9</span><span>Hold / recall</span>
+        <span class="k">F7 / F10</span><span>Past bills / reprint</span>
+        <span class="k">Ctrl+0…8</span><span>Jump to a screen</span>
+        <span class="k">Ctrl+K</span><span>Search any action</span>
+        <span class="k">Ctrl+J</span><span>Ask AI about this work</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:24px">
+    <div class="h2">Product map</div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span class="badge" style="background:#16231F;color:#fff;height:32px;padding:0 14px">Start</span>
+      <span style="color:#5B6B66">→</span>
+      <span class="badge" style="background:#E3F2EF;color:#0B5E57;height:32px;padding:0 14px">Set up shop (first run)</span>
+      <span style="color:#5B6B66">→</span>
+      <span class="badge" style="background:#E3F2EF;color:#0B5E57;height:32px;padding:0 14px">Sign in / Lock</span>
+      <span style="color:#5B6B66">→</span>
+      <span class="badge" style="background:#0F766E;color:#fff;height:32px;padding:0 14px">Home</span>
+      <span style="color:#5B6B66">→</span>
+      <span class="badge" style="background:#fff;border:1px solid #CBD5D1;height:32px;padding:0 14px">Billing → Take payment → Receipt</span>
+      <span class="badge" style="background:#fff;border:1px solid #CBD5D1;height:32px;padding:0 14px">Products ↔ Stock in ↔ Labels</span>
+      <span class="badge" style="background:#fff;border:1px solid #CBD5D1;height:32px;padding:0 14px">Reports → Bills → Void</span>
+      <span class="badge" style="background:#fff;border:1px solid #B45309;color:#8A4B08;height:32px;padding:0 14px">Owner: Bill editor · Settings · Backups</span>
+      <span class="badge" style="background:#fff;border:1px solid #CBD5D1;height:32px;padding:0 14px">AI Assistant (optional)</span>
+    </div>
+    <div class="lbl" style="margin-top:14px">Background services never interrupt a sale: draft autosave (400 ms), backup (daily), update check (idle only), idle lock, notices (every 3 minutes).</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

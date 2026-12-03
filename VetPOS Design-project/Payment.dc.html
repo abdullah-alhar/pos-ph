@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Take payment</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#16231F;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.k{font-size:11px;color:#5B6B66;border:1px solid #CBD5D1;border-radius:4px;padding:1px 5px;background:#fff;font-weight:500}
+.btn{height:44px;padding:0 14px;border-radius:8px;border:1px solid #CBD5D1;background:#fff;font:600 14px Inter,sans-serif;color:#16231F;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:#0F766E;border-color:#0F766E;color:#fff}
+.lbl{font-size:12px;color:#5B6B66;font-weight:500}
+.seg{flex:1;height:52px;border-radius:10px;border:1px solid #CBD5D1;background:#fff;font:600 15px Inter,sans-serif;color:#16231F;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg.on{background:#E3F2EF;border:2px solid #0F766E;color:#0B5E57}
+.sum{display:flex;justify-content:space-between;padding:3px 0;color:#33433E}
+.chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid #CBD5D1;background:#fff;font:600 14px Inter,sans-serif;color:#16231F}
+</style>
+</helmet>
+<div style="width:1366px;height:768px;background:#C9D3CF;display:flex;align-items:center;justify-content:center;position:relative">
+  <div style="position:absolute;inset:0;background:#16231F;opacity:.2"></div>
+  <div role="dialog" aria-label="Take payment" style="position:relative;width:900px;background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(22,35,31,.3);display:flex;overflow:hidden">
+    <div style="width:320px;background:#F4F6F5;padding:28px;border-right:1px solid #DDE4E1">
+      <div class="lbl">Total to pay</div>
+      <div style="font-size:40px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px">Rs 4,275.00</div>
+      <div class="lbl" style="margin-bottom:18px">4 items · 5 units</div>
+      <div class="sum"><span>Subtotal</span><span>Rs 4,550.00</span></div>
+      <div class="sum" style="color:#9A1C12"><span>Item discounts</span><span>− Rs 50.00</span></div>
+      <div class="sum" style="color:#9A1C12"><span>Bill discount</span><span>− Rs 225.00</span></div>
+      <div style="margin:18px 0 6px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Bill discount</b><span style="display:inline-flex;border:1px solid #CBD5D1;border-radius:18px;overflow:hidden;background:#fff"><button style="height:32px;padding:0 14px;border:0;background:#0F766E;color:#fff;font:600 13px Inter,sans-serif">Rs</button><button style="height:32px;padding:0 14px;border:0;background:#fff;font:600 13px Inter,sans-serif;color:#16231F">%</button></span></div>
+      <div style="display:flex;gap:6px;margin-bottom:10px"><button class="chip" style="height:36px;padding:0 12px">100</button><button class="chip" style="height:36px;padding:0 12px;border:2px solid #0F766E">225</button><button class="chip" style="height:36px;padding:0 12px">500</button><button class="chip" style="height:36px;padding:0 12px">1,000</button></div>
+      <input aria-label="Bill discount in rupees" value="Rs 225.00" style="width:100%;height:44px;border:1px solid #CBD5D1;border-radius:8px;padding:0 12px;font:500 15px Inter,sans-serif">
+      <div class="lbl" style="margin-top:6px">Changing the discount clears payments entered so far.</div>
+    </div>
+    <div style="flex:1;padding:28px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">Take payment</h2><span class="lbl">Esc to go back to the bill</span></div>
+      <div>
+        <div class="lbl" style="margin-bottom:6px">Paid by</div>
+        <div style="display:flex;gap:8px">
+          <button class="seg on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg>Cash <span class="k">C</span></button>
+          <button class="seg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>Card <span class="k">K</span></button>
+          <button class="seg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"></path></svg>Bank transfer <span class="k">B</span></button>
+        </div>
+      </div>
+      <div style="border:1px solid #DDE4E1;border-radius:10px;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F8FAF9"><span><b>Card</b> <span class="lbl">(1234)</span></span><span style="display:flex;gap:12px;align-items:center"><b>Rs 1,500.00</b><button class="btn" style="height:32px;padding:0 10px;font-size:12px">Remove</button></span></div>
+      </div>
+      <div>
+        <label class="lbl" for="amt" style="display:block;margin-bottom:6px">Cash received (Enter alone = exact Rs 2,775.00)</label>
+        <input id="amt" value="3,000.00" style="width:100%;height:60px;border:2px solid #0F766E;border-radius:10px;padding:0 16px;font:600 28px Inter,sans-serif;box-shadow:0 0 0 4px #E3F2EF">
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip">Exact 2,775.00</button><button class="chip" style="border:2px solid #0F766E;color:#0B5E57">3,000.00</button><button class="chip">5,000.00</button><button class="chip">10,000.00</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="background:#F4F6F5;border-radius:10px;padding:12px 16px"><div class="lbl">Paid so far</div><div style="font-size:20px;font-weight:700">Rs 1,500.00</div></div>
+        <div style="background:#E3F2EF;border-radius:10px;padding:12px 16px"><div class="lbl" style="color:#0B5E57">Change to give</div><div style="font-size:20px;font-weight:700;color:#0B5E57">Rs 225.00</div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:auto">
+        <button class="btn" style="height:56px">Back to bill <span class="k">Esc</span></button>
+        <button class="btn" style="height:56px">Rest as exact cash <span class="k">F12</span></button>
+        <button class="btn p" style="height:56px;flex:1;font-size:17px">Pay and print <span style="font-size:12px;opacity:.9">Enter</span></button>
+      </div>
+      <div class="lbl">The sale is saved before the receipt prints. If the printer fails, the bill stays saved and F10 prints it again.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

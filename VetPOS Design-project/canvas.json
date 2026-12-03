@@ -1,0 +1,103 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1366,
+      "h": 1180,
+      "title": "Design foundations"
+    },
+    {
+      "file": "SignIn.dc.html",
+      "x": 0,
+      "y": 1300,
+      "w": 1366,
+      "h": 768,
+      "title": "Sign in"
+    },
+    {
+      "file": "Home.dc.html",
+      "x": 1446,
+      "y": 1300,
+      "w": 1366,
+      "h": 768,
+      "title": "Home"
+    },
+    {
+      "file": "Billing.dc.html",
+      "x": 2892,
+      "y": 1300,
+      "w": 1366,
+      "h": 768,
+      "title": "Billing"
+    },
+    {
+      "file": "Payment.dc.html",
+      "x": 0,
+      "y": 2188,
+      "w": 1366,
+      "h": 768,
+      "title": "Take payment"
+    },
+    {
+      "file": "Dialogs.dc.html",
+      "x": 1446,
+      "y": 2188,
+      "w": 1366,
+      "h": 900,
+      "title": "Billing dialogs"
+    },
+    {
+      "file": "Products.dc.html",
+      "x": 2892,
+      "y": 2188,
+      "w": 1366,
+      "h": 768,
+      "title": "Products and product editor"
+    },
+    {
+      "file": "StockIn.dc.html",
+      "x": 0,
+      "y": 3208,
+      "w": 1366,
+      "h": 768,
+      "title": "Stock in"
+    },
+    {
+      "file": "Reports.dc.html",
+      "x": 1446,
+      "y": 3208,
+      "w": 1366,
+      "h": 768,
+      "title": "Reports"
+    },
+    {
+      "file": "BillEditor.dc.html",
+      "x": 2892,
+      "y": 3208,
+      "w": 1366,
+      "h": 768,
+      "title": "Bill editor"
+    },
+    {
+      "file": "Settings.dc.html",
+      "x": 0,
+      "y": 4096,
+      "w": 1366,
+      "h": 768,
+      "title": "Settings"
+    },
+    {
+      "file": "AI.dc.html",
+      "x": 1446,
+      "y": 4096,
+      "w": 1366,
+      "h": 768,
+      "title": "AI Assistant"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

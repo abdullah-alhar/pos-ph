@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Billing dialogs</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#16231F;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.k{font-size:11px;color:#5B6B66;border:1px solid #CBD5D1;border-radius:4px;padding:1px 5px;background:#fff;font-weight:500}
+.btn{height:44px;padding:0 14px;border-radius:8px;border:1px solid #CBD5D1;background:#fff;font:600 14px Inter,sans-serif;color:#16231F;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:#0F766E;border-color:#0F766E;color:#fff}
+.btn.d{background:#B42318;border-color:#B42318;color:#fff}
+.lbl{font-size:12px;color:#5B6B66;font-weight:500}
+.dlg{background:#fff;border-radius:14px;border:1px solid #DDE4E1;box-shadow:0 10px 30px rgba(22,35,31,.12);padding:22px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:auto;padding-top:6px}
+.in{width:100%;height:48px;border:2px solid #0F766E;border-radius:8px;padding:0 14px;font:500 16px Inter,sans-serif;box-shadow:0 0 0 4px #E3F2EF}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #DDE4E1;border-radius:8px;min-height:52px}
+.opt.on{border:2px solid #0F766E;background:#E3F2EF}
+.tag{font-size:11px;font-weight:700;letter-spacing:.08em;color:#0B5E57;text-transform:uppercase}
+</style>
+</helmet>
+<div style="width:1366px;height:900px;background:#E9EEEC;padding:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:24px">
+
+  <div class="dlg" role="dialog" aria-label="Quantity">
+    <div class="tag">F3 · Quantity</div>
+    <h2>Quantity — Kitten Wet Food 85 g</h2>
+    <label class="lbl" for="q">Whole number, 1 or more</label>
+    <input id="q" class="in" value="3">
+    <div class="lbl">Stock: 8 in stock. Above stock warns or blocks, depending on Settings.</div>
+    <div class="foot"><button class="btn">Cancel <span class="k">Esc</span></button><button class="btn p">Set quantity <span style="font-size:12px;opacity:.85">Enter</span></button></div>
+  </div>
+
+  <div class="dlg" role="dialog" aria-label="Item discount">
+    <div class="tag">F5 · Discount</div>
+    <h2>Discount — Flea Tablet, 1 dose</h2>
+    <div class="lbl">1 × Rs 900.00 = Rs 900.00</div>
+    <div style="display:flex;gap:6px"><button class="btn" style="flex:1;border:2px solid #0F766E;background:#E3F2EF;font-size:12px;padding:0 6px">Rs off each</button><button class="btn" style="flex:1;font-size:12px;padding:0 6px">Rs off the line</button><button class="btn" style="flex:1;font-size:12px;padding:0 6px">% off</button></div>
+    <input class="in" aria-label="Discount" value="50">
+    <div style="background:#F4F6F5;border-radius:8px;padding:10px 12px;font-size:13px">Discount Rs 50.00 · new total <b>Rs 850.00</b></div>
+    <div class="foot"><button class="btn" style="color:#B42318">Remove</button><button class="btn">Cancel</button><button class="btn p">Apply</button></div>
+  </div>
+
+  <div class="dlg" role="dialog" aria-label="Which price">
+    <div class="tag">Price choice</div>
+    <h2>Which price? — Flea Tablet</h2>
+    <div class="lbl">This item is in stock at more than one price. The first one is the older stock.</div>
+    <div class="opt on"><b>Rs 900.00</b><span class="lbl">3 in stock · older</span></div>
+    <div class="opt"><b>Rs 950.00</b><span class="lbl">5 in stock</span></div>
+    <div class="foot"><button class="btn">Cancel</button><button class="btn p">Add at this price</button></div>
+  </div>
+
+  <div class="dlg" role="dialog" aria-label="Hold this bill">
+    <div class="tag">F8 · Hold</div>
+    <h2>Hold this bill</h2>
+    <label class="lbl" for="h">Name or note (optional)</label>
+    <input id="h" class="in" value="Courier pickup">
+    <div class="lbl">The customer can come back; press F9 to bring the bill back. Stock is not reduced while held.</div>
+    <div class="foot"><button class="btn">Cancel</button><button class="btn p">Hold bill</button></div>
+  </div>
+
+  <div class="dlg" role="dialog" aria-label="Held bills">
+    <div class="tag">F9 · Recall</div>
+    <h2>Held bills</h2>
+    <div class="opt on"><span><b>Courier pickup</b><span class="lbl" style="display:block">3 items · held 08:40 by Kavi</span></span><b>Rs 8,700.00</b></div>
+    <div class="opt"><span><b>Bill</b><span class="lbl" style="display:block">1 item · held 07:55 by Nimal</span></span><b>Rs 450.00</b></div>
+    <div class="lbl">A bill still on screen must be paid, held or cleared first.</div>
+    <div class="foot"><button class="btn">Cancel</button><button class="btn p">Recall bill</button></div>
+  </div>
+
+  <div class="dlg" role="dialog" aria-label="Restore the unfinished bill">
+    <div class="tag">After a power cut</div>
+    <h2>Restore the unfinished bill?</h2>
+    <div style="background:#FEF3C7;border-radius:8px;padding:12px;font-size:13px;color:#6B3A06">A bill with 4 items, Rs 4,275.00, was not finished (the app closed or the power went off).</div>
+    <div class="lbl">Customer name and note are not part of the saved bill. Check them again.</div>
+    <div class="foot"><button class="btn">Start new</button><button class="btn p">Restore bill</button></div>
+  </div>
+
+  <div class="dlg" role="dialog" aria-label="Owner approval">
+    <div class="tag">Cashier needs Owner PIN</div>
+    <h2>Owner approval</h2>
+    <div class="lbl">Changing a saved bill needs the owner’s PIN.</div>
+    <input class="in" aria-label="Owner PIN" type="password" value="1234">
+    <div role="alert" style="color:#9A1C12;font-weight:600;font-size:13px">Wrong owner PIN.</div>
+    <div class="foot"><button class="btn">Cancel</button><button class="btn p">Approve</button></div>
+  </div>
+
+  <div class="dlg" role="dialog" aria-label="Void bill" style="border-color:#E8B4AE">
+    <div class="tag" style="color:#9A1C12">Reports · Void</div>
+    <h2>Void bill #104?</h2>
+    <div style="background:#FDE8E6;border-radius:8px;padding:12px;font-size:13px;color:#7A160E">The bill (Rs 2,800.00) stays in the records marked VOIDED and its items go back into stock. <b>Give the money back to the customer.</b></div>
+    <input class="in" aria-label="Reason" value="Wrong item" style="border-color:#B42318;box-shadow:0 0 0 4px #FDE8E6">
+    <div class="lbl">Write why, at least three characters.</div>
+    <div class="foot"><button class="btn">Cancel</button><button class="btn d">Void bill</button></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
