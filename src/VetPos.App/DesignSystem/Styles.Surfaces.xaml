@@ -67,22 +67,22 @@
 
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="{StaticResource Radius.Card}" />
     <Setter Property="Padding" Value="{StaticResource Pad.Card}" />
+    <Setter Property="Effect" Value="{DynamicResource Shadow.Card}" />
     <Setter Property="SnapsToDevicePixels" Value="True" />
   </Style>
   <!-- Badge outline variant (barcode, unit). -->
   <Style x:Key="Badge.Outline" TargetType="Border">
     <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
-    <Setter Property="Padding" Value="6,1,6,2" />
+    <Setter Property="Padding" Value="8,2,8,3" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextSecondary}" />
-    <Setter Property="TextElement.FontSize" Value="{StaticResource FontSize.Tiny}" />
+    <Setter Property="TextElement.FontSize" Value="14" />
     <Setter Property="TextElement.FontWeight" Value="Medium" />
   </Style>
 
@@ -112,13 +112,13 @@
   <!-- Status pills. Colour carries meaning only: in stock / low / out or error. -->
   <Style x:Key="Badge" TargetType="Border">
     <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
-    <Setter Property="Padding" Value="6,1,6,2" />
+    <Setter Property="Padding" Value="8,2,8,3" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" />
     <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextSecondary}" />
-    <Setter Property="TextElement.FontSize" Value="{StaticResource FontSize.Caption}" />
-    <Setter Property="TextElement.FontWeight" Value="Medium" />
+    <Setter Property="TextElement.FontSize" Value="14" />
+    <Setter Property="TextElement.FontWeight" Value="SemiBold" />
   </Style>
   <Style x:Key="Badge.Success" TargetType="Border" BasedOn="{StaticResource Badge}">
     <Setter Property="Background" Value="{DynamicResource Brush.SuccessSoft}" />

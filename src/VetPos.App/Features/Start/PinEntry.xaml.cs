@@ -24,21 +24,6 @@ public partial class PinEntry : UserControl
     public PinEntry()
     {
         InitializeComponent();
-        foreach (var key in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "go" })
-        {
-            var b = new Button { Tag = key };
-            b.SetResourceReference(StyleProperty, key switch { "go" => "PinKey.Go", "back" => "PinKey.Plain", _ => "PinKey" });
-            b.Content = key switch
-            {
-                "back" => Glyph("", 22),
-                "go" => Glyph("", 22),
-                _ => key,
-            };
-            b.ToolTip = key switch { "back" => "Delete (Backspace)", "go" => "Sign in (Enter)", _ => null };
-            System.Windows.Automation.AutomationProperties.SetName(b, key switch { "back" => "Delete", "go" => "Sign in", _ => key });
-            b.Click += OnKey;
-            Keys.Children.Add(b);
-        }
         Box.PasswordChanged += (_, _) =>
         {
             DrawDots();
@@ -63,7 +48,67 @@ public partial class PinEntry : UserControl
         Box.PreviewTextInput += (_, e) => e.Handled = !e.Text.All(char.IsAsciiDigit);
         DataObject.AddPastingHandler(Box, (_, e) => e.CancelCommand());
         DotsBox.MouseLeftButtonDown += (_, _) => FocusInput();
-        Loaded += (_, _) => { DrawDots(); ShowMessage(); UpdateFocusRing(); };
+        Loaded += (_, _) =>
+        {
+            if (Keys.Children.Count == 0) BuildKeys();
+            DrawDots();
+            ShowMessage();
+            UpdateFocusRing();
+        };
+    }
+
+    public bool UseSignInDesign { get; set; }
+
+    private void BuildKeys()
+    {
+        if (UseSignInDesign)
+        {
+            DotsBox.Height = 24;
+            DotsBox.Padding = new Thickness(4, 0, 4, 0);
+            DotsBox.MinWidth = 0;
+            DotsBox.Background = Brushes.Transparent;
+            DotsBox.BorderThickness = new Thickness(0);
+            Dots.Height = 16;
+            FocusRing.Margin = new Thickness(-3);
+            FocusRing.BorderThickness = new Thickness(1);
+            MessageBox.Margin = new Thickness(0, 10, 0, 0);
+            MessageBox.Padding = new Thickness(0);
+            MessageBox.MinHeight = 18;
+            Message.FontSize = 13;
+            SignInHint.Visibility = Visibility.Visible;
+            SignInHint.SetResourceReference(TextBlock.ForegroundProperty, "SignIn.Muted");
+            SignInButton.Visibility = Visibility.Visible;
+            SignInButton.SetResourceReference(BackgroundProperty, "SignIn.Accent");
+            Keys.Margin = new Thickness(0, 7, 0, 0);
+        }
+        foreach (var key in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", UseSignInDesign ? "clear" : "back", "0", UseSignInDesign ? "back" : "go" })
+        {
+            var b = new Button { Tag = key };
+            b.SetResourceReference(StyleProperty, key switch { "go" => "PinKey.Go", "back" or "clear" => "PinKey.Plain", _ => "PinKey" });
+            b.Content = key switch
+            {
+                "clear" => "Clear",
+                "back" => UseSignInDesign ? BackspaceIcon() : Glyph("", 22),
+                "go" => Glyph("", 22),
+                _ => key,
+            };
+            if (UseSignInDesign)
+            {
+                b.Width = b.Height = 72;
+                b.Margin = new Thickness(7);
+                b.FontSize = key == "clear" ? 14 : 26;
+                b.FontWeight = FontWeights.SemiBold;
+                b.SetResourceReference(FontFamilyProperty, "SignIn.Font");
+                var plain = key is "clear" or "back";
+                b.Background = plain ? Brushes.Transparent : Brushes.White;
+                b.SetResourceReference(ForegroundProperty, plain ? "SignIn.Muted" : "SignIn.Ink");
+                if (!plain) b.SetResourceReference(BorderBrushProperty, "SignIn.Line");
+            }
+            b.ToolTip = key switch { "back" => "Delete (Backspace)", "go" => "Sign in (Enter)", _ => null };
+            System.Windows.Automation.AutomationProperties.SetName(b, key switch { "back" => "Backspace", "clear" => "Clear", "go" => "Sign in", _ => key });
+            b.Click += OnKey;
+            Keys.Children.Add(b);
+        }
     }
 
     public string Hint { get => (string)GetValue(HintProperty); set => SetValue(HintProperty, value); }
@@ -92,6 +137,12 @@ public partial class PinEntry : UserControl
         Submitted?.Invoke(this, EventArgs.Empty);
     }
 
+    private void OnSignInClick(object sender, RoutedEventArgs e)
+    {
+        Submit();
+        FocusInput();
+    }
+
     private void OnKey(object sender, RoutedEventArgs e)
     {
         var key = (string)((Button)sender).Tag;
@@ -99,6 +150,7 @@ public partial class PinEntry : UserControl
         switch (key)
         {
             case "go": Submit(); break;
+            case "clear": Box.Clear(); break;
             case "back": Box.Password = pin.Length > 0 ? pin[..^1] : ""; break;
             default: if (pin.Length < Box.MaxLength) Box.Password = pin + key; break;
         }
@@ -119,6 +171,14 @@ public partial class PinEntry : UserControl
     private void ShowMessage()
     {
         var hasError = !string.IsNullOrEmpty(Error);
+        if (UseSignInDesign)
+        {
+            SignInHint.Text = Hint;
+            Message.Text = Error ?? "";
+            Message.SetResourceReference(TextBlock.ForegroundProperty, "SignIn.Error");
+            Message.FontWeight = FontWeights.SemiBold;
+            return;
+        }
         Message.Text = hasError ? Error! : Hint;
         Message.SetResourceReference(TextBlock.ForegroundProperty, hasError ? "Brush.Danger" : "Brush.TextSecondary");
         Message.FontWeight = hasError ? FontWeights.SemiBold : FontWeights.Normal;
@@ -137,12 +197,37 @@ public partial class PinEntry : UserControl
         Dots.Children.Clear();
         for (var i = 0; i < slots; i++)
         {
-            var dot = new Ellipse { Width = 16, Height = 16, Margin = new Thickness(7, 0, 7, 0), StrokeThickness = 2 };
+            var size = UseSignInDesign ? 16 : 20;
+            var dot = new Ellipse { Width = size, Height = size, Margin = new Thickness(UseSignInDesign ? 8 : 7, 0, UseSignInDesign ? 8 : 7, 0), StrokeThickness = 2 };
+            if (UseSignInDesign)
+            {
+                dot.SetResourceReference(Shape.StrokeProperty, "SignIn.Accent");
+                if (i < typed) dot.SetResourceReference(Shape.FillProperty, "SignIn.Accent");
+                else dot.Fill = Brushes.White;
+                Dots.Children.Add(dot);
+                continue;
+            }
             if (i < typed) dot.SetResourceReference(Shape.FillProperty, hasError ? "Brush.Danger" : "Brush.Accent");
             else dot.Fill = Brushes.Transparent;
             dot.SetResourceReference(Shape.StrokeProperty, i < typed ? (hasError ? "Brush.Danger" : "Brush.Accent") : "Brush.LineStrong");
             Dots.Children.Add(dot);
         }
+    }
+
+    private static Viewbox BackspaceIcon()
+    {
+        var outline = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M21,5 L9,5 L3,12 L9,19 L21,19 Z M13,10 L17,14 M17,10 L13,14"),
+            StrokeThickness = 1.8,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round
+        };
+        outline.SetResourceReference(Shape.StrokeProperty, "SignIn.Muted");
+        var canvas = new Canvas { Width = 24, Height = 24 };
+        canvas.Children.Add(outline);
+        return new Viewbox { Width = 26, Height = 26, Child = canvas };
     }
 
     private static TextBlock Glyph(string glyph, double size)

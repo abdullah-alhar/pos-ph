@@ -110,7 +110,7 @@
       <Border Visibility="{Binding ReportProduct, Converter={StaticResource NullToCollapsed}}" HorizontalAlignment="Left"
               Background="{DynamicResource Brush.AccentSoft}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1" CornerRadius="12" Padding="14,6,6,6">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" ds:Ds.Icon="&#xE711;" Content="All products" MinHeight="38" Command="{Binding ClearProductCommand}" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" ds:Ds.Icon="&#xE711;" Content="All products" MinHeight="48" Command="{Binding ClearProductCommand}" />
           <TextBlock DockPanel.Dock="Left" Text="&#xE7BF;" FontFamily="{StaticResource Font.Icons}" FontSize="20" Foreground="{DynamicResource Brush.AccentText}" VerticalAlignment="Center" />
           <TextBlock Margin="10,0,14,0" VerticalAlignment="Center" FontSize="16" TextWrapping="Wrap">
             <Run Text="Product:" Foreground="{DynamicResource Brush.TextSecondary}" /> <Run Text="{Binding ReportProduct.Name, Mode=OneWay}" FontWeight="SemiBold" />
@@ -121,9 +121,9 @@
 
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16" Visibility="{Binding ShowDatePickers, Converter={StaticResource BoolToVisibility}}">
       <TextBlock Text="From" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
-      <DatePicker SelectedDate="{Binding From}" Width="150" MinHeight="40" />
+      <DatePicker SelectedDate="{Binding From}" Width="150" MinHeight="48" />
       <TextBlock Text="to" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" Margin="12,0,8,0" />
-      <DatePicker SelectedDate="{Binding To}" Width="150" MinHeight="40" />
+      <DatePicker SelectedDate="{Binding To}" Width="150" MinHeight="48" />
       <Button Style="{StaticResource Button.Subtle}" Content="Today" Command="{Binding PresetCommand}" CommandParameter="today" Margin="16,0,0,0" />
       <Button Style="{StaticResource Button.Subtle}" Content="Yesterday" Command="{Binding PresetCommand}" CommandParameter="yesterday" />
       <Button Style="{StaticResource Button.Subtle}" Content="This week" Command="{Binding PresetCommand}" CommandParameter="week" />
@@ -143,7 +143,7 @@
                 <TextBlock Text="{Binding Value}" FontSize="30" FontWeight="Bold" Margin="0,4,0,0" Typography.NumeralAlignment="Tabular" />
               </Viewbox>
               <TextBlock Text="{Binding Hint}" Style="{StaticResource Text.Caption}" Visibility="{Binding Hint, Converter={StaticResource NullToCollapsed}}" />
-              <TextBlock x:Name="Trend" Text="{Binding Trend}" FontSize="13" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"
+              <TextBlock x:Name="Trend" Text="{Binding Trend}" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"
                          Foreground="{DynamicResource Brush.Success}" Visibility="{Binding Trend, Converter={StaticResource NullToCollapsed}}" />
             </StackPanel>
           </Border>

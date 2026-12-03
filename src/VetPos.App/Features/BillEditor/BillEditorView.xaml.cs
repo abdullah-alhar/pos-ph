@@ -21,7 +21,7 @@ public partial class BillEditorView : UserControl
         Props.AddHandler(Selector.SelectionChangedEvent, new RoutedEventHandler((_, _) => Vm?.Changed()));
         AiBox.PreviewKeyDown += async (_, e) =>
         {
-            if (e.Key != Key.Enter || Vm is not { } vm) return;
+            if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) || Vm is not { } vm) return;
             e.Handled = true;
             await vm.AskAiCommand.ExecuteAsync(null);
         };

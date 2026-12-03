@@ -7,8 +7,24 @@ using VetPos.Core.Rules;
 
 namespace VetPos.App.Features.Assistant;
 
-public sealed record ChatMessage(bool FromUser, string Text, string? ToolsUsed = null, bool IsError = false, IReadOnlyList<AiLink>? Links = null,
-    IReadOnlyList<ActionCard>? Actions = null);
+public sealed partial class ChatMessage(
+    bool FromUser,
+    string Text,
+    string? ToolsUsed = null,
+    bool IsError = false,
+    IReadOnlyList<AiLink>? Links = null,
+    IReadOnlyList<ActionCard>? Actions = null) : ObservableObject
+{
+    public bool FromUser { get; } = FromUser;
+    public string Text { get; } = Text;
+    public string? ToolsUsed { get; } = ToolsUsed;
+    public bool IsError { get; } = IsError;
+    public IReadOnlyList<AiLink>? Links { get; } = Links;
+    public IReadOnlyList<ActionCard>? Actions { get; } = Actions;
+
+    public bool HasMultipleWaiting => Actions is not null && Actions.Count(a => a.IsWaiting) > 1;
+    public void RefreshActionState() => OnPropertyChanged(nameof(HasMultipleWaiting));
+}
 
 /// <summary>A change the AI prepared, shown as a card with Confirm / Cancel. Nothing is saved before Confirm.</summary>
 public sealed partial class ActionCard(AiAction action) : ObservableObject
@@ -30,7 +46,22 @@ public sealed partial class AssistantViewModel(Ui ui, AssistantService assistant
     [RelayCommand]
     private async Task ConfirmAction(ActionCard? card)
     {
-        if (card is not { IsWaiting: true }) return;
+        if (card is null) return;
+        await ConfirmActionAsync(card);
+    }
+
+    [RelayCommand]
+    private async Task ConfirmAll(ChatMessage? message)
+    {
+        if (message?.Actions is null) return;
+        foreach (var card in message.Actions.Where(a => a.IsWaiting).ToList())
+            await ConfirmActionAsync(card);
+        message.RefreshActionState();
+    }
+
+    private async Task ConfirmActionAsync(ActionCard card)
+    {
+        if (!card.IsWaiting) return;
         card.State = "busy";
         try
         {
@@ -53,6 +84,10 @@ public sealed partial class AssistantViewModel(Ui ui, AssistantService assistant
             card.Result = (ErrorHandling.Describe(ex) ?? "That could not be saved.") + $" (ref {reference})";
             card.State = "failed";
         }
+        finally
+        {
+            foreach (var m in Messages) m.RefreshActionState();
+        }
     }
 
     /// <summary>The drawer puts the cursor in the question box (after "Add these products: ").</summary>
@@ -66,6 +101,7 @@ public sealed partial class AssistantViewModel(Ui ui, AssistantService assistant
         if (card is not { IsWaiting: true } || IsThinking) return;
         card.State = "cancelled";
         card.Result = "Cancelled. Nothing was changed.";
+        foreach (var m in Messages) m.RefreshActionState();
     }
 
     /// <summary>A confirmed change was saved: open screens can reload.</summary>
@@ -76,6 +112,18 @@ public sealed partial class AssistantViewModel(Ui ui, AssistantService assistant
     [ObservableProperty] private string _input = "";
     [ObservableProperty] private bool _isThinking;
     [ObservableProperty] private string? _offline;
+    [ObservableProperty] private string _activeScreen = "home";
+    private Func<string?>? _screenContextProvider;
+
+    public void SetScreenContext(string screenKey, Func<string?> provider)
+    {
+        _screenContextProvider = provider;
+        if (ActiveScreen != screenKey)
+        {
+            ActiveScreen = screenKey;
+            OnPropertyChanged(nameof(Suggestions));
+        }
+    }
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(MicrophoneLabel))] private bool _isListening;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(ReadAnswerLabel))] private bool _isSpeaking;
@@ -151,13 +199,69 @@ public sealed partial class AssistantViewModel(Ui ui, AssistantService assistant
 
     public void StopVoice() => _voice?.Cancel();
 
-    public IReadOnlyList<string> Suggestions => Ui.Session.IsOwner
-        ?
+    public IReadOnlyList<string> Suggestions => (ActiveScreen, Ui.Session.IsOwner) switch
+    {
+        ("billing", _) =>
         [
-            "How much did we sell today?", "What is running low?",
-            "Top 5 products this month", "What was the profit this month?", "Stock and price of Royal Canin Kitten",
-        ]
-        : ["How much did we sell today?", "What is running low?", "Top 5 products this month"];
+            "Are any items in this bill expiring soon?",
+            "Summarize this current bill in Sinhala",
+            "How much did we sell today?",
+            "Write a polite WhatsApp thank-you message",
+        ],
+        ("products", true) =>
+        [
+            "What is running low?",
+            "Show stock value and out-of-stock count",
+            "Create 3 pack sizes of Puppy Food (1 kg 1800, 3 kg 4900, 5 kg 7800)",
+            "What is the best storage temperature for pet vaccines?",
+        ],
+        ("products", false) =>
+        [
+            "What is running low?",
+            "What is the stock and price of Royal Canin?",
+            "Storage tips for liquid animal medicine",
+        ],
+        ("stock", _) =>
+        [
+            "List suppliers and recent stock deliveries",
+            "What products expire in the next 30 days?",
+            "What is running low?",
+        ],
+        ("reports", true) =>
+        [
+            "How much did we sell this month?",
+            "What was the profit this month?",
+            "Top 5 products this month",
+            "Show recent price & discount changes",
+        ],
+        ("reports", false) =>
+        [
+            "How much did we sell today?",
+            "Top 5 products today",
+            "Show held bills",
+        ],
+        ("receipt", _) =>
+        [
+            "What information should a vet pharmacy bill include?",
+            "Open bill editor",
+            "Calculate 15% discount on Rs 4,500",
+        ],
+        _ when Ui.Session.IsOwner =>
+        [
+            "How much did we sell today?",
+            "What is running low?",
+            "What products expire in the next 30 days?",
+            "What was the profit this month?",
+            "Safe deworming guide for kittens & puppies?",
+        ],
+        _ =>
+        [
+            "How much did we sell today?",
+            "What is running low?",
+            "Top 5 products this month",
+            "Safe deworming guide for kittens & puppies?",
+        ],
+    };
 
     public bool IsEmpty => Messages.Count == 0;
 
@@ -206,7 +310,8 @@ public sealed partial class AssistantViewModel(Ui ui, AssistantService assistant
                 return;
             }
 
-            var answer = await Task.Run(() => assistant.AskAsync(question, history, actor, ct), ct);
+            var screenContext = _screenContextProvider?.Invoke();
+            var answer = await Task.Run(() => assistant.AskAsync(question, history, actor, screenContext, ct), ct);
             ct.ThrowIfCancellationRequested();
             var tools = answer.Tools.Count == 0 ? null : "Looked at: " + string.Join(", ", answer.Tools.Select(t => t.Name.Replace('_', ' ')).Distinct());
             var cards = answer.Actions is { Count: > 0 } list ? list.Select(a => new ActionCard(a)).ToList() : null;

@@ -11,18 +11,24 @@ Goal: a cashier on an old laptop can sell fast, with the keyboard, without think
 6. **Forgive mistakes.** Undo; confirm only for dangerous actions (clear bill, delete), never for normal ones.
 7. **Plain English.** "Bill saved" not "Transaction committed".
 
-## 2. Size rules (minimum)
+## 2. Size rules (minimum) — updated in round 2
 | Item | Minimum |
 |---|---|
-| Buttons (normal) | 48 px high |
-| Main action button (Pay, New sale) | 64 px high |
-| Space between buttons | 8 px |
-| Menu row | 52 px high |
-| Menu icons | 28 px (tiles: 40–48 px) |
+| Any text | 14 px |
 | Body text | 16 px |
-| Table text (bill lines) | 18 px |
-| Totals / amount due | 40 px or bigger, bold |
-| Screen titles | 28 px |
+| Bill line item name | 20 px |
+| Buttons (normal) | 52 px high |
+| Main action (New sale) | 64 px high |
+| Pay button | 80 px high |
+| Space between buttons | 12 px |
+| Menu row | 56 px high |
+| Menu icons | 32 px |
+| Home tile icons | 64 px |
+| Stat numbers | 44 px bold |
+| Amount due | 64 px bold |
+| Screen titles | 32 px |
+
+Main design size is 1366 x 768 (old laptops). The skill `.agent/skills/vetpos-pos-design` has the full visual direction and wins if it disagrees with this file.
 
 Icons must always have a text label. Never show an icon alone, and never show a broken or empty icon. Use one icon set (for example Lucide or Fluent) as SVG, not many PNG files.
 

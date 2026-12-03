@@ -1,0 +1,8 @@
+# Functional constraints
+
+- VetPOS checks for 64-bit Windows 10 version 1809 or later, or Windows 11. Existing code sets minimum application dimensions of 1024 × 600. Actual operation at that minimum and at 125% Windows scaling requires testing. Project reference size is 1366 × 768.
+- Target equipment includes fifth- or sixth-generation Intel U-series laptops, two cores, 4–8 GB RAM and older disks. Default performance mode is automatic and responds to reported RAM and logical processors.
+- Core sale workflow must stay usable offline, during long shifts and with keyboard-only or one-handed operation plus a keyboard-emulating scanner. Do not rely on live AI or updates for checkout.
+- Project response targets: startup under 4 seconds on HDD and 2 seconds on SSD, login to Home under 1 second, add scan under 100 ms, open Billing and Products under 300 ms, product search with 10,000 products under 100 ms, idle memory under 250 MB, billing memory under 400 MB, idle CPU under 3%. Past bills benchmark target is under 300 ms for a page from 50,000 bills. These are targets and workload references. Maximum supported catalogue and transaction counts are UNKNOWN U04.
+- Money is Sri Lankan rupees, usually shown as Rs with two decimal places. Dates use DD/MM/YYYY with exceptions for some exports, file names, runtime details and input hints. Business days use shop computer time zone. Integer quantities are used for items and labels.
+- The interface text in this working copy is English. Dedicated Sinhala and Tamil language choices and localized receipt or printer character coverage are UNKNOWN U05.

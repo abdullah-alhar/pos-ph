@@ -92,6 +92,9 @@ internal static class GeminiChat
     {
         var response = JsonNode.Parse(json);
         var candidate = (response?["candidates"] as JsonArray)?.FirstOrDefault();
+        var finishReason = StringOf(candidate?["finishReason"]);
+        if (string.Equals(finishReason, "MALFORMED_FUNCTION_CALL", StringComparison.OrdinalIgnoreCase))
+            throw new AiRetryableException("Gemini wrote a malformed tool call.");
         if (candidate?["content"] is not JsonObject content || content["parts"] is not JsonArray parts)
             throw new AiUnavailableException("Gemini returned no answer. Try asking a shorter question.");
 

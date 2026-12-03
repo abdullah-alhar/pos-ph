@@ -62,8 +62,8 @@
       <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
 
-    <!-- ───────── Sidebar: slim icon bar, or full names (button at the bottom, or Ctrl+B) ───────── -->
-    <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,1,0">
+    <!-- ───────── Sidebar: dark teal (#0F3D44), 32 px icons, 56 px rows, fits 768 px with zero scroll ───────── -->
+    <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.SidebarLine}" BorderThickness="0,0,1,0">
       <Border.Style>
         <Style TargetType="Border">
           <Setter Property="Width" Value="{StaticResource Width.Sidebar}" />
@@ -83,12 +83,12 @@
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="Button">
-                <Border x:Name="Root" MinHeight="52" Margin="8,2" Padding="10,4" CornerRadius="8" Background="Transparent">
+                <Border x:Name="Root" MinHeight="48" Margin="8,1" Padding="10,4" CornerRadius="10" Background="Transparent">
                   <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                 </Border>
                 <ControlTemplate.Triggers>
                   <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SidebarAccent}" />
+                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SidebarHover}" />
                     <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
                   </Trigger>
                 </ControlTemplate.Triggers>
@@ -104,6 +104,7 @@
         <Style x:Key="RailLabel" TargetType="TextBlock">
           <Setter Property="Margin" Value="12,0,0,0" />
           <Setter Property="FontSize" Value="{StaticResource FontSize.Nav}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
           <Setter Property="VerticalAlignment" Value="Center" />
           <Setter Property="Visibility" Value="{Binding DataContext.Collapsed, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
         </Style>
@@ -111,104 +112,138 @@
       <DockPanel>
         <!-- Shop logo + name -->
         <Button DockPanel.Dock="Top" Style="{StaticResource RailButton}" Command="{Binding GoHomeCommand}"
-                ToolTip="Home (Ctrl+0)" AutomationProperties.Name="Home" Margin="0,10,0,4">
+                ToolTip="Home (Ctrl+0)" AutomationProperties.Name="Home" Margin="0,6,0,2">
           <StackPanel Orientation="Horizontal">
-            <Border Width="40" Height="40" CornerRadius="8" Background="White" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1" Padding="4">
+            <Border Width="36" Height="36" CornerRadius="8" Background="White" Padding="4">
               <Grid>
                 <Image Source="/VetPOS;component/Assets/vetpos-256.png" Visibility="{Binding ShopLogo, Converter={StaticResource NullToVisible}}" />
                 <Image Source="{Binding ShopLogo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
               </Grid>
             </Border>
-            <TextBlock Text="VetPOS" Style="{StaticResource RailLabel}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Brush.SidebarText}" />
+            <TextBlock Text="VetPOS" Style="{StaticResource RailLabel}" FontSize="19" FontWeight="SemiBold" Foreground="White" />
           </StackPanel>
         </Button>
-        <Button DockPanel.Dock="Top" Style="{StaticResource RailButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Find products, bills and screens (Ctrl+K)" AutomationProperties.Name="Search" Margin="0,0,0,4">
-          <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xE721;" FontFamily="{StaticResource Font.Icons}" FontSize="28" Width="32" TextAlignment="Center" VerticalAlignment="Center" />
-            <TextBlock Text="Search" Style="{StaticResource RailLabel}" />
-          </StackPanel>
+        <Button DockPanel.Dock="Top" Style="{StaticResource RailButton}" Command="{Binding OpenPaletteCommand}" ToolTip="Search (Ctrl+K)" AutomationProperties.Name="Search" Margin="0,0,0,4">
+          <Grid>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Text="&#xE721;" FontFamily="{StaticResource Font.Icons}" FontSize="30" Width="32" TextAlignment="Center" VerticalAlignment="Center" Foreground="White" />
+              <TextBlock Text="Search" Style="{StaticResource RailLabel}" />
+            </StackPanel>
+            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#28FFFFFF" CornerRadius="6" Padding="6,2"
+                    Visibility="{Binding Collapsed, Converter={StaticResource InverseBoolToVisibility}}">
+              <TextBlock Text="Ctrl+K" FontSize="14" Foreground="White" />
+            </Border>
+          </Grid>
         </Button>
 
-        <!-- Bottom: notifications, user, expand/collapse -->
-        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
-          <Border Height="1" Background="{DynamicResource Brush.SidebarLine}" Margin="16,0,16,8" />
-          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications" AutomationProperties.Name="Notifications">
-            <Grid>
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="28" Width="32" TextAlignment="Center" VerticalAlignment="Center" />
-                <TextBlock Text="Notifications" Style="{StaticResource RailLabel}" />
-              </StackPanel>
-              <Border CornerRadius="8" MinWidth="18" Height="18" Padding="4,0" Background="{DynamicResource Brush.Danger}" HorizontalAlignment="Left" VerticalAlignment="Top"
-                      Margin="16,-4,0,0" Visibility="{Binding NoticeCount, Converter={StaticResource PositiveToVisible}}">
-                <TextBlock Text="{Binding NoticeCount}" FontSize="12" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-            </Grid>
-          </Button>
-          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleUserMenuCommand}" ToolTip="{Binding Session.User.FullName}" AutomationProperties.Name="User menu" Margin="0,2,0,0">
-            <StackPanel Orientation="Horizontal">
-              <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource Brush.SidebarPrimary}">
-                <TextBlock Text="{Binding Session.Initials}" FontWeight="SemiBold" FontSize="13" Foreground="White"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-              <TextBlock Text="{Binding Session.User.FullName}" Style="{StaticResource RailLabel}" Foreground="{DynamicResource Brush.SidebarText}"
-                         TextTrimming="CharacterEllipsis" MaxWidth="150" />
+        <!-- Compact bottom row: notifications, user, expand/collapse -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.SidebarLine}" BorderThickness="0,1,0,0" Margin="8,4,8,8" Padding="0,6,0,0">
+          <Grid>
+            <!-- Expanded: single compact horizontal row [bell] [user] [<] -->
+            <DockPanel Visibility="{Binding Collapsed, Converter={StaticResource InverseBoolToVisibility}}">
+              <Button DockPanel.Dock="Left" Width="48" Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
+                      Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications" AutomationProperties.Name="Notifications">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
+                      <Grid>
+                        <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border CornerRadius="8" MinWidth="20" Height="20" Padding="4,0" Background="{DynamicResource Brush.Danger}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,4,4,0" Visibility="{Binding NoticeCount, Converter={StaticResource PositiveToVisible}}">
+                          <TextBlock Text="{Binding NoticeCount}" FontSize="14" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                      </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+              <Button DockPanel.Dock="Right" Width="48" Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
+                      Command="{Binding ToggleSidebarCommand}" ToolTip="Narrow menu (Ctrl+B)" AutomationProperties.Name="Toggle sidebar width">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
+                      <TextBlock Text="&#xE76B;" FontFamily="{StaticResource Font.Icons}" FontSize="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+              <Button Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}"
+                      Command="{Binding ToggleUserMenuCommand}" ToolTip="{Binding Session.User.FullName}" AutomationProperties.Name="User menu" Margin="2,0">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="10" Background="Transparent" Padding="6,0">
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource Brush.SidebarAccent}">
+                          <TextBlock Text="{Binding Session.Initials}" FontWeight="SemiBold" FontSize="14" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{Binding Session.User.FullName}" FontSize="14" Foreground="White" TextTrimming="CharacterEllipsis" Margin="8,0,0,0" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+            </DockPanel>
+            <!-- Collapsed (80 px): compact stacked icon buttons -->
+            <StackPanel Visibility="{Binding Collapsed, Converter={StaticResource BoolToVisibility}}" HorizontalAlignment="Center">
+              <Button Width="48" Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" Command="{Binding ToggleNoticesCommand}" ToolTip="Notifications">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
+                      <Grid>
+                        <TextBlock Text="&#xEA8F;" FontFamily="{StaticResource Font.Icons}" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border CornerRadius="8" MinWidth="18" Height="18" Padding="3,0" Background="{DynamicResource Brush.Danger}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="0,4,4,0" Visibility="{Binding NoticeCount, Converter={StaticResource PositiveToVisible}}">
+                          <TextBlock Text="{Binding NoticeCount}" FontSize="14" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                      </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger></ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+              <Button Width="48" Height="48" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}" Command="{Binding ToggleSidebarCommand}" ToolTip="Expand menu (Ctrl+B)">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" CornerRadius="10" Background="Transparent">
+                      <TextBlock Text="&#xE76C;" FontFamily="{StaticResource Font.Icons}" FontSize="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}" /></Trigger></ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
             </StackPanel>
-          </Button>
-          <Button Style="{StaticResource RailButton}" Command="{Binding ToggleSidebarCommand}" AutomationProperties.Name="Toggle sidebar width" Margin="0,2,0,0">
-            <Button.ToolTip>
-              <TextBlock>
-                <TextBlock.Style>
-                  <Style TargetType="TextBlock">
-                    <Setter Property="Text" Value="Make the menu narrow (Ctrl+B)" />
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding Collapsed}" Value="True"><Setter Property="Text" Value="Show the menu with names (Ctrl+B)" /></DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </TextBlock.Style>
-              </TextBlock>
-            </Button.ToolTip>
-            <StackPanel Orientation="Horizontal">
-              <TextBlock FontFamily="{StaticResource Font.Icons}" FontSize="28" Width="32" TextAlignment="Center" VerticalAlignment="Center">
-                <TextBlock.Style>
-                  <Style TargetType="TextBlock">
-                    <Setter Property="Text" Value="&#xE76B;" />
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding Collapsed}" Value="True"><Setter Property="Text" Value="&#xE76C;" /></DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </TextBlock.Style>
-              </TextBlock>
-              <TextBlock Text="Narrow menu" Style="{StaticResource RailLabel}" />
-            </StackPanel>
-          </Button>
-        </StackPanel>
+          </Grid>
+        </Border>
 
-        <!-- Pages (min 52 px rows, 28 px+ icons, label + shortcut) -->
+        <!-- Pages (56 px rows, 32 px icons, fits 768 px with zero scrolling) -->
         <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" Padding="0"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
           <ListBox.ItemContainerStyle>
             <Style TargetType="ListBoxItem">
               <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
               <Setter Property="Cursor" Value="Hand" />
-              <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarMuted}" />
+              <Setter Property="Foreground" Value="White" />
               <Setter Property="Template">
                 <Setter.Value>
                   <ControlTemplate TargetType="ListBoxItem">
-                    <Grid Margin="0,2" MinHeight="52">
-                      <Border x:Name="Mark" Width="4" Height="32" CornerRadius="0,2,2,0" HorizontalAlignment="Left" Background="{DynamicResource Brush.Accent}" Visibility="Hidden" />
-                      <Border x:Name="Root" Margin="8,0" CornerRadius="8" Background="Transparent" MinHeight="52">
-                        <ContentPresenter VerticalAlignment="Center" />
-                      </Border>
-                    </Grid>
+                    <Border x:Name="Root" Margin="8,1" CornerRadius="10" Background="Transparent" MinHeight="56">
+                      <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
                     <ControlTemplate.Triggers>
                       <Trigger Property="IsMouseOver" Value="True">
-                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SurfaceSubtle}" />
-                        <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
+                        <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SidebarHover}" />
                       </Trigger>
                       <Trigger Property="IsSelected" Value="True">
                         <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SidebarAccent}" />
-                        <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
-                        <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
                         <Setter Property="FontWeight" Value="SemiBold" />
                       </Trigger>
                     </ControlTemplate.Triggers>
@@ -220,29 +255,23 @@
           <ListBox.ItemTemplate>
             <DataTemplate DataType="{x:Type shell:NavItem}">
               <Grid ToolTip="{Binding Shortcut}">
-                <StackPanel x:Name="Narrow" Margin="2,6" HorizontalAlignment="Center">
-                  <Grid Width="30" Height="30" HorizontalAlignment="Center">
-                    <TextBlock x:Name="NarrowGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="28"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
-                    <Path x:Name="NarrowAi" Style="{StaticResource AiSpark}" Width="28" Height="28"
-                          Fill="{DynamicResource Brush.SidebarPrimary}" Visibility="Collapsed" />
+                <StackPanel x:Name="Narrow" Margin="2,4" HorizontalAlignment="Center">
+                  <Grid Width="34" Height="34" HorizontalAlignment="Center">
+                    <TextBlock x:Name="NarrowGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="32"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" />
+                    <Path x:Name="NarrowAi" Style="{StaticResource AiSpark.White}" Width="30" Height="30" Visibility="Collapsed" />
                   </Grid>
-                  <TextBlock Text="{Binding ShortTitle}" FontSize="12" Margin="0,3,0,0" HorizontalAlignment="Center"
-                             Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
                 </StackPanel>
                 <DockPanel x:Name="Wide" Margin="10,6" Visibility="Collapsed">
-                  <TextBlock DockPanel.Dock="Right" Text="{Binding Shortcut}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
-                             Foreground="{DynamicResource Brush.SidebarMuted}" />
-                  <Grid DockPanel.Dock="Left" Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="WideGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="28"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
-                    <Path x:Name="WideAi" Style="{StaticResource AiSpark}" Width="28" Height="28"
-                          Fill="{DynamicResource Brush.SidebarPrimary}" Visibility="Collapsed" />
+                  <Border DockPanel.Dock="Right" Background="#24FFFFFF" CornerRadius="6" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Shortcut}" FontSize="14" Foreground="White" />
+                  </Border>
+                  <Grid DockPanel.Dock="Left" Width="34" Height="34" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="WideGlyph" Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="32"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" />
+                    <Path x:Name="WideAi" Style="{StaticResource AiSpark.White}" Width="30" Height="30" Visibility="Collapsed" />
                   </Grid>
-                  <TextBlock Text="{Binding Title}" FontSize="15" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                             Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                  <TextBlock Text="{Binding Title}" FontSize="18" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="White" />
                 </DockPanel>
               </Grid>
               <DataTemplate.Triggers>
@@ -265,6 +294,40 @@
 
     <!-- ───────── Page ───────── -->
     <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Top" Height="48" Padding="24,0" Background="{DynamicResource Brush.Surface}"
+              BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1"
+              Visibility="{Binding ShowAiButton, Converter={StaticResource BoolToVisibility}}">
+        <Grid>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Selected.Title}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" />
+            <TextBlock Text=" · " Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="2,0"
+                       Visibility="{Binding Selected.Shortcut, Converter={StaticResource NullToCollapsed}}" />
+            <TextBlock Text="{Binding Selected.Shortcut}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
+                       Visibility="{Binding Selected.Shortcut, Converter={StaticResource NullToCollapsed}}" />
+          </StackPanel>
+          <Button HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" Focusable="False" MinHeight="40"
+                  Command="{Binding ToggleAssistantCommand}" ToolTip="Ask AI on this page (Ctrl+J)" AutomationProperties.Name="Ask AI">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border x:Name="Pill" CornerRadius="999" Padding="14,6" Background="{StaticResource Brush.AiGradient}">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Style="{StaticResource AiSpark.White}" Width="18" Height="18" VerticalAlignment="Center" />
+                    <TextBlock Text="Ask AI" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <Border Background="#33FFFFFF" CornerRadius="6" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="Ctrl+J" Foreground="White" FontSize="14" FontWeight="Medium" />
+                    </Border>
+                  </StackPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Pill" Property="Opacity" Value="0.90" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+        </Grid>
+      </Border>
       <Border DockPanel.Dock="Top" Padding="14,6" Background="{DynamicResource Brush.AccentSoft}"
               BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1">
         <Border.Style>
@@ -285,7 +348,7 @@
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding Updates.IsRestarting, Converter={StaticResource Not}}">
             <Button Style="{StaticResource Button.Small}" Content="Later" Command="{Binding UpdateLaterCommand}" />
-            <Button Style="{StaticResource Button.Primary}" MinHeight="36" Padding="14,0" Content="Restart now" Command="{Binding RestartToUpdateCommand}" Margin="8,0,0,0" />
+            <Button Style="{StaticResource Button.Primary}" MinHeight="48" Padding="14,0" Content="Restart now" Command="{Binding RestartToUpdateCommand}" Margin="8,0,0,0" />
           </StackPanel>
           <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
             <TextBlock Text="Update ready. Restart when you finish work." ToolTip="{Binding Updates.ReadyVersion, StringFormat='VetPOS {0}'}"
@@ -296,7 +359,7 @@
           </StackPanel>
         </DockPanel>
       </Border>
-      <ContentControl Content="{Binding CurrentPage}" Focusable="False"
+      <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Focusable="False"
                       IsEnabled="{Binding Updates.IsRestarting, Converter={StaticResource Not}}" />
     </DockPanel>
 
@@ -342,7 +405,7 @@
     </Grid>
 
     <!-- ───────── AI drawer (Ctrl+J): slides over the right edge; the page underneath keeps its size ───────── -->
-    <Border x:Name="AiDrawer" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Width="400" Panel.ZIndex="20"
+    <Border x:Name="AiDrawer" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Width="480" Panel.ZIndex="20"
             Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.LineStrong}" BorderThickness="1,0,0,0"
             Visibility="{Binding IsAssistantOpen, Converter={StaticResource BoolToVisibility}}">
       <Border.InputBindings>
@@ -358,9 +421,9 @@
             <TextBlock Text="Ask AI" FontSize="17" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-            <Button Style="{StaticResource Button.Subtle}" Width="36" MinHeight="36" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="14" Content="&#xE710;"
+            <Button Style="{StaticResource Button.Subtle}" Width="48" MinHeight="48" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="16" Content="&#xE710;"
                     ToolTip="New chat" Command="{Binding DrawerAssistant.ClearCommand}" Focusable="False" />
-            <Button Style="{StaticResource Button.Subtle}" Width="36" MinHeight="36" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="13" Content="&#xE711;"
+            <Button Style="{StaticResource Button.Subtle}" Width="48" MinHeight="48" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="16" Content="&#xE711;"
                     ToolTip="Close (Esc or Ctrl+J)" Command="{Binding ToggleAssistantCommand}" Focusable="False" Margin="2,0,0,0" />
           </StackPanel>
         </Grid>

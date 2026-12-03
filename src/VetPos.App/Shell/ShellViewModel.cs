@@ -104,6 +104,7 @@ public sealed partial class ShellViewModel : ObservableObject
                 };
                 _linksHooked = true;
             }
+            a.SetScreenContext(ScreenKeyFor(CurrentPage), BuildScreenContext);
             return a;
         }
     }
@@ -138,6 +139,73 @@ public sealed partial class ShellViewModel : ObservableObject
     partial void OnIsAssistantOpenChanged(bool value)
     {
         if (value) DrawerAssistant ??= Assistant;
+        UpdateShowAiButton();
+    }
+
+    [ObservableProperty] private bool _showAiButton = true;
+
+    private void UpdateShowAiButton() => ShowAiButton = !IsAssistantOpen && CurrentPage is not AssistantViewModel;
+
+    private static string ScreenKeyFor(object? page) => page switch
+    {
+        BillingViewModel => "billing",
+        ProductsViewModel => "products",
+        StockEntryViewModel => "stock",
+        ReportsViewModel => "reports",
+        BillEditorViewModel => "receipt",
+        Features.Labels.LabelsViewModel => "labels",
+        SettingsViewModel => "settings",
+        AssistantViewModel => "assistant",
+        _ => "home",
+    };
+
+    private string BuildScreenContext()
+    {
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new System.Text.StringBuilder();
+        switch (CurrentPage)
+        {
+            case BillingViewModel b:
+                sb.AppendLine(ci, $"Screen: Billing ({b.CountText}, total Rs {VetPos.Core.Pricing.Money.Format(b.Totals.Total)})");
+                if (!string.IsNullOrWhiteSpace(b.CustomerName)) sb.AppendLine($"Customer: {b.CustomerName} {b.CustomerPhone}".Trim());
+                if (!string.IsNullOrWhiteSpace(b.BillNote)) sb.AppendLine(ci, $"Note: {b.BillNote}");
+                if (b.HasLines)
+                {
+                    sb.AppendLine("Current cart items:");
+                    foreach (var l in b.Lines.Take(15))
+                        sb.AppendLine(ci, $"- {l.Name} x{l.Qty} @ Rs {VetPos.Core.Pricing.Money.Format(l.UnitPrice)} = Rs {VetPos.Core.Pricing.Money.Format(l.Total)}");
+                }
+                else if (b.LastSale is { } ls)
+                {
+                    sb.AppendLine(ci, $"Just completed Bill #{ls.Number}, total Rs {VetPos.Core.Pricing.Money.Format(ls.Total)}");
+                }
+                break;
+            case ProductsViewModel p:
+                sb.AppendLine(ci, $"Screen: Products (filter: {p.Filter}, search: \"{p.Search}\")");
+                if (p.Selected is { } sel) sb.AppendLine(ci, $"Selected product: {sel.Name}, stock {sel.StockQty}, price Rs {VetPos.Core.Pricing.Money.Format(sel.SellingPrice)}");
+                if (p.Editor is { } ed) sb.AppendLine(ci, $"Editing product: {ed.Title}");
+                break;
+            case StockEntryViewModel s:
+                sb.AppendLine(ci, $"Screen: Stock entry (supplier: {s.Supplier?.Name ?? "none"}, invoice: \"{s.InvoiceNo}\", lines: {s.Lines.Count}, units: {s.Units})");
+                break;
+            case ReportsViewModel r:
+                sb.AppendLine(ci, $"Screen: Reports (section: {r.Section}, range: {r.From:yyyy-MM-dd} to {r.To:yyyy-MM-dd})");
+                if (r.Bill is { } rb) sb.AppendLine(ci, $"Viewing Bill #{rb.Number} (total Rs {VetPos.Core.Pricing.Money.Format(rb.Total)})");
+                break;
+            case BillEditorViewModel be:
+                sb.AppendLine(ci, $"Screen: Bill editor (paper: {(be.Narrow ? "58mm" : "80mm")}, layers: {be.Pieces.Count}, unsaved changes: {be.IsDirty})");
+                break;
+            case SettingsViewModel st:
+                sb.AppendLine(ci, $"Screen: Settings (tab: {st.Section})");
+                break;
+            case Features.Labels.LabelsViewModel:
+                sb.AppendLine("Screen: Labels (barcode label printing)");
+                break;
+            default:
+                sb.AppendLine("Screen: Home overview");
+                break;
+        }
+        return sb.ToString().Trim();
     }
 
     public async Task OpenLowStockProductAsync(int productId)
@@ -178,7 +246,14 @@ public sealed partial class ShellViewModel : ObservableObject
             case "stock": Go<StockEntryViewModel>(); break;
             case "reports:today": Go<ReportsViewModel>(); Page<ReportsViewModel>().Section = ReportSection.Today; break;
             case "reports:sales": Go<ReportsViewModel>(); Page<ReportsViewModel>().Section = ReportSection.Sales; break;
+            case "reports:stock": Go<ReportsViewModel>(); Page<ReportsViewModel>().Section = ReportSection.Stock; break;
+            case "reports:changes": Go<ReportsViewModel>(); Page<ReportsViewModel>().Section = ReportSection.Changes; break;
             case "reports:profit" when Session.IsOwner: Go<ReportsViewModel>(); Page<ReportsViewModel>().Section = ReportSection.Profit; break;
+            case "settings:shop" when Session.IsOwner: IsAssistantOpen = false; Go<SettingsViewModel>(); Page<SettingsViewModel>().Section = SettingsSection.Shop; break;
+            case "settings:billing" when Session.IsOwner: IsAssistantOpen = false; Go<SettingsViewModel>(); Page<SettingsViewModel>().Section = SettingsSection.Billing; break;
+            case "settings:printer" when Session.IsOwner: IsAssistantOpen = false; Go<SettingsViewModel>(); Page<SettingsViewModel>().Section = SettingsSection.Printer; break;
+            case "settings:backups" when Session.IsOwner: IsAssistantOpen = false; Go<SettingsViewModel>(); Page<SettingsViewModel>().Section = SettingsSection.Backups; break;
+            case "settings:appearance" when Session.IsOwner: IsAssistantOpen = false; Go<SettingsViewModel>(); Page<SettingsViewModel>().Section = SettingsSection.Appearance; break;
             case "settings:ai" when Session.IsOwner: IsAssistantOpen = false; Go<SettingsViewModel>(); Page<SettingsViewModel>().Section = SettingsSection.AI; break;
         }
     }
@@ -286,9 +361,25 @@ public sealed partial class ShellViewModel : ObservableObject
         _ui.Toasts.Show("The update installs by itself the next time VetPOS closes.", DesignSystem.Controls.ToastKind.Info);
     }
 
+    private bool _preferredCollapsed;
+    private double _windowWidth = 1366;
+
+    public void SetWindowWidth(double width)
+    {
+        if (width <= 0) return;
+        _windowWidth = width;
+        ApplySidebarForPage(CurrentPage);
+    }
+
+    private void ApplySidebarForPage(object? page)
+    {
+        Collapsed = page is BillingViewModel && _windowWidth < 1500 ? true : _preferredCollapsed;
+    }
+
     public async Task StartAsync()
     {
-        Collapsed = !(await _settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key)).SidebarExpanded;
+        _preferredCollapsed = !(await _settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key)).SidebarExpanded;
+        Collapsed = _preferredCollapsed;
         // Home is Items[0]; wire card & list actions → navigation before selecting it
         var homeVm = Page<Features.Home.HomeViewModel>();
         homeVm.CardActivated += (_, item) => Selected = item;
@@ -317,6 +408,10 @@ public sealed partial class ShellViewModel : ObservableObject
         var previous = CurrentPage;
         var page = value.PageType == typeof(AssistantViewModel) ? Assistant : PageFor(value.PageType);
         CurrentPage = page;
+        ApplySidebarForPage(page);
+        UpdateShowAiButton();
+        if (_pages.TryGetValue(typeof(AssistantViewModel), out var cachedAi) && cachedAi is AssistantViewModel aiVm)
+            aiVm.SetScreenContext(ScreenKeyFor(page), BuildScreenContext);
         if (previous is not null && !ReferenceEquals(previous, page))
             ReleaseIfHeavy(previous);
         PageReady = page is PageViewModel p ? _ui.Run(p.OnShownAsync) : Task.FromResult(true);
@@ -354,6 +449,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private async Task ToggleSidebar()
     {
         Collapsed = !Collapsed;
+        _preferredCollapsed = Collapsed;
         var current = await _settings.GetAsync<AppearanceSettings>(AppearanceSettings.Key);
         await _ui.Run(() => _settings.SaveAsync(AppearanceSettings.Key, current with { SidebarExpanded = !Collapsed }, Session.Actor));
     }

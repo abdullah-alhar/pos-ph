@@ -7,14 +7,14 @@
     <ResourceDictionary Source="Styles.Inputs.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-  <SolidColorBrush x:Key="Brush.Brand" Color="#174B4D" />
+  <SolidColorBrush x:Key="Brush.Brand" Color="#0F3D44" />
 
   <!-- Soft repeating paw/dot vector pattern (low-contrast, frozen, GPU-free). -->
-  <DrawingBrush x:Key="Brush.StartPattern" TileMode="Tile" Viewport="0,0,56,56" ViewportUnits="Absolute"
+  <DrawingBrush x:Key="Brush.StartPattern" TileMode="Tile" Viewport="0,0,64,64" ViewportUnits="Absolute"
                 RenderOptions.CachingHint="Cache">
     <DrawingBrush.Drawing>
       <DrawingGroup>
-        <GeometryDrawing Brush="#0F0F8B8D">
+        <GeometryDrawing Brush="#080F8B8D">
           <GeometryDrawing.Geometry>
             <GeometryGroup>
               <EllipseGeometry Center="28,32" RadiusX="6" RadiusY="5" />
@@ -34,7 +34,7 @@
                 RenderOptions.CachingHint="Cache">
     <DrawingBrush.Drawing>
       <DrawingGroup>
-        <GeometryDrawing Brush="#0DFFFFFF">
+        <GeometryDrawing Brush="#09FFFFFF">
           <GeometryDrawing.Geometry>
             <GeometryGroup>
               <EllipseGeometry Center="36,42" RadiusX="7" RadiusY="5.8" />
@@ -97,11 +97,11 @@
     </Setter>
   </Style>
 
-  <!-- Round keypad button (76 px >= 72 px minimum). -->
+  <!-- Round keypad button (80 px). -->
   <Style x:Key="PinKey" TargetType="Button">
-    <Setter Property="Width" Value="76" />
-    <Setter Property="Height" Value="76" />
-    <Setter Property="Margin" Value="9,7" />
+    <Setter Property="Width" Value="80" />
+    <Setter Property="Height" Value="80" />
+    <Setter Property="Margin" Value="10,7" />
     <Setter Property="Focusable" Value="False" />
     <Setter Property="FontSize" Value="28" />
     <Setter Property="FontWeight" Value="Medium" />

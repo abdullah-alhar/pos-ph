@@ -9,7 +9,8 @@
       <ColumnDefinition Width="6*" />
     </Grid.ColumnDefinitions>
 
-    <local:BrandPanel Title="Welcome to VetPOS" Subtitle="Two minutes to set up. Everything can be changed later in Settings." />
+    <local:BrandPanel Logo="{Binding DataContext.ShopLogo, RelativeSource={RelativeSource AncestorType=Window}}"
+                      Title="Welcome to VetPOS" Subtitle="Two minutes to set up. Everything can be changed later in Settings." />
 
     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
       <StackPanel Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,40">

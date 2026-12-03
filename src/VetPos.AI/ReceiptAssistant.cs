@@ -23,7 +23,7 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
 {
     private const int MaxRounds = 5;
 
-    public async Task<ReceiptAnswer> AskAsync(string request, ReceiptDesign current, Actor actor, CancellationToken ct = default)
+    public async Task<ReceiptAnswer> AskAsync(string request, ReceiptDesign current, Actor actor, string? selectedPieceId = null, CancellationToken ct = default)
     {
         request = (request ?? "").Trim();
         if (request.Length == 0) throw new PosException("Type what to change, e.g. \"make the total big\".");
@@ -37,10 +37,11 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
             endpoint = await AiEndpoint.ResolveAsync(settings, keys, ct);
 
             var design = current.Clone();
+            var selection = design.Pieces.Any(p => p.Id == selectedPieceId) ? $"\nSelected layer id: {selectedPieceId}" : "";
             var messages = new JsonArray
             {
                 new JsonObject { ["role"] = "system", ["content"] = SystemPrompt() },
-                new JsonObject { ["role"] = "user", ["content"] = $"Current receipt design:\n{Describe(design)}\n\nRequest: {request}" },
+                new JsonObject { ["role"] = "user", ["content"] = $"Current receipt design:\n{Describe(design)}{selection}\n\nRequest: {request}" },
             };
             var definitions = Tools();
             for (var round = 0; round < MaxRounds; round++)
@@ -118,7 +119,10 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
         ["underline"] = Bool("Underline"),
         ["invert"] = Bool("White letters on black"),
         ["uppercase"] = Bool("All caps"),
-        ["style"] = Enum("Line style", "dashed", "double", "dotted", "stars"),
+        ["style"] = Enum("Divider style", "solid", "dashed", "double", "dotted", "stars"),
+        ["divider_width"] = new JsonObject { ["type"] = "integer", ["minimum"] = 10, ["maximum"] = 100, ["description"] = "Divider width as a percent of the paper" },
+        ["divider_thickness"] = new JsonObject { ["type"] = "integer", ["minimum"] = 1, ["maximum"] = 2, ["description"] = "Number of divider rows" },
+        ["divider_char"] = Str("One printable ASCII character for a dashed divider"),
         ["lines"] = new JsonObject { ["type"] = "integer", ["description"] = "Empty lines, 1–5" },
         ["layout"] = Enum("Items layout", "two-line", "one-line"),
         ["show_discounts"] = Bool("Items: show discounts and price changes"),
@@ -181,8 +185,12 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
                 var piece = Find(d, S("target"), out var err);
                 if (piece is null) return err!;
                 if (piece.Locked) return "error: that piece is locked by the owner";
-                err = SetOptions(piece, a);
-                return err ?? $"Changed {ReceiptFields.Describe(piece)}";
+                var updated = piece.Clone();
+                updated.Id = piece.Id;
+                err = SetOptions(updated, a);
+                if (err is not null) return err;
+                d.Pieces[d.Pieces.IndexOf(piece)] = updated;
+                return $"Changed {ReceiptFields.Describe(updated)}";
             }
             case "remove_piece":
             {
@@ -293,7 +301,17 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
             {
                 case "text": p.Text = s; break;
                 case "right": p.Right = s; break;
-                case "align": if (!System.Enum.TryParse<PieceAlign>(s, true, out var al)) return "error: align is left, center or right"; p.Align = al; break;
+                case "align":
+                    if (!System.Enum.TryParse<PieceAlign>(s, true, out var al) || !System.Enum.IsDefined(al))
+                        return "error: align is left, center or right";
+                    switch (p.Type)
+                    {
+                        case PieceType.Barcode: p.BarcodeAlign = al; break;
+                        case PieceType.Qr: p.QrAlign = al; break;
+                        case PieceType.Text or PieceType.Logo or PieceType.Divider: p.Align = al; break;
+                        default: return "error: alignment is unavailable for this layer";
+                    }
+                    break;
                 case "logo_layout":
                     p.LogoLayout = s.Replace("-", "", StringComparison.Ordinal).ToLowerInvariant() switch
                     {
@@ -313,7 +331,26 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
                 case "invert": p.Invert = B(); break;
                 case "uppercase": p.Uppercase = B(); break;
                 case "style":
-                    p.Style = s.ToLowerInvariant() switch { "double" => DividerStyle.DoubleLine, "dotted" => DividerStyle.Dotted, "stars" => DividerStyle.Stars, _ => DividerStyle.Dashed };
+                    if (p.Type != PieceType.Divider) return "error: style applies to a divider";
+                    if (s.Equals("double", StringComparison.OrdinalIgnoreCase)) s = nameof(DividerStyle.DoubleLine);
+                    if (!System.Enum.TryParse<DividerStyle>(s, true, out var style) || !System.Enum.IsDefined(style))
+                        return "error: choose solid, dashed, double, dotted or stars";
+                    p.Style = style;
+                    break;
+                case "divider_width":
+                    if (p.Type != PieceType.Divider || !v.TryGetValue<int>(out var width) || width is < 10 or > 100)
+                        return "error: divider_width must be 10 to 100 on a divider";
+                    p.DividerWidthPercent = width;
+                    break;
+                case "divider_thickness":
+                    if (p.Type != PieceType.Divider || !v.TryGetValue<int>(out var thickness) || thickness is < 1 or > 2)
+                        return "error: divider_thickness must be 1 or 2 on a divider";
+                    p.DividerThickness = thickness;
+                    break;
+                case "divider_char":
+                    if (p.Type != PieceType.Divider || s.Length != 1 || s[0] is < '!' or > '~')
+                        return "error: divider_char must be one printable ASCII character on a divider";
+                    p.DividerChar = s[0];
                     break;
                 case "lines": p.Lines = Math.Clamp(v.TryGetValue<int>(out var n) ? n : int.TryParse(s, CultureInfo.InvariantCulture, out n) ? n : 1, 1, 5); break;
                 case "layout": p.Layout = s.Contains("one", StringComparison.OrdinalIgnoreCase) ? ItemLayout.OneLine : ItemLayout.TwoLine; break;
@@ -343,9 +380,11 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
             var p = d.Pieces[i];
             sb.Append(CultureInfo.InvariantCulture, $"{i + 1}. id={p.Id} {p.Type.ToString().ToLowerInvariant()}");
             if (p.Type is PieceType.Text or PieceType.Pair or PieceType.Signature) sb.Append(CultureInfo.InvariantCulture, $" text=\"{p.Text}\"");
-            if (p.Type == PieceType.Logo) sb.Append(CultureInfo.InvariantCulture, $" logo_layout={p.LogoLayout.ToString().ToLowerInvariant()} text=\"{p.Text}\"");
+            if (p.Type == PieceType.Logo) sb.Append(CultureInfo.InvariantCulture, $" logo_layout={p.LogoLayout.ToString().ToLowerInvariant()} text=\"{p.Text}\" size={p.Size.ToString().ToLowerInvariant()}{(p.Bold ? " bold" : "")}");
             if (p.Type == PieceType.Pair) sb.Append(CultureInfo.InvariantCulture, $" right=\"{p.Right}\"");
             if (p.Type == PieceType.Text) sb.Append(CultureInfo.InvariantCulture, $" align={p.Align.ToString().ToLowerInvariant()} size={p.Size.ToString().ToLowerInvariant()}{(p.Bold ? " bold" : "")}{(p.Invert ? " invert" : "")}");
+            if (p.Type == PieceType.Divider)
+                sb.Append(CultureInfo.InvariantCulture, $" style={p.Style} divider_width={p.DividerWidthPercent} divider_thickness={p.DividerThickness} align={p.Align}");
             if (p.Type == PieceType.Qr) sb.Append(CultureInfo.InvariantCulture, $" value=\"{p.Value}\"");
             if (p.Type == PieceType.Items) sb.Append(CultureInfo.InvariantCulture, $" layout={(p.Layout == ItemLayout.OneLine ? "one-line" : "two-line")}");
             if (p.Type == PieceType.Totals) sb.Append(p.BigTotal ? " big_total" : "");
@@ -362,8 +401,9 @@ public sealed class ReceiptAssistant(AiClient client, SettingsService settings, 
         You edit the receipt design of a veterinary shop's point-of-sale. The receipt prints top to bottom on an 80 mm or 58 mm thermal printer and is a list of pieces.
         Use the tools to patch only what the person asks for, then reply with one or two short, friendly sentences saying what you changed.
         Fields that can go in any text: {{string.Join(", ", ReceiptFields.All.Keys.Select(k => "{" + k + "}"))}}.
-        Important layout rule: if the user asks to place the logo on the left and the shop name next to/beside it (or logo right and shop name on the left), update the Logo piece with logo_layout="logo-left-text-right" (or "logo-right-text-left") and text="{shop_name}", and remove any duplicate standalone "{shop_name}" line directly underneath it. Never put text above/below when "next to" or "beside" is requested.
-        Target pieces by id when you can. Never remove the items or totals pieces. Locked pieces cannot be changed.
+        Important layout rule: if the user asks to place the logo on the left and the shop name next to/beside it (or logo right and shop name on the left), update the Logo piece with logo_layout="logo-left-text-right" (or "logo-right-text-left") and text="{shop_name}", and remove any duplicate standalone "{shop_name}" line directly underneath it. Never put text above/below when "next to" or "beside" is requested. When logo_layout is logo-left-text-right or logo-right-text-left, the shop name lives on THAT logo piece — so apply size/bold/uppercase/text changes to that logo piece id while keeping its logo_layout intact.
+        Target pieces by id when you can. Use the selected layer id when the user refers to this line or the selected layer.
+        For dividers, solid is a continuous line, full width means divider_width=100, and a centered shorter line uses align="center" with a width below 100. Never remove the items or totals pieces. Locked pieces cannot be changed.
         If the request is unclear, ask a short question instead of guessing. Reply in the language of the request.
         """;
 

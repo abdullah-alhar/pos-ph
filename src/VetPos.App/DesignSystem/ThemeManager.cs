@@ -22,7 +22,7 @@ public sealed class ThemeManager
     /// <summary>The colour themes: name → (main colour, light tint, deep colour used for the loading screen).</summary>
     public static IReadOnlyList<AccentOption> Accents { get; } =
     [
-        new("Teal", "#0F8B8D", "#0B5E60", "#5ED6CB"),
+        new("Teal", "#0F8B8D", "#0F3D44", "#5ED6CB"),
         new("Blue", "#1D64DB", "#0F2A52", "#8AB8FF"),
         new("Green", "#16833A", "#123A20", "#7BD99A"),
         new("Purple", "#6D3FD1", "#2A1A4F", "#B9A0FF"),
@@ -84,9 +84,11 @@ public sealed class ThemeManager
             ["Brush.AccentPressed"] = B(Mix(main, black, 0.26)),
             ["Brush.AccentSoft"] = B(soft),
             ["Brush.AccentText"] = B(Mix(main, black, 0.22)),
-            // The menu is white; the chosen colour marks the open page.
-            ["Brush.SidebarAccent"] = B(soft),
-            ["Brush.SidebarPrimary"] = B(main),
+            // Dark sidebar spine with chosen colour pill for the open page.
+            ["Brush.Sidebar"] = B(side),
+            ["Brush.SidebarHover"] = B(Mix(side, white, 0.14)),
+            ["Brush.SidebarAccent"] = B(main),
+            ["Brush.SidebarPrimary"] = B(Mix(side, white, 0.14)),
             ["Brush.Marigold"] = B(main),
             ["Brush.MarigoldHover"] = B(Mix(main, black, 0.14)),
             ["Brush.Selection"] = new SolidColorBrush(main) { Opacity = 0.25 },

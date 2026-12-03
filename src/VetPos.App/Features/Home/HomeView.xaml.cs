@@ -41,16 +41,18 @@ public partial class HomeView : UserControl
     {
         _cards.Clear();
         if (Items is null) return;
-        // New sale (Billing) comes first.
-        var billing = Items.FirstOrDefault(n => string.Equals(n.Title, "Billing", StringComparison.OrdinalIgnoreCase));
-        if (billing is not null) _cards.Add(billing);
-        foreach (var n in Items)
-            if (IsCardItem(n) && !ReferenceEquals(n, billing)) _cards.Add(n);
+        // 4 focused quick tiles only (the sidebar already lists every screen).
+        string[] wanted = ["Stock in", "Products", "Reports", "Bill editor", "Labels"];
+        foreach (var title in wanted)
+        {
+            var item = Items.FirstOrDefault(n => string.Equals(n.Title, title, StringComparison.OrdinalIgnoreCase));
+            if (item is not null && _cards.Count < 4) _cards.Add(item);
+        }
     }
 
     public static readonly DependencyProperty ColumnCountProperty =
         DependencyProperty.Register(nameof(ColumnCount), typeof(int),
-            typeof(HomeView), new PropertyMetadata(3));
+            typeof(HomeView), new PropertyMetadata(4));
 
     public int ColumnCount
     {
@@ -63,7 +65,7 @@ public partial class HomeView : UserControl
         InitializeComponent();
         CardList.ItemsSource = _cards;
         SizeChanged += (_, e) =>
-            ColumnCount = e.NewSize.Width >= 960 ? 3 : e.NewSize.Width >= 600 ? 2 : 1;
+            ColumnCount = e.NewSize.Width >= 760 ? 4 : 2;
     }
 
     private void QuickAction_Click(object sender, RoutedEventArgs e)

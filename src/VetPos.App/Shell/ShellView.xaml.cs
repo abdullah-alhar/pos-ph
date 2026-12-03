@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using VetPos.App.DesignSystem;
 
 namespace VetPos.App.Shell;
 
@@ -10,13 +11,22 @@ public partial class ShellView : UserControl
     public ShellView()
     {
         InitializeComponent();
+        SizeChanged += (_, e) =>
+        {
+            if (DataContext is ShellViewModel vm) vm.SetWindowWidth(e.NewSize.Width);
+        };
         DataContextChanged += (_, e) =>
         {
             if (e.NewValue is not ShellViewModel vm) return;
+            if (ActualWidth > 0) vm.SetWindowWidth(ActualWidth);
             vm.PropertyChanged += (_, a) =>
             {
                 if (a.PropertyName == nameof(ShellViewModel.IsPaletteOpen) && vm.IsPaletteOpen)
                     Dispatcher.BeginInvoke(() => { PaletteBox.Focus(); Keyboard.Focus(PaletteBox); }, DispatcherPriority.Input);
+                else if (a.PropertyName == nameof(ShellViewModel.CurrentPage))
+                    Dispatcher.BeginInvoke(() => Motion.ScreenEnter(PageHost), DispatcherPriority.Loaded);
+                else if (a.PropertyName == nameof(ShellViewModel.IsAssistantOpen) && vm.IsAssistantOpen)
+                    Dispatcher.BeginInvoke(() => Motion.SlideInFromRight(AiDrawer), DispatcherPriority.Loaded);
             };
         };
         // Double-click outside the AI drawer closes it (the click still does its normal job).

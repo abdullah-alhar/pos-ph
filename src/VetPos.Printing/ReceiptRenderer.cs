@@ -52,13 +52,18 @@ public static partial class ReceiptRenderer
                     var ch = p.DividerChar is '\0' or ' ' ? '-' : p.DividerChar;
                     var pattern = p.Style switch
                     {
+                        DividerStyle.Solid => "_",
                         DividerStyle.DoubleLine => "=",
                         DividerStyle.Dotted => ". ",
                         DividerStyle.Stars => "* ",
                         _ => ch.ToString(),
                     };
                     var count = Math.Clamp(p.DividerThickness, 1, 2);
-                    for (var k = 0; k < count; k++) ops.Add(Plain(Repeat(pattern, w), p.Id));
+                    var lineWidth = Math.Clamp((w * Math.Clamp(p.DividerWidthPercent, 10, 100) + 50) / 100, 1, w);
+                    // Keep full-width lines on the existing printer path.
+                    var lineAlign = lineWidth == w ? PieceAlign.Left : p.Align;
+                    var divider = Repeat(pattern, lineWidth);
+                    for (var k = 0; k < count; k++) ops.Add(Plain(divider, p.Id, lineAlign));
                     break;
                 case PieceType.Space:
                     var lines = p.Lines > 0 ? p.Lines : Math.Clamp((int)Math.Ceiling(p.SpaceMm / 4.0), 1, 5);

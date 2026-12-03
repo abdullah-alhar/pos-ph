@@ -3,43 +3,53 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using VetPos.App.DesignSystem;
-using VetPos.App.Infrastructure;
 using VetPos.App.DesignSystem.Controls;
+using VetPos.App.Infrastructure;
 using VetPos.Core.Domain;
 using VetPos.Core.Pricing;
 using VetPos.Data.Services;
 
 namespace VetPos.App.Features.Billing;
 
-public enum PastBillAction { Print, Change }
+public enum PastBillAction { Print, Change, Return }
 
 public sealed record PastBillChoice(PastBillAction Action, int SaleId, int Number);
 
 /// <summary>
-/// Old bills (F7): find a bill by number or day, look at exactly what was sold, then print it again
-/// or change it (the old bill is cancelled and its items open as a new bill).
+/// Past bills (F7): search by bill number, customer, item or date; 64 px list on the left,
+/// printable invoice preview on the right with Reprint, Edit bill, and Return items actions.
 /// </summary>
 public static class PastBillsDialog
 {
-    public static async Task<PastBillChoice?> ShowAsync(IDialogService dialogs, SaleService sales, ShopClock clock)
+    public static async Task<PastBillChoice?> ShowAsync(
+        IDialogService dialogs,
+        SaleService sales,
+        ShopClock clock,
+        int? initialSaleId = null,
+        bool editMode = false,
+        bool canEdit = true)
     {
-        var sheet = new DialogSheet(dialogs, "Past bills", "Find a bill, check it, print it again or change it.", 1040);
+        var subtitle = editMode
+            ? "Edit mode — review the bill below and choose Edit bill or Return items."
+            : "Search by bill number, customer or item. Reprint, edit, or return items.";
+        var sheet = new DialogSheet(dialogs, "Past bills", subtitle, 1120);
         var days = 0;
         SaleView? current = null;
 
-        // ───── Top: search + day ─────
-        var search = DialogSheet.Input(null, placeholder: "Bill number, e.g. 1024");
-        Ds.SetIcon(search, "");
+        // ───── Top: search + date filter ─────
+        var search = DialogSheet.Input(null, placeholder: "Bill #, customer or item (e.g. 1024)");
+        search.MinHeight = 52;
+        Ds.SetIcon(search, "\uE721");
         var range = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 0, 0) };
         var rangeButtons = new List<RadioButton>();
         foreach (var (label, d) in new[] { ("Today", 0), ("Yesterday", 1), ("Last 7 days", 7), ("Last 30 days", 30) })
         {
-            var rb = new RadioButton { Content = label, GroupName = "pastrange", Focusable = false, Tag = d, IsChecked = d == 0 };
+            var rb = new RadioButton { Content = label, GroupName = "pastrange", Focusable = false, Tag = d, IsChecked = d == 0, FontSize = 14 };
             rb.SetResourceReference(FrameworkElement.StyleProperty, "Segment");
             range.Children.Add(rb);
             rangeButtons.Add(rb);
         }
-        var rangeBox = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(3), Child = range };
+        var rangeBox = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Child = range };
         rangeBox.SetResourceReference(Border.BackgroundProperty, "Brush.SurfaceSunken");
         var top = new DockPanel { Margin = new Thickness(0, 4, 0, 14) };
         DockPanel.SetDock(rangeBox, Dock.Right);
@@ -47,20 +57,38 @@ public static class PastBillsDialog
         top.Children.Add(search);
         sheet.Add(top);
 
-        // ───── Left: bills · Right: the bill ─────
+        // ───── Edit-mode notice ─────
+        if (editMode)
+        {
+            var banner = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 12) };
+            banner.SetResourceReference(Border.BackgroundProperty, "Brush.AccentSoft");
+            var bannerText = new TextBlock
+            {
+                Text = "Edit mode active — pick Edit bill or Return items below to load this bill into Billing (original bill is logged).",
+                FontSize = 14,
+                FontWeight = FontWeights.SemiBold,
+                TextWrapping = TextWrapping.Wrap,
+            };
+            bannerText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.AccentText");
+            banner.Child = bannerText;
+            sheet.Add(banner);
+        }
+
+        // ───── Left: 64 px bill list · Right: full preview ─────
         var list = new ListBox { Height = 440, Focusable = true };
         list.SetResourceReference(FrameworkElement.StyleProperty, "Table");
         list.ItemTemplate = BillTemplate();
-        var listCard = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Child = list, Margin = new Thickness(0, 0, 16, 0), ClipToBounds = true };
-        listCard.SetResourceReference(Border.BorderBrushProperty, "Brush.Line");
+        var listCard = new Border { CornerRadius = new CornerRadius(14), Child = list, Margin = new Thickness(0, 0, 16, 0), ClipToBounds = true };
+        listCard.SetResourceReference(Border.BackgroundProperty, "Brush.Surface");
+        listCard.SetResourceReference(Border.EffectProperty, "Shadow.Card");
 
         var detail = new StackPanel();
         var detailScroll = new ScrollViewer { Content = detail, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 440, Focusable = false };
-        var detailCard = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(20, 16, 20, 16), Child = detailScroll };
+        var detailCard = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(22, 18, 22, 18), Child = detailScroll };
         detailCard.SetResourceReference(Border.BackgroundProperty, "Brush.SurfaceSubtle");
 
         var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(380) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(410) });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         Grid.SetColumn(detailCard, 1);
         grid.Children.Add(listCard);
@@ -68,9 +96,17 @@ public static class PastBillsDialog
         sheet.Add(grid);
 
         sheet.Button("Close", () => sheet.Close(null), key: "Esc");
-        var changeButton = sheet.Button("Change this bill", () => { if (current is { } c && c.Status != SaleStatus.Voided) sheet.Close(new PastBillChoice(PastBillAction.Change, c.Id, c.Number)); }, key: "F2");
-        var printButton = sheet.Button("Print again", () => { if (current is { } c) sheet.Close(new PastBillChoice(PastBillAction.Print, c.Id, c.Number)); }, "Button.Primary", "Enter");
-        changeButton.IsEnabled = printButton.IsEnabled = false;
+        var returnButton = sheet.Button("Return items", () => { if (current is { } c && c.Status != SaleStatus.Voided) sheet.Close(new PastBillChoice(PastBillAction.Return, c.Id, c.Number)); }, key: "F4");
+        var editButton = sheet.Button("Edit bill", () => { if (current is { } c && c.Status != SaleStatus.Voided) sheet.Close(new PastBillChoice(PastBillAction.Change, c.Id, c.Number)); },
+            style: editMode ? "Button.Primary" : "Button.Outline", key: "F2");
+        var printButton = sheet.Button("Reprint", () => { if (current is { } c) sheet.Close(new PastBillChoice(PastBillAction.Print, c.Id, c.Number)); },
+            style: editMode ? "Button.Outline" : "Button.Primary", key: "Enter");
+        if (!canEdit)
+        {
+            returnButton.ToolTip = "Requires owner approval PIN";
+            editButton.ToolTip = "Requires owner approval PIN";
+        }
+        returnButton.IsEnabled = editButton.IsEnabled = printButton.IsEnabled = false;
 
         static TextBlock T(string text, double size = 14, string? brush = null, FontWeight? weight = null, HorizontalAlignment align = HorizontalAlignment.Left)
         {
@@ -86,26 +122,26 @@ public static class PastBillsDialog
             detail.Children.Clear();
             if (s is null)
             {
-                detail.Children.Add(T("Choose a bill on the left to see it here.", 15, "Brush.TextSecondary"));
+                detail.Children.Add(T("Choose a bill on the left to inspect its items, print a copy, edit, or return items.", 15, "Brush.TextSecondary"));
                 return;
             }
             var head = new DockPanel();
-            var status = new Border { VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = s.Status == SaleStatus.Voided ? "Cancelled" : "Paid" } };
+            var status = new Border { VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = s.Status == SaleStatus.Voided ? "Voided" : "Paid" } };
             status.SetResourceReference(FrameworkElement.StyleProperty, s.Status == SaleStatus.Voided ? "Badge.Danger" : "Badge.Success");
             DockPanel.SetDock(status, Dock.Right);
             head.Children.Add(status);
-            head.Children.Add(T($"Bill {s.Number}", 22, null, FontWeights.SemiBold));
+            head.Children.Add(T($"Bill #{s.Number}", 24, null, FontWeights.Bold));
             detail.Children.Add(head);
-            detail.Children.Add(T($"{s.CreatedAtLocal.ToString("dddd d MMM yyyy, h:mm tt", CultureInfo.InvariantCulture)}, by {s.Cashier}", 13, "Brush.TextSecondary"));
+            detail.Children.Add(T($"{s.CreatedAtLocal.ToString("dddd dd/MM/yyyy, h:mm tt", CultureInfo.InvariantCulture)} · Cashier: {s.Cashier}", 14, "Brush.TextSecondary"));
             if (s.Status == SaleStatus.Voided)
             {
-                var v = T($"Cancelled {s.VoidedAtLocal?.ToString("d MMM, h:mm tt", CultureInfo.InvariantCulture)} by {s.VoidedBy}: {s.VoidReason}", 13, "Brush.Danger");
+                var v = T($"Voided {s.VoidedAtLocal?.ToString("dd/MM/yyyy, h:mm tt", CultureInfo.InvariantCulture)} by {s.VoidedBy}: {s.VoidReason}", 14, "Brush.Danger", FontWeights.Medium);
                 v.Margin = new Thickness(0, 6, 0, 0);
                 detail.Children.Add(v);
             }
             if (!string.IsNullOrWhiteSpace(s.Note))
             {
-                var n = T(s.Note, 13, "Brush.TextSecondary");
+                var n = T(s.Note, 14, "Brush.TextSecondary");
                 n.Margin = new Thickness(0, 4, 0, 0);
                 detail.Children.Add(n);
             }
@@ -118,12 +154,12 @@ public static class PastBillsDialog
             {
                 lines.RowDefinitions.Add(new RowDefinition());
                 var name = new StackPanel { Margin = new Thickness(0, 0, 12, 10) };
-                name.Children.Add(T(l.Name, 15, null, FontWeights.Medium));
+                name.Children.Add(T(l.Name, 16, null, FontWeights.SemiBold));
                 var sub = $"{l.Qty} × {Money.Format(l.UnitPrice, true)}";
                 if (l.PriceChanged) sub += $"  (shelf {Money.Format(l.ListPrice, true)})";
                 if (l.DiscountAmount > 0) sub += $"  ·  discount − {Money.Format(l.DiscountAmount, true)}";
-                name.Children.Add(T(sub, 13, "Brush.TextSecondary"));
-                var total = T(Money.Format(l.LineTotal, true), 15, null, FontWeights.SemiBold, HorizontalAlignment.Right);
+                name.Children.Add(T(sub, 14, "Brush.TextSecondary"));
+                var total = T(Money.Format(l.LineTotal, true), 16, null, FontWeights.SemiBold, HorizontalAlignment.Right);
                 Grid.SetRow(name, r); Grid.SetRow(total, r); Grid.SetColumn(total, 1);
                 lines.Children.Add(name); lines.Children.Add(total);
                 r++;
@@ -136,8 +172,8 @@ public static class PastBillsDialog
             void Sum(string label, string value, bool strong = false)
             {
                 var g = new Grid { Margin = new Thickness(0, 0, 0, 6) };
-                g.Children.Add(T(label, strong ? 16 : 14, strong ? null : "Brush.TextSecondary", strong ? FontWeights.SemiBold : FontWeights.Normal));
-                g.Children.Add(T(value, strong ? 22 : 14, null, strong ? FontWeights.Bold : FontWeights.Normal, HorizontalAlignment.Right));
+                g.Children.Add(T(label, strong ? 18 : 14, strong ? null : "Brush.TextSecondary", strong ? FontWeights.SemiBold : FontWeights.Normal));
+                g.Children.Add(T(value, strong ? 24 : 14, null, strong ? FontWeights.Bold : FontWeights.Normal, HorizontalAlignment.Right));
                 detail.Children.Add(g);
             }
             Sum("Subtotal", Money.Format(s.Subtotal, true));
@@ -149,29 +185,49 @@ public static class PastBillsDialog
                     Money.Format(p.Method == PaymentMethod.Cash && p.Tendered > 0 ? p.Tendered : p.Amount, true));
             if (s.Change > 0) Sum("Change given", Money.Format(s.Change, true));
             printButton.IsEnabled = true;
-            changeButton.IsEnabled = s.Status != SaleStatus.Voided;
+            returnButton.IsEnabled = editButton.IsEnabled = s.Status != SaleStatus.Voided;
         }
 
-        async Task LoadAsync()
+        async Task LoadAsync(int? selectId = null)
         {
             var text = search.Text.Trim().TrimStart('#');
             var to = clock.Today.AddDays(days == 1 ? -1 : 0);
             var from = days switch { 0 => clock.Today, 1 => clock.Today.AddDays(-1), _ => clock.Today.AddDays(-days + 1) };
             var rows = await sales.ListAsync(from, to, text.Length > 0 ? text : null);
             list.ItemsSource = rows;
-            list.SelectedIndex = rows.Count > 0 ? 0 : -1;
+            if (selectId is { } wanted)
+            {
+                var idx = -1;
+                for (var i = 0; i < rows.Count; i++)
+                    if (rows[i].Id == wanted) { idx = i; break; }
+                if (idx >= 0)
+                {
+                    list.SelectedIndex = idx;
+                    list.ScrollIntoView(rows[idx]);
+                }
+                else
+                {
+                    ShowDetail(await sales.GetAsync(wanted));
+                    return;
+                }
+            }
+            else
+            {
+                list.SelectedIndex = rows.Count > 0 ? 0 : -1;
+            }
+
             if (rows.Count == 0)
             {
                 ShowDetail(null);
                 detail.Children.Clear();
-                detail.Children.Add(T(text.Length > 0 ? $"No bill number {text}." : "No bills for these days.", 15, "Brush.TextSecondary"));
-                printButton.IsEnabled = changeButton.IsEnabled = false;
+                detail.Children.Add(T(text.Length > 0 ? $"No bills match \"{text}\"." : "No bills for these days.", 15, "Brush.TextSecondary"));
+                printButton.IsEnabled = editButton.IsEnabled = returnButton.IsEnabled = false;
             }
         }
 
-        async Task SafeLoad()
+        async Task SafeLoad(int? selectId = null)
         {
-            try { await LoadAsync(); }
+            try { await LoadAsync(selectId); }
             catch (Exception ex) { ErrorHandling.Show(ex); }
         }
 
@@ -191,7 +247,13 @@ public static class PastBillsDialog
             }
         };
 
-        sheet.OnEnter = () => { if (current is { } c) sheet.Close(new PastBillChoice(PastBillAction.Print, c.Id, c.Number)); };
+        sheet.OnEnter = () =>
+        {
+            if (current is not { } c) return;
+            sheet.Close(editMode && c.Status != SaleStatus.Voided
+                ? new PastBillChoice(PastBillAction.Change, c.Id, c.Number)
+                : new PastBillChoice(PastBillAction.Print, c.Id, c.Number));
+        };
         sheet.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.F2 && current is { Status: not SaleStatus.Voided } c)
@@ -199,8 +261,13 @@ public static class PastBillsDialog
                 sheet.Close(new PastBillChoice(PastBillAction.Change, c.Id, c.Number));
                 e.Handled = true;
             }
+            else if (e.Key == Key.F4 && current is { Status: not SaleStatus.Voided } c2)
+            {
+                sheet.Close(new PastBillChoice(PastBillAction.Return, c2.Id, c2.Number));
+                e.Handled = true;
+            }
         };
-        search.Loaded += async (_, _) => { search.Focus(); await SafeLoad(); };
+        search.Loaded += async (_, _) => { search.Focus(); await SafeLoad(initialSaleId); };
         return await dialogs.ShowAsync(sheet) as PastBillChoice;
     }
 
@@ -208,18 +275,20 @@ public static class PastBillsDialog
     {
         const string xaml = """
             <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-              <Grid Margin="0,2">
+              <Grid MinHeight="64" Margin="0,2">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition />
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel>
-                  <TextBlock FontSize="15" FontWeight="SemiBold"><Run Text="Bill " /><Run Text="{Binding Number, Mode=OneWay}" /></TextBlock>
-                  <TextBlock FontSize="12" Opacity="0.7"><Run Text="{Binding CreatedAtLocal, Mode=OneWay, StringFormat='d MMM, h:mm tt'}" /><Run Text=" · " /><Run Text="{Binding Methods, Mode=OneWay}" /></TextBlock>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock FontSize="17" FontWeight="SemiBold"><Run Text="Bill #" /><Run Text="{Binding Number, Mode=OneWay}" /></TextBlock>
+                  <TextBlock FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}"><Run Text="{Binding CreatedAtLocal, Mode=OneWay, StringFormat='dd/MM, h:mm tt'}" /><Run Text=" · " /><Run Text="{Binding Cashier, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Methods, Mode=OneWay}" /></TextBlock>
                 </StackPanel>
-                <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-                  <TextBlock Text="{Binding Total, StringFormat='Rs {0:N2}'}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" />
-                  <TextBlock x:Name="State" Text="Cancelled" FontSize="12" Foreground="#C0392B" HorizontalAlignment="Right" Visibility="Collapsed" />
+                <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Total, StringFormat='Rs {0:N2}'}" FontSize="17" FontWeight="Bold" HorizontalAlignment="Right" />
+                  <Border x:Name="State" Style="{DynamicResource Badge.Danger}" HorizontalAlignment="Right" Margin="0,4,0,0" Visibility="Collapsed">
+                    <TextBlock Text="Voided" />
+                  </Border>
                 </StackPanel>
               </Grid>
               <DataTemplate.Triggers>

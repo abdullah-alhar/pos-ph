@@ -102,6 +102,7 @@ public partial class App : Application
         {
             splash?.Status("Starting services…", 1);
             _host = await Task.Run(() => BuildHost(preview is null ? e.Args : [], paths));
+            _ = splash?.LoadShopLogoAsync(_host.Services.GetRequiredService<LogoService>());
             await Task.Run(() => _host.StartAsync());
             var hostMs = startupWatch.ElapsedMilliseconds;
 
@@ -109,7 +110,7 @@ public partial class App : Application
 #if DEBUG
             addSampleData = true;
 #endif
-            splash?.Status("Opening database…", 2);
+            splash?.Status("Opening your data…", 2);
             var initializer = _host.Services.GetRequiredService<DatabaseInitializer>();
             var start = await Task.Run(() => initializer.InitializeAsync(addSampleData));
             var dbMs = startupWatch.ElapsedMilliseconds;
@@ -120,6 +121,7 @@ public partial class App : Application
             MainWindow = window;
             var root = _host.Services.GetRequiredService<RootViewModel>();
             await root.StartAsync(); // theme is applied here, before the window shows
+            if (root.Screen is LoginViewModel login) splash?.SetShopName(login.ShopName);
             ErrorHandling.Toasts = _host.Services.GetRequiredService<IToastService>();
             window.Show();
             CloseSplash(splash, TimeSpan.FromMilliseconds(120));

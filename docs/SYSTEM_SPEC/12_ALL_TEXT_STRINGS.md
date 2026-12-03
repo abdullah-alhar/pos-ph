@@ -1,0 +1,1927 @@
+# User-visible wording
+
+The entries below preserve app-authored wording, including accessibility names, action names, keyboard hints, validation, confirmations and print text. Braces stand for a value filled in during use. Receipt substitution names retain their original spelling. The notation (s) marks conditional plural spelling and ↵ marks a line break. Examples from user-entered data, AI replies, provider error details and native system dialogs can vary.
+
+The interface wording is in English. The assistant offers English, Sinhala, Tamil and Singlish prompts and asks the service to reply in the user’s language. Receipt text can contain Sinhala and Tamil. Whether a specific printer renders those scripts is **UNKNOWN** without a test print.
+
+## Start, setup, sign-in and lock
+
+- `0`
+- `0.0.0`
+- `1`
+- `2`
+- `3`
+- `4`
+- `5`
+- `6`
+- `7`
+- `8`
+- `9`
+- `A PIN is 4 to 8 digits.`
+- `Add 24 sample products`
+- `Cashier`
+- `Choose a person instead`
+- `Choose your name.`
+- `Close`
+- `Create and start`
+- `Delete`
+- `Delete (Backspace)`
+- `e.g. Happy Paws Vet Shop`
+- `e.g. Ruwan Perera`
+- `Enter the PIN for {name}`
+- `Enter the shop's name.`
+- `Enter your name.`
+- `Enter your PIN`
+- `Enter your PIN to unlock`
+- `My Vet Shop`
+- `No`
+- `OK`
+- `Open logs folder`
+- `Opening database…`
+- `Opening the till for {full name}…`
+- `Owner`
+- `owner`
+- `Pet food, feed and medicine to try billing. Remove them any time.`
+- `PIN`
+- `PIN (4–8 digits)`
+- `Preparing sign-in…`
+- `Press Enter to go to the next box.`
+- `Reference for support: {reference}`
+- `Restart the computer and open VetPOS again. If it still does not open, send support this reference and the newest file from the logs folder. ↵  ↵ ({error type}: {error details})`
+- `Same PIN again`
+- `Screen locked`
+- `Set up your shop`
+- `Shop name`
+- `Sign in`
+- `Sign in (Enter)`
+- `Sign in as someone else`
+- `Sign in with a username`
+- `Starting services…`
+- `Starting VetPOS…`
+- `Startup steps completed`
+- `The backup could not be restored automatically. Call support with this number: {reference}`
+- `The disk is almost full ({value} MB free). Backups may fail — free some space.`
+- `The open bill is kept exactly as it was.`
+- `The owner account already exists.`
+- `The owner's account`
+- `The shop`
+- `The shop's database file is damaged, so VetPOS cannot open it safely. ↵  ↵ Restore the newest backup ({date or time}) now? ↵  ↵ The damaged file is kept (not deleted) so support can look at it. Reference: {reference}`
+- `The shop's database file is damaged, so VetPOS cannot open it safely. ↵  ↵ Your backups are in: ↵ {backups dir} ↵  ↵ Call support and give this number: {reference}`
+- `The two PINs are not the same.`
+- `This account is switched off. Ask the owner.`
+- `Too many wrong PINs. Try again in {seconds} seconds.`
+- `Too many wrong PINs. Try again in {wait} seconds.`
+- `Too many wrong PINs. Wait 30 seconds, or sign in as someone else.`
+- `Too many wrong PINs. Wait 30 seconds.`
+- `Two minutes to set up. Everything can be changed later in Settings.`
+- `Type your PIN`
+- `Type your PIN first.`
+- `Type your PIN.`
+- `Type your username.`
+- `Username`
+- `VetPOS`
+- `VetPOS cannot create its data folder. ↵  ↵ {error details}`
+- `VetPOS could not start`
+- `VetPOS could not start. ↵  ↵ {message} ↵  ↵ Reference: {reference}`
+- `VetPOS needs 64-bit Windows.`
+- `VetPOS needs Windows 10 (version 1809 or newer) or Windows 11. Please update Windows.`
+- `v{version}`
+- `Welcome to VetPOS`
+- `Wrong PIN. {value} tries left.`
+- `Wrong username or PIN. {count} tries left.`
+- `Yes`
+- `You use this PIN to sign in and to unlock the screen. Cashiers get their own PIN later.`
+- `Your name`
+
+## Navigation, search and keyboard help
+
+- `+ / −`
+- `3*`
+- `Activity log`
+- `Add a product`
+- `Add customer to bill`
+- `Add the payment`
+- `AI`
+- `AI Assistant`
+- `AI assistant panel`
+- `App`
+- `Ask AI on this page (Ctrl+J)`
+- `Ask the AI assistant`
+- `Back to the scan box`
+- `Backup now`
+- `Backup saved: {file name}`
+- `Barcode adds at once; a name shows a list (↑↓ Enter)`
+- `Bill discount`
+- `Bill editor`
+- `Billing`
+- `Billing — Bill & Menu`
+- `Billing — Item Row`
+- `Billing, Stock in, Products, Reports, Bill editor, Settings, AI, Labels`
+- `C / K / B`
+- `Cash / card / bank transfer`
+- `Change my PIN`
+- `Change price (this bill only)`
+- `Change quantity`
+- `Check product price`
+- `Choose a line on the bill`
+- `Clear bill (asks to confirm)`
+- `Close`
+- `Close / cancel / back`
+- `Ctrl+0`
+- `Ctrl+1`
+- `Ctrl+1 … Ctrl+8`
+- `Ctrl+2`
+- `Ctrl+3`
+- `Ctrl+4`
+- `Ctrl+5`
+- `Ctrl+6`
+- `Ctrl+7`
+- `Ctrl+8`
+- `Ctrl+B`
+- `Ctrl+J`
+- `Ctrl+K`
+- `Ctrl+L`
+- `Ctrl+N`
+- `Ctrl+S`
+- `Ctrl+Shift+L`
+- `Del`
+- `Edit last bill in Past bills (owner)`
+- `Enter`
+- `Esc`
+- `Everywhere`
+- `Exact cash and finish`
+- `Expand menu (Ctrl+B)`
+- `F1`
+- `F10`
+- `F7`
+- `F9`
+- `Find a bill / reprint / void`
+- `Find any screen or action (Add customer in Billing)`
+- `Go to Home`
+- `Go to {title}`
+- `Hold bill`
+- `Home`
+- `Home (Ctrl+0)`
+- `Home — overview, quick tiles and shop alerts`
+- `Item discount`
+- `Keyboard shortcuts`
+- `Labels`
+- `Lock / switch cashier or log out`
+- `Lock screen`
+- `Lock screen / switch cashier`
+- `Lock the screen (in Billing: Open last bill)`
+- `Log out`
+- `Low stock list`
+- `Menu / Shift+F10`
+- `Narrow menu (Ctrl+B)`
+- `New bill`
+- `Next field`
+- `Notifications`
+- `OK in dialogs, next field in forms`
+- `One more / one less`
+- `Open cash drawer (owner)`
+- `Open right-click menu`
+- `Pages`
+- `Past bills: print again or change`
+- `Past bills: search, reprint, edit or return items`
+- `Pay and print`
+- `Paying (F12) & Forms`
+- `Print barcode labels`
+- `Products`
+- `Profit report`
+- `Recall a held bill`
+- `Recall held bill`
+- `Receipt`
+- `Remove item`
+- `Reports`
+- `Reprint last bill (COPY)`
+- `Reprint the last bill`
+- `Save`
+- `Search`
+- `Search (Ctrl+K)`
+- `Settings`
+- `Stock in`
+- `Tab / Enter`
+- `then scan or Enter: add 3`
+- `This shortcuts list`
+- `Today's sales`
+- `Toggle sidebar width`
+- `Type a screen or an action…`
+- `Type amount, Enter`
+- `Type or scan`
+- `User menu`
+- `VetPOS`
+- `VetPOS {value}`
+- `{recall held} / {recall held alt}`
+- `↑ ↓`
+
+## Account and PIN changes
+
+- `A username is 2 to 40 letters or numbers (no spaces).`
+- `Change my PIN`
+- `Change PIN`
+- `Current PIN`
+- `Enter the person's name.`
+- `Keep at least one active owner, or nobody can change settings.`
+- `New PIN`
+- `New PIN again`
+- `Please sign in again.`
+- `That user no longer exists.`
+- `The new PINs are not the same.`
+- `The username "{username}" is already used.`
+- `Your current PIN is not right.`
+- `Your PIN is 4 to 8 digits. Nobody else can see it.`
+- `Your PIN is changed.`
+
+## Home
+
+- ` item(s) · `
+- ` units · expires `
+- `Add new stock when goods arrive`
+- `AI Assistant`
+- `All bills`
+- `Ask questions about your shop`
+- `Bill #`
+- `Bill editor`
+- `Billing`
+- `Bills today`
+- `Check products`
+- `Ctrl+1`
+- `Design receipt layout and logo`
+- `Expiry`
+- `Food, medicine, extras and prices`
+- `Held: `
+- `Home`
+- `Labels`
+- `Low stock`
+- `Make a sale and print the bill`
+- `Needs attention`
+- `New sale`
+- `No bills yet. Start a sale.`
+- `Print price and shelf labels`
+- `Products`
+- `Receipt`
+- `Reorder at {value}`
+- `Reports`
+- `Rs {sales}`
+- `Sales today`
+- `Sales, profit and stock reports`
+- `Settings`
+- `Shop details, printer and backups`
+- `Start a sale`
+- `Stock in`
+- `Stock levels and expiry dates look healthy.`
+- `Today`
+- `{}{value} left`
+
+## Billing and item actions
+
+- ` ({expired} more expired.)`
+- ` at {amount}`
+- ` found`
+- ` in stock`
+- ` left`
+- ` {expired} expired — take them off the shelf.`
+- `"{name}" can no longer be sold. Remove it from the bill.`
+- `% off`
+- `A bill can have at most 300 lines.`
+- `A bill with {count} item(s), {amount}, was not finished (the app closed or the power went off).`
+- `A discount can have at most two decimals.`
+- `A discount cannot be more than 100%.`
+- `A discount cannot be negative.`
+- `A price can have at most two decimals.`
+- `A price cannot be negative.`
+- `Add an item to the bill first.`
+- `Add at this price`
+- `Add customer`
+- `Add note to bill`
+- `add to bill`
+- `All keys`
+- `All {count} item(s) will be removed from this bill.`
+- `Amount due`
+- `Apply`
+- `Ask AI`
+- `Ask AI about this bill or products (Ctrl+J)`
+- `Back to the shelf price.`
+- `Barcode or product name`
+- `Batch {value if applicable} · {exp} · {qty on hand} left · {amount}`
+- `Bill #`
+- `Bill #{number} saved`
+- `Bill #{number} saved · change {amount}`
+- `Bill discount`
+- `Bill discount ({value})`
+- `Bill held. Press F9 to bring it back.`
+- `Bill note (prints if receipt has {note})`
+- `Bill note removed.`
+- `Bill note saved.`
+- `Bill {number} ({amount}) is cancelled and kept in the records. Its items open as a new bill so you can fix them and take payment again. The customer has already paid {amount}: take or give back only the difference.`
+- `Bill {number} ({amount}) opens so you can remove returned items and keep or refund the rest. Stock goes back automatically and the edit is logged.`
+- `Bill {number} is open. Update lines, then press F12.`
+- `Cash drawer opened.`
+- `Change`
+- `Change bill {number}?`
+- `Change price`
+- `Change quantity`
+- `Changed: replaced by a new bill`
+- `Changing a saved bill needs the owner's PIN.`
+- `Changing prices needs owner permission.`
+- `Check product price`
+- `Checks price and stock without adding the item to the bill.`
+- `choose`
+- `Clear bill`
+- `Clear the current bill?`
+- `Close`
+- `close`
+- `Continue`
+- `Ctrl+D`
+- `Ctrl+Del`
+- `Ctrl+E`
+- `Ctrl+J`
+- `Ctrl+K`
+- `Ctrl+N`
+- `Ctrl+P`
+- `Ctrl+Shift+L`
+- `Current bill`
+- `Customer cleared.`
+- `Customer name`
+- `Customer set: {value if applicable}`
+- `Customer: {list of values}`
+- `Del`
+- `Discount`
+- `Discount is more than the bill of {amount}.`
+- `Discount is more than the line total of {amount}.`
+- `Discount {amount}  ·  new total {amount}`
+- `Discount — {name}`
+- `Done`
+- `Edit bill`
+- `Edit last bill`
+- `Editing bill {number}. The customer already paid {amount}.`
+- `Enter`
+- `Esc`
+- `Exp {date or time}`
+- `Expires {date or time}`
+- `F1`
+- `F10`
+- `F12`
+- `F2`
+- `F3`
+- `F4`
+- `F5`
+- `F6`
+- `F7`
+- `F8`
+- `F9`
+- `Finish or hold this bill first, then recall the other one.`
+- `Finish this bill first`
+- `Held`
+- `Held bills`
+- `Hold`
+- `Hold bill`
+- `Hold the current bill first (so you can recall it later)`
+- `Hold this bill`
+- `Item`
+- `Item discount`
+- `Item discounts`
+- `Lock screen`
+- `Look up`
+- `Matches for "{value}"`
+- `Name or note (optional)`
+- `New`
+- `No batch records on hand.`
+- `No batches available for this item.`
+- `No discount.`
+- `No expiry`
+- `No expiry date`
+- `No product found for "{query}".`
+- `No receipt printer is set up (Settings → Printer).`
+- `No sellable batches on hand.`
+- `No stock left{price qualifier} for {name}.`
+- `No stock left{price qualifier} for {name}. {optional expired-stock message}`
+- `Not enough stock for {name}: only {have} left{price qualifier}. {optional expired-stock message}`
+- `Nothing found for “{text}”. Check the name or scan again.`
+- `OK`
+- `Only `
+- `Only the owner can change products or stock with the AI.`
+- `Only the owner can change stock by hand.`
+- `Only the owner can remove products.`
+- `Only {count} {name} in stock.`
+- `Only {value} {name} left{price qualifier}.`
+- `Open cash drawer`
+- `Open for return`
+- `Opened bill #{number} for item return`
+- `Opening the cash drawer needs owner permission.`
+- `Optional customer name or phone for this bill.`
+- `Out of stock`
+- `Owner approval`
+- `Owner permission needed`
+- `Past bills`
+- `Pay`
+- `Pay  {amount}`
+- `Pay or hold (F8) the bill on screen, then open the old bill again.`
+- `Phone number`
+- `Pick batch — {name}`
+- `Pick the bill to bring back to the till.`
+- `Press F2 anytime to jump to the scan box · right-click for extra actions`
+- `Previous bill put on hold.`
+- `Price`
+- `Price changed to {amount} for this bill.`
+- `Price changed {amount} → {amount}`
+- `Price for this bill (Rs)`
+- `Price lookup`
+- `Price — {name}`
+- `Print again`
+- `Product details not found.`
+- `Qty`
+- `Quantity cannot be more than {count}.`
+- `Quantity must be at least 1.`
+- `Quantity — {name}`
+- `Recall bill`
+- `Remove`
+- `Remove discount`
+- `Remove item`
+- `Remove this item?`
+- `Replaces bill {number}`
+- `Reprint`
+- `Reprint last bill`
+- `Restore bill`
+- `Restore the unfinished bill?`
+- `Return / refund: opened for adjusted bill`
+- `Return items from bill {number}?`
+- `Returning items from bill {number}. Remove returned lines, then press F12.`
+- `Rs`
+- `Rs off each`
+- `Rs off the bill`
+- `Rs off the line`
+- `Save`
+- `Save note`
+- `saved`
+- `Scan a barcode or type a product name`
+- `Scan or search`
+- `Scan the next item to start a new bill`
+- `Select which batch/price to use for this line.`
+- `Selected batch at {amount}.`
+- `Set quantity`
+- `Shelf price {amount}. This changes the price on this bill only; it is saved with your name.`
+- `Shelf price: {amount} · Stock: {stock qty}`
+- `Start a new bill?`
+- `Start new`
+- `Subtotal`
+- `Tab changes the type · type 10% for a percentage · empty or 0 removes it`
+- `That bill is already cancelled.`
+- `That held bill could not be read.`
+- `That held bill is gone (someone recalled it).`
+- `That price is too large.`
+- `That product is switched off or was removed.`
+- `The bill after item discounts is {amount}.`
+- `The bill discount ({amount}) is more than the bill of {amount}.`
+- `The bill is already empty.`
+- `The bill is empty.`
+- `The bill is not fully paid. Still to pay: {amount}.`
+- `The bill is saved, but it did not print. Press F10 to try again.`
+- `The bill is saved, but it did not print. {error details} Press F10 to print again.`
+- `The current bill has items on it.`
+- `The customer can come back; press F9 to bring the bill back.`
+- `The discount ({amount}) is more than the line total of {amount}.`
+- `There are no held bills.`
+- `There is nothing to hold.`
+- `This item is in stock at more than one price. The first one is the older stock.`
+- `Total`
+- `Type a percentage like 10% or 12.5%.`
+- `Type a price like 450 or 450.50.`
+- `Type a whole number, 1 or more.`
+- `Type an amount like 100 or a percentage like 10%.`
+- `Use batch`
+- `Which price? — {name}`
+- `Wrong owner PIN.`
+- `{amount} each`
+- `{amount} off each (−{amount})`
+- `{amount} · {qty on hand} left`
+- `{count} item(s) · held {time} by {held by}`
+- `{count} item(s) · {count} unit(s)`
+- `{error details} The bill discount was removed.`
+- `{err} Change the discount first.`
+- `{e} Remove the discount first.`
+- `{message} Selling anyway (allowed in Settings).`
+- `{msg} Selling anyway (allowed in Settings).`
+- `{name} — {amount} ({sellable qty} in stock)`
+- `{name}: {amount}`
+- `{name}: {shortage} sold without stock.`
+- `{qty available} in stock`
+- `{qty} at {amount}`
+- `{qty} × {amount} = {amount}`
+- `{qty} × {name}`
+- `{sign}Rs {text}`
+- `{value if applicable} · {amount}`
+- `{value} off (−{amount})`
+- `↑↓`
+
+## Past bills and last bill
+
+- `  (shelf {amount})`
+- `  ·  discount − {amount}`
+- `Bill #`
+- `Bill #, customer or item (e.g. 1024)`
+- `Bill #{number}`
+- `Bill discount`
+- `Bill {number} is already voided.`
+- `Bill {number} sent to the printer.`
+- `Change given`
+- `Choose a bill on the left to inspect its items, print a copy, edit, or return items.`
+- `Close`
+- `Edit bill`
+- `Edit mode active — pick Edit bill or Return items below to load this bill into Billing (original bill is logged).`
+- `Edit mode — review the bill below and choose Edit bill or Return items.`
+- `Editing a saved bill needs owner permission.`
+- `Enter`
+- `Esc`
+- `F2`
+- `F4`
+- `Item discounts`
+- `Last 30 days`
+- `Last 7 days`
+- `Last bill #{number}`
+- `No bills for these days.`
+- `No bills match "{text}".`
+- `Note: {note}`
+- `Paid`
+- `Paid by {value}{reference}`
+- `Past bills`
+- `Reprint`
+- `Reprint (COPY)`
+- `Requires owner approval PIN`
+- `Return items`
+- `Rs {value}`
+- `Search by bill number, customer or item. Reprint, edit, or return items.`
+- `Subtotal`
+- `That bill could not be found.`
+- `That bill no longer exists.`
+- `There is no bill to edit yet.`
+- `There is no bill to print yet.`
+- `There is no saved bill yet.`
+- `Today`
+- `Total`
+- `Total: {amount} · Paid: {amount} · Change: {amount}`
+- `Voided`
+- `Voided {date or time} by {voided by}: {void reason}`
+- `Voiding a bill needs the owner's PIN.`
+- `Write why the bill is voided.`
+- `Yesterday`
+- `{date or time} · Cashier: {cashier}`
+- `{date or time} · Cashier: {cashier} {optional void status}`
+- `{qty} × {amount}`
+- `{qty} × {name} — {amount}`
+- `− {amount}`
+
+## Take payment
+
+- `  ({reference})`
+- `%`
+- `A payment can have at most two decimals.`
+- `B`
+- `Back to bill`
+- `Bank`
+- `Bank transfer`
+- `Bill discount`
+- `C`
+- `Card`
+- `Card and bank payments cannot be more than the bill of {amount}.`
+- `Cash`
+- `Cash received (Enter alone = exact {amount})`
+- `Cash received for the rest ({amount})`
+- `Change to give`
+- `Change {amount}`
+- `Enter`
+- `Esc`
+- `Every payment must be more than zero.`
+- `Exact amount`
+- `Item discounts`
+- `K`
+- `None`
+- `Only {amount} received. Still to pay {amount}: type more cash, or press K (card) or B (bank) for the rest.`
+- `Paid by`
+- `Paid in full`
+- `Paid so far`
+- `Pay and print`
+- `Paying part by card and part in cash? Choose Card, type the card amount, press Enter, then take the rest in cash.`
+- `Percent off the whole bill. Press Enter to apply.`
+- `Percent off, e.g. 10`
+- `Reference or last 4 digits (optional)`
+- `Remove the bill discount`
+- `Remove this payment`
+- `Rs`
+- `Rupees off the whole bill. Press Enter to apply.`
+- `Rupees off, e.g. 200`
+- `Still to pay`
+- `Still to pay {amount}.`
+- `Still to pay {amount}. Type the amount received, or press F12 to take the rest in cash.`
+- `Subtotal`
+- `Take payment`
+- `That amount is too large. Check it again.`
+- `To pay`
+- `Total to pay`
+- `Type an amount like 5000 or 5000.50.`
+- `{count} item(s), {count} unit(s)`
+- `{percentage}%`
+- `{value} amount`
+- `{value} {amount} added. Still to pay {amount} in cash: type the cash received.`
+- `− {amount}`
+
+## Products, category, expiry and stock correction
+
+- `"{name}" already exists.`
+- `"{name}" is already removed from sale. It stays only because old bills use it.`
+- `0`
+- `A product called "{name}" already exists.`
+- `Add`
+- `Add product`
+- `Add these products: `
+- `Add this product?`
+- `Add with AI`
+- `All products`
+- `Bag`
+- `Barcode`
+- `Batch {value if applicable} · {received} · {qty on hand} on hand. Use a minus to take units off.`
+- `Bolus`
+- `Bottle`
+- `Box`
+- `Capsule`
+- `Category`
+- `Change (e.g. -2)`
+- `Change count`
+- `Change expiry date`
+- `Change stock of this batch`
+- `Chewable tablet`
+- `Choose a category.`
+- `Close (Esc)`
+- `Cost price (Rs)`
+- `Ctrl+N`
+- `Ctrl+S`
+- `Current price`
+- `Drops`
+- `e.g. 1% w/v`
+- `e.g. damaged bag, counted wrong`
+- `e.g. Dogs, cats · Cattle, goats · Poultry`
+- `e.g. Ivermectin`
+- `e.g. Royal Canin Kitten 2 kg`
+- `Enter a category name (60 letters at most).`
+- `Enter a name (60 letters at most).`
+- `Enter moves to the next box · on the last box Enter saves`
+- `Enter the product name (with the pack size, e.g. "Whiskas Adult 1.2 kg").`
+- `Expired stock`
+- `Expired {date or time}`
+- `Expired {value} day{value if applicable} ago`
+- `Expires soon`
+- `Expires today`
+- `Expires {date or time}`
+- `Expiry date`
+- `Expiry date changed.`
+- `For sale (switch off to hide it from billing)`
+- `For which animals`
+- `Form`
+- `Generate`
+- `Generic name (active ingredient)`
+- `How many`
+- `If it was never sold or stocked, it is deleted. If it has bills or stock history, it is taken off sale instead: old bills and reports keep it, and you can switch it on again under Switched off.`
+- `In stock`
+- `Injection`
+- `Kg`
+- `Leave it empty if this stock does not expire.`
+- `Leave the date empty if it does not expire. Later stock gets its own date in Stock in.`
+- `Loading products…`
+- `Low stock`
+- `Low stock (`
+- `Make a new one`
+- `Make a scannable in-store barcode`
+- `More barcodes (comma between)`
+- `Name`
+- `Name (with pack size)`
+- `New`
+- `New category`
+- `New product`
+- `no expiry`
+- `No expiry date`
+- `No products match. Change the search or the filter, or add a product.`
+- `No stock yet. Add it in Stock in (Ctrl+2).`
+- `Nothing here`
+- `Ointment / cream`
+- `Older price`
+- `Only the owner can remove products.`
+- `Only {qty on hand} left in this batch.`
+- `Opening stock`
+- `Opens the AI chat: describe or paste products in any words, check the card, Confirm`
+- `Oral liquid`
+- `Oral powder`
+- `Out of stock`
+- `Pack`
+- `Piece`
+- `Premix (feed)`
+- `Price`
+- `Prices can have at most two decimals.`
+- `Prices cannot be negative.`
+- `Product`
+- `Products`
+- `Products could not be loaded`
+- `Products could not be loaded. Try refreshing the list.`
+- `Reason`
+- `received {date or time}`
+- `Remove`
+- `Remove product`
+- `Remove this product`
+- `Remove {name}?`
+- `Reorder level`
+- `Replace the barcode?`
+- `Sachet`
+- `Save`
+- `Save change`
+- `Save date`
+- `Save product`
+- `Save the changes?`
+- `Saved. Type the next product.`
+- `Saved: {value}`
+- `Saved: {value} with {opening} in stock`
+- `Scan it here, or Generate`
+- `Search by name or barcode`
+- `Selling price (Rs)`
+- `Shampoo`
+- `Spot-on`
+- `Spray`
+- `Status`
+- `Stock`
+- `Stock changed and logged.`
+- `Stock now is a whole number, like 12.`
+- `Stock on hand:`
+- `Stock you have now (optional)`
+- `Strength`
+- `Strip`
+- `Switched off`
+- `Tablet`
+- `That barcode is already used by "{clash}".`
+- `That batch no longer exists.`
+- `That price is too large.`
+- `That product no longer exists.`
+- `The barcode is too long.`
+- `The name is too long (120 letters at most).`
+- `The reorder level cannot be negative.`
+- `The reorder level is a whole number (0 = no warning).`
+- `This expiry date has already passed. Pick the date printed on the pack.`
+- `This is a medicine`
+- `This product already has {barcode}.`
+- `Tin`
+- `Tube`
+- `Two prices on hand: cashier chooses at billing`
+- `Two prices on hand: old price sells first`
+- `Type a number like -2 or 5.`
+- `Type how many you have now, so the expiry date is saved with them.`
+- `Type the prices like 450 or 450.50.`
+- `Unit`
+- `units`
+- `Vaccine`
+- `Write why the stock is changed (e.g. "expired, thrown away").`
+- `{d} day{value if applicable} left`
+- `{name} deleted.`
+- `{name} taken off sale (it has history). Find it under Switched off.`
+- `{qty on hand} units · {received}. Pick the date printed on the pack.`
+- `{value} · {price}`
+- `· batch`
+- `· sells at`
+
+## Stock in and suppliers
+
+- ` · below cost!`
+- `A product on this delivery no longer exists.`
+- `Add at least one item.`
+- `Add supplier`
+- `Address`
+- `Ask at billing`
+- `Batch no. (optional)`
+- `Billing sells the old stock first at its old price, then the new price, by itself.`
+- `Change all stock to {amount}`
+- `Choose what to do with the old price of: {list of values}`
+- `Cost`
+- `Ctrl+S`
+- `e.g. INV-2231`
+- `Enter the supplier's name.`
+- `Expiry date`
+- `GRN-{number}`
+- `in stock`
+- `Invoice date`
+- `Invoice no. (optional)`
+- `Invoice {invoice no} from {name} is already entered.`
+- `Keep the old price until the old stock is sold`
+- `Last time: {date or time}`
+- `Line {value}: `
+- `line(s) ·`
+- `Name`
+- `New price for {product name}`
+- `New supplier`
+- `No date = does not expire`
+- `No deliveries yet`
+- `No items yet`
+- `No product matches “{text}”. Add it in Products first.`
+- `No supplier`
+- `Old and new stock sell at the new price from now.`
+- `Phone`
+- `Product`
+- `Qty`
+- `Quantity must be a whole number, 1 or more.`
+- `Recent deliveries`
+- `Remove line`
+- `Same as last time. Change it if the new stock has a different date.`
+- `Save delivery`
+- `Saved deliveries appear here.`
+- `Scan or search a product above, then type the quantity and prices.`
+- `Scan or type a product to add it`
+- `Selling`
+- `Stock in`
+- `Supplier (optional)`
+- `Supplier added.`
+- `That product no longer exists.`
+- `That supplier no longer exists.`
+- `The expiry date printed on the pack. Leave empty if it does not expire.`
+- `The invoice date is in the future.`
+- `The supplier "{name}" already exists.`
+- `This expiry date has already passed. Pick the date printed on the pack.`
+- `Total`
+- `Type the cost price.`
+- `Type the selling price.`
+- `units ·`
+- `Use this`
+- `When this item is scanned, the cashier picks the price each time.`
+- `{name}: {error}`
+- `{number} saved: {units} units in stock, {amount}.`
+- `{number}batch number is too long.`
+- `{number}choose the product.`
+- `{number}prices can have at most two decimals.`
+- `{number}prices cannot be negative.`
+- `{number}quantity is too large.`
+- `{number}quantity must be 1 or more.`
+- `{number}the expiry date {date or time} has already passed.`
+- `{qty on hand} are still on the shelf at {old}. The new delivery sells at {amount}. What should billing do?`
+- `{value}% margin{value if applicable}`
+
+## Labels
+
+- `2000000000015`
+- `A4 sheet · 24 labels (70 × 37 mm)`
+- `A4 sheet · 40 labels (52.5 × 29.7 mm)`
+- `A4 sheet · 65 labels (38.1 × 21.2 mm)`
+- `Add products and the number of labels first.`
+- `Barcode`
+- `Choose products, check the preview, then print.`
+- `Clear the list`
+- `Ctrl+P`
+- `Give barcode`
+- `Label printer roll · 38 × 25 mm`
+- `Label printer roll · 50 × 25 mm`
+- `Labels`
+- `No labels yet`
+- `No product matches “{text}”.`
+- `On each label`
+- `Paper`
+- `Preview (first page)`
+- `Price`
+- `Print labels`
+- `Product`
+- `Product name`
+- `Remove`
+- `Royal Canin Kitten 2 kg`
+- `Rs {amount}`
+- `Scan or search products above. The number of labels starts at the stock on hand.`
+- `Scan or type a product to add its labels`
+- `Shop name`
+- `Some products have no barcode; their labels print without one (use “Give barcode”).`
+- `That product no longer exists.`
+- `VetPOS labels`
+- `{count} label(s) sent to {name}.`
+- `{labels} label(s)`
+- `{labels} label(s) · {count} sheet(s)`
+- `{name} now has barcode {barcode}. It scans at billing.`
+
+## Reports and exports
+
+- ` by day`
+- ` by hour`
+- ` by month`
+- ` of `
+- `%`
+- `Activity`
+- `Activity log`
+- `Activity log: everything that happened, and who did it`
+- `Add expiry dates in Stock in to see them here.`
+- `After`
+- `All products`
+- `Already expired`
+- `As of {date or time}`
+- `At cost`
+- `at or below reorder level`
+- `At price`
+- `Average bill`
+- `Backup`
+- `Batch price`
+- `Before`
+- `Bill`
+- `Bill #`
+- `Bill #{number} sent to the printer.`
+- `Bill #{number} voided. Stock is back.`
+- `Bill discount`
+- `Bill held`
+- `Bill number (finds it on any date)`
+- `Bill saved`
+- `Bill voided`
+- `BILL_CLEAR`
+- `BILL_NOTE`
+- `Bills`
+- `By cashier`
+- `By payment`
+- `Cashier`
+- `Category`
+- `Change`
+- `Choose a bill`
+- `Click a product to see its sales graph`
+- `Completed`
+- `Cost`
+- `Day`
+- `Details`
+- `Details (old → new)`
+- `Discount −`
+- `Discounts`
+- `Discounts & prices`
+- `Discounts and price changes`
+- `Discounts given`
+- `Events`
+- `Every product is above its reorder level.`
+- `Excel file`
+- `Expired`
+- `Expired `
+- `Expires`
+- `Expires `
+- `Expires in 60 days`
+- `Expiring soon (sell first) and expired (take off the shelf)`
+- `Export Excel`
+- `Export PDF`
+- `Find product sales`
+- `From`
+- `How much was sold: pick a day, week, month or year`
+- `in stock`
+- `Item discount`
+- `Its items, payments and actions show here.`
+- `Last month`
+- `last month`
+- `last week`
+- `last year`
+- `left · reorder at`
+- `Low and out of stock`
+- `Low stock`
+- `Low stock & expiry`
+- `Low stock and expiry`
+- `Low stock, and stock that expires in the next 60 days`
+- `Margin`
+- `Money`
+- `Month`
+- `N0`
+- `No bills`
+- `No bills in these dates. Type a bill number to find any bill.`
+- `No changes in this period`
+- `No data for this period.`
+- `No products match. Try another name or barcode.`
+- `No receipt printer is set up (Settings → Printer).`
+- `No sales in this period`
+- `No sales {compare name}`
+- `not counted`
+- `Nothing expires soon`
+- `Nothing is low`
+- `OPEN_DRAWER`
+- `Out of stock`
+- `Owner approval`
+- `Paid by`
+- `PDF file`
+- `PDF file|*.pdf`
+- `Pick another date or product.`
+- `Pick dates`
+- `Point at a bar to see the exact amount.`
+- `Price changed from`
+- `Price changed on bill`
+- `Price changes on bills`
+- `Price changes, discounts and voids are listed here with who did them.`
+- `Printed {date or time}`
+- `Product`
+- `Product price`
+- `Product saved`
+- `Product:`
+- `PRODUCT_REMOVE`
+- `Products`
+- `Profit`
+- `Qty`
+- `Reason`
+- `Reorder at`
+- `Report could not be loaded`
+- `Reports`
+- `Reprint`
+- `Restore`
+- `RETURN_ITEM`
+- `Sales`
+- `Sales appear here as soon as bills are saved.`
+- `Saved {file name}`
+- `Search the log`
+- `Settings changed`
+- `Sign-ins`
+- `Signed in`
+- `Sold without stock`
+- `Status`
+- `Stock`
+- `Stock adjusted`
+- `Stock on hand`
+- `Stock received`
+- `Stock value`
+- `Subtotal`
+- `System`
+- `The bill ({amount}) stays in the records marked VOIDED and its items go back into stock. Give the money back to the customer.`
+- `the day before`
+- `the period before`
+- `The report could not be loaded. Try refreshing.`
+- `The report could not load`
+- `This month`
+- `This product has no completed sales today.`
+- `This week`
+- `Time`
+- `to`
+- `Today`
+- `Today's sales`
+- `Total`
+- `Try again`
+- `Type a product name or scan a barcode`
+- `Units`
+- `Units / bills`
+- `Units on hand`
+- `Units sold`
+- `units · batch`
+- `units: sell these first`
+- `units: take them off the shelf`
+- `User changed`
+- `Value at cost`
+- `Value at price`
+- `Value at selling price`
+- `VetPOS · page `
+- `Void bill`
+- `Void bill #{number}?`
+- `Void reason: {value}`
+- `Voided`
+- `Voided bills`
+- `Voiding a bill needs the owner's PIN.`
+- `Voids`
+- `Week`
+- `Week of {date or time} - {date or time}`
+- `What`
+- `When`
+- `Who`
+- `Working out the report…`
+- `Write why (e.g. "customer returned all items").`
+- `Wrong owner PIN.`
+- `Wrong PIN`
+- `Wrong PINs`
+- `Year`
+- `Yesterday`
+- `{bills} bill(s)`
+- `{date or time} - {date or time}`
+- `{date or time} – {date or time}`
+- `{long label}:  {amount}  ·  {bills} bill(s)`
+- `{long label}:  {units} sold  ·  {amount}`
+- `{margin percent}%`
+- `{margin percent}% margin`
+- `{name}: sales`
+- `{stock qty} left in stock`
+- `{time} - {time}`
+- `{title} {date or time}{value if applicable}`
+- `{value if applicable} {value}% than {compare name} ({amount})`
+- `· by`
+- `— By cashier —`
+- `— By payment —`
+- `— Products —`
+
+## Notifications
+
+- `All clear`
+- `backup`
+- `Make a backup now (Settings → Backups) so the shop's data is safe.`
+- `No backup for more than 2 days`
+- `No backup yet`
+- `Nothing needs attention: stock and backups are fine.`
+- `Notifications`
+- `Recall and finish them, or discard them (F9 on the billing screen).`
+- `See who gave them in Reports → Discounts & price changes.`
+- `{additional count} more`
+- `{changes} price change(s), discount(s) or void(s) today`
+- `{count} product(s) out of stock`
+- `{count} product(s) running low`
+- `{name} ({stock qty})`
+- `{old held} bill( has / s have) been on hold for over 2 hours`
+
+## Settings and maintenance
+
+- `192.168.1.50`
+- `58 mm paper (32 characters a line)`
+- `80 mm thermal printers (ESC/POS) work through their Windows driver or the network.`
+- `About, updates & uninstall`
+- `Add a user`
+- `Add user`
+- `Address`
+- `AI assistant`
+- `AI service`
+- `AI settings saved.`
+- `aistudio.google.com → Get API key`
+- `All data is replaced with {file name}. A copy of today's data is saved first, so this can be undone. VetPOS restarts after.`
+- `Allow selling more than the stock shows`
+- `Also copy each backup to (USB drive or another disk, optional)`
+- `Also delete the shop's data (products, bills, backups). A copy is saved to Documents first.`
+- `Any OpenAI-compatible service works: type its address (ending in /v1) and model.`
+- `API key (encrypted on this PC with Windows; never shown again)`
+- `Appearance`
+- `Ask about sales, bills, stock, profit, or general veterinary and shop questions — or prepare product and stock changes for you to confirm. Billing never depends on it.`
+- `Ask before removing an item from the bill`
+- `Auto`
+- `Auto is On right now (4 GB RAM or 2-core CPU detected). Turns off animations and shadows for faster billing.`
+- `Auto turns off animations and shadows automatically on 4 GB RAM or 2-core laptops.`
+- `Auto-lock minutes`
+- `Backing up your data before installing…`
+- `Backing up your data before restart…`
+- `Backup now`
+- `Backup saved and checked: {file name}`
+- `Backup saved: {file name}`
+- `Backup settings saved.`
+- `Backups`
+- `Backups on this PC`
+- `Backups to keep`
+- `Billing`
+- `Billing settings saved.`
+- `Can sign in`
+- `Cashier`
+- `Cerebras`
+- `Change`
+- `Change {full name}`
+- `Changes the menu, buttons, highlights and the Pay button everywhere, straight away.`
+- `Chat messages and the shop data returned by tools are sent to the selected AI provider. Keep passwords, payment details, and other private information out of chat.`
+- `Check now`
+- `Checking for updates…`
+- `Checking the selected AI service…`
+- `Choose a backup to restore`
+- `Choose a folder for a second copy (e.g. a USB drive)`
+- `Choose another AI provider in Settings.`
+- `Choose how the printer is connected first.`
+- `Choose picture…`
+- `Choose the shop logo`
+- `Choose this option and press Save (no key needed).`
+- `Choose…`
+- `cloud.cerebras.ai → API Keys`
+- `Colour`
+- `console.groq.com → API Keys → Create API Key`
+- `console.mistral.ai → API Keys`
+- `Copies`
+- `Copies of each receipt (1–3)`
+- `Copy the key (it starts with gsk_), paste it below and press Save.`
+- `Copy the key (sk-or-…), paste it below and press Save.`
+- `Copy the key, paste it below and press Save.`
+- `Could not check or download the update. Check your connection and try again.`
+- `Could not restart for the update. You can try again.`
+- `Could not save the open bill. Try closing again.`
+- `Currency: LKR (Rs, with cents)`
+- `Cut the paper after each receipt`
+- `Data folder {data folder}`
+- `Data folder: {value}`
+- `Data restored`
+- `Depends on the service.`
+- `Discounts have no limit and no PIN for now; every price change and discount is saved with who gave it (Reports → Discounts & price changes).`
+- `Downloading VetPOS {version} · {progress}%`
+- `Downloading VetPOS {version}…`
+- `Each backup is checked after it is made. The app can stay open while it runs.`
+- `Email`
+- `Enter an https:// address, or http:// for a service on the shop network.`
+- `Enter the model name for this service.`
+- `Enter the shop name.`
+- `Everyone signs in with their own username and PIN, so every bill and change shows who did it.`
+- `Free models, small daily limit.`
+- `Free plan after phone check.`
+- `Free with a Google account.`
+- `Free, no card. Very fast; enough for a shop.`
+- `Free, runs on this PC (needs a strong PC).`
+- `Full name`
+- `GitHub Models (retired)`
+- `GitHub Models has closed. Choose another AI provider.`
+- `Google Gemini (free)`
+- `Graphics tier {value}`
+- `Groq (free, fast)`
+- `How is it connected?`
+- `How many backups to keep`
+- `How to get the key`
+- `https://…/v1`
+- `Install Ollama on this PC from ollama.com.`
+- `IP address`
+- `Later`
+- `Lite mode (old or slow laptops)`
+- `Lock the screen after this many idle minutes (0 = never)`
+- `Logo (shows in the app and prints on receipts in black and white)`
+- `Logo removed.`
+- `Logo saved. It shows in the app and prints on receipts.`
+- `Make a backup every day automatically`
+- `Manage this shop, this computer and the people who use it.`
+- `Manual`
+- `Mistral`
+- `Model (optional for built-in providers)`
+- `New PIN (leave empty to keep)`
+- `No key needed. Install Ollama and run: ollama pull qwen3:4b`
+- `No logo`
+- `None = do not print · Windows = USB printer with its driver · Network = printer with an IP address · File = save to a text file (testing)`
+- `Off`
+- `Off (recommended): the cashier sees “Only 3 left” and cannot sell more. On: the sale goes through with a warning and is logged.`
+- `On`
+- `On this computer (Ollama)`
+- `Open`
+- `Open aistudio.google.com and sign in with a Google account.`
+- `Open cash drawer`
+- `Open cloud.cerebras.ai and sign up.`
+- `Open Command Prompt and run: ollama pull qwen3:4b`
+- `Open console.groq.com and sign in with Google or an email (no card needed).`
+- `Open console.mistral.ai, sign up and choose the free “Experiment” plan.`
+- `Open data folder`
+- `Open folder`
+- `Open logs`
+- `Open openrouter.ai and sign up (no card for free models).`
+- `Open the cash drawer after a cash sale`
+- `Open “API Keys” and create a key.`
+- `Open “API Keys” and press “Create API Key”.`
+- `Open “Keys” and press “Create key”.`
+- `OpenRouter`
+- `openrouter.ai → Keys → Create key`
+- `Other OpenAI-compatible service`
+- `Owner`
+- `Owner: everything. Cashier: billing, stock in, products, reports (no profit, no settings).`
+- `Paste its key if it needs one and press Save.`
+- `Paste the key for this provider.`
+- `Paste the key for {name} first.`
+- `People sign in with their username and PIN.`
+- `Phone`
+- `Pictures`
+- `Pictures|*.png;*.jpg;*.jpeg;*.bmp`
+- `PIN (4–8 digits)`
+- `Port`
+- `PreRestore`
+- `Press “Get API key”, then “Create API key”.`
+- `PreUpdate`
+- `Print the receipt after every sale`
+- `Printed on receipts and reports. The receipt layout is in the Bill editor.`
+- `Printer`
+- `Printer mode {mode}`
+- `Printer settings saved.`
+- `Puts a zip with the logs on the Desktop to send to support. No bills or PINs are in it.`
+- `Receipt printer`
+- `Remove logo`
+- `Removes VetPOS from this PC (also possible from Windows Settings → Apps). The shop's data is kept unless you choose to delete it; a copy is then saved to Documents first.`
+- `Restart now`
+- `Restarting to install the update…`
+- `Restore`
+- `Restore from another file…`
+- `Restore this backup?`
+- `Role`
+- `Save`
+- `Save a support file`
+- `Save backup settings`
+- `Saved key: {key hint}`
+- `Saved {date or time}`
+- `Saving the till and preparing the update…`
+- `Screen {primary screen width}x{primary screen height}`
+- `Service address (ends in /v1)`
+- `Settings`
+- `Shop & logo`
+- `Shop details`
+- `Shop details saved.`
+- `Shop name`
+- `Support file saved on the Desktop: {file name}. Send it to support (WhatsApp or email).`
+- `Switch the assistant on`
+- `Switched off`
+- `Teal`
+- `Test AI`
+- `Test print`
+- `Test receipt saved in {data folder}\printed`
+- `Test receipt sent. Check the printer.`
+- `That backup file is missing.`
+- `That file is not a good VetPOS backup.`
+- `That file is not a VetPOS backup or it is damaged.`
+- `The connection test failed. See the message on screen.`
+- `The data folder also holds other files, so it was not deleted: {data folder}. A copy is in Documents.`
+- `The logo was saved but could not be shown.`
+- `The service's own key (if it needs one)`
+- `The update installs by itself the next time VetPOS closes.`
+- `The update took too long. Check your connection and try again.`
+- `The update will retry when the till is idle.`
+- `This copy was not installed with Setup. Remove it from Windows Settings → Apps, or delete its folder.`
+- `Uninstall`
+- `Uninstall VetPOS?`
+- `Uninstall VetPOS…`
+- `Update cancelled. You can check again any time.`
+- `Update ready. Restart when you finish work.`
+- `Update source saved.`
+- `Updates`
+- `Updates are available in the installed copy of VetPOS.`
+- `Updates are checked automatically in the background.`
+- `Usage depends on account credits and limits.`
+- `User saved.`
+- `Username`
+- `Users`
+- `Verifying VetPOS {version}…`
+- `VetPOS`
+- `VetPOS backup`
+- `VetPOS data copy {date or time}`
+- `VetPOS receipt design`
+- `VetPOS will close and be removed from this PC.`
+- `VetPOS will now restart to load the restored data.`
+- `VetPOS {current version} is up to date.`
+- `VetPOS {version}`
+- `VetPOS-support-{stamp}.zip`
+- `Windows {osversion} ({value if applicable})`
+- `{name} can look up data ({seconds} s). Press Save to use these settings.`
+- `{prefix}…{value}`
+- `{what} must be a number from {min} to {max}.`
+- `· last sign-in`
+
+## Bill editor and design checks
+
+- `"Items: 4"`
+- `"You saved Rs 450.00 today!"`
+- `"{value}" is too long for big letters and will wrap.`
+- `58 mm`
+- `80 mm`
+- `A line across the paper`
+- `A line to sign on`
+- `A QR code is empty.`
+- `About {value} cm of paper`
+- `Add bill barcode`
+- `Add items`
+- `Add layers on the left or restore the default design.`
+- `Add our WhatsApp 0771234567 as a QR at the bottom`
+- `Add payment`
+- `Add to the bill`
+- `Add total`
+- `Address`
+- `AI changes applied to the editor. Press Save to keep on receipts.`
+- `AI is switched off. The owner can switch it on in Settings → AI.`
+- `AI preview discarded. Design unchanged.`
+- `AI preview ready`
+- `AI preview: {value}`
+- `AI: {summary}`
+- `Any words, with fields like {bill_no}`
+- `Apply`
+- `Auto cut paper after printing`
+- `Back to receipt settings (Esc)`
+- `Barcode content`
+- `Before AI edit`
+- `Before reset to Classic`
+- `Before save`
+- `Big and clear`
+- `Big shop name, two-column details, highlighted thank-you and a WhatsApp QR`
+- `Big TOTAL`
+- `Bigger (Ctrl +)`
+- `Bill barcode`
+- `Bill cannot be saved: {value}`
+- `Bill editor`
+- `Bill note`
+- `Bill number`
+- `Bill total`
+- `Bill: {bill_no}`
+- `bill_no`
+- `Black-and-white mode for thermal printer`
+- `Blank bill`
+- `Bold`
+- `Bottom space (lines)`
+- `Cannot save an invalid design as a template: {reason}`
+- `Cannot save this bill design: {reason}`
+- `Cash / card paid and change`
+- `Cashier`
+- `cashier`
+- `Check`
+- `Choose picture`
+- `Choose the shop logo`
+- `Classic`
+- `Click a line on the bill to change it · click the grey area for shop, logo & paper settings`
+- `Compact`
+- `Copies per sale (1–3)`
+- `Could not read the saved draft: {error details}`
+- `Could not save template: {error details}`
+- `Ctrl+S`
+- `Customer`
+- `customer`
+- `Customer signature`
+- `Customers like to see what they paid and their change.`
+- `Date`
+- `date`
+- `Date and time`
+- `day`
+- `Default Classic design restored.`
+- `Design with AI`
+- `Discard`
+- `Done`
+- `Done.`
+- `Duplicate (Ctrl+D)`
+- `e.g. https://wa.me/94771234567`
+- `e.g. Thank you! Come again`
+- `e.g. Vet clinic every Saturday 9–12`
+- `e.g. {shop_name}`
+- `Email`
+- `Empty lines (1–5)`
+- `Empty space in mm or lines`
+- `Empty spaces and double lines removed; items on one line.`
+- `Empty text`
+- `Enter a template name.`
+- `Enter the shop name.`
+- `Exactly the characters the printer gets`
+- `Export`
+- `Fix the bill design before test printing: {reason}`
+- `footer`
+- `Footer text`
+- `Give this template a short name so you can reuse it later.`
+- `header`
+- `Header text`
+- `Hide / show`
+- `I could not change that. Try saying it another way.`
+- `Import`
+- `Imported with warning: {reason}`
+- `Insert a field`
+- `Item count`
+- `item_count`
+- `Items`
+- `Items (one line)`
+- `Items text size`
+- `Label`
+- `Large text and extra spacing for easy reading`
+- `Larger chat`
+- `Layers, top to bottom`
+- `Layout`
+- `Left column width (%)`
+- `Left text`
+- `Line`
+- `Line style`
+- `Link or text`
+- `Locked (cannot be moved or removed)`
+- `LOGO`
+- `Logo`
+- `Logo + text on right`
+- `Logo above text`
+- `Logo layout`
+- `Logo saved. It prints in black and white on the receipt.`
+- `Logo size`
+- `Logo, shop details, items, totals, barcode and a thank-you note`
+- `Make the AI chat taller`
+- `Make the total big`
+- `Message at the bottom`
+- `Message at the top`
+- `Minimal`
+- `Modern`
+- `Move down (Alt+↓)`
+- `Move up (Alt+↑)`
+- `My latest bill`
+- `Name in the layers list (optional)`
+- `New text`
+- `No saved versions yet. Versions are saved automatically when you save or apply changes.`
+- `Normal height`
+- `Not saved`
+- `note`
+- `Number of items`
+- `Only the shop name, items and the total`
+- `Open cash drawer on cash sales`
+- `Paid by`
+- `Paper & printer options`
+- `Payment`
+- `payment_method`
+- `Pharmacy (batch + expiry)`
+- `Phone`
+- `Pick an earlier version to restore into the editor.`
+- `Pictures`
+- `Pictures|*.png;*.jpg;*.jpeg;*.bmp`
+- `PNG or JPG. Prints in black and white.`
+- `Position`
+- `Print COPY mark on reprints`
+- `Print this line`
+- `Printer view`
+- `Put the logo on the left and shop name next to it`
+- `QR (empty)`
+- `QR code`
+- `QR {value}`
+- `Receipt design imported.`
+- `Receipt design saved. New bills print like this.`
+- `Receipt settings`
+- `Redo (Ctrl+Y)`
+- `Remove`
+- `Remove (Del)`
+- `Remove it`
+- `Remove one`
+- `Reset Classic`
+- `Reset to Classic`
+- `Reset to Classic?`
+- `Restore default design`
+- `Restore from the last 30 saved versions`
+- `Restore the built-in Classic design`
+- `Restore unsaved changes`
+- `Restore version`
+- `Right text`
+- `Save`
+- `Save as template`
+- `Save design as template`
+- `Save paper`
+- `Save paper (remove empty lines)`
+- `Save template`
+- `Saved`
+- `Saved design`
+- `Saved receipt versions`
+- `Scan it to find the bill`
+- `Select a line on the bill to change just that line.`
+- `Send (Enter)`
+- `Set up the printer first (Settings → Printer).`
+- `Shop address`
+- `Shop email`
+- `Shop name`
+- `Shop phone`
+- `shop_address`
+- `shop_email`
+- `shop_phone`
+- `Short and paper-saving, one line per item`
+- `Show balance due`
+- `Show barcodes`
+- `Show card`
+- `Show cash`
+- `Show change`
+- `Show discounts`
+- `Show item numbers (1. 2. 3.)`
+- `Show medicine batch & expiry`
+- `Show rounding`
+- `Show subtotal`
+- `Show tax`
+- `Show the design with your last real bill instead of a sample`
+- `Show unit price`
+- `Shows medicine batch number and expiry date under each item`
+- `Signature`
+- `Signature: {text}`
+- `Size`
+- `Smaller (Ctrl −)`
+- `Something went wrong ({reference}).`
+- `Space`
+- `Space × {lines}`
+- `Start from a template`
+- `Subtotal, discounts and TOTAL`
+- `Tax %`
+- `Tell the AI what to change (Enter to send)…`
+- `Template "{name}" saved.`
+- `Template name`
+- `Test print`
+- `Test receipt sent to the printer.`
+- `Text`
+- `Text + logo on right`
+- `Text beside or under logo`
+- `Thank you! Please come again.`
+- `That change would break your bill, so I did not apply it. ({reason})`
+- `That file is not a valid receipt design.`
+- `That needed too many steps. Please ask one change at a time.`
+- `The bill number is not printed, so the bill is hard to find later.`
+- `The logo was saved but could not be shown.`
+- `The receipt contains an unknown layer type.`
+- `The receipt does not show the items bought.`
+- `The receipt does not show the total.`
+- `The receipt has no layers.`
+- `The shop logo (alone or beside shop name)`
+- `There is an empty text piece.`
+- `Thickness (1 or 2 lines)`
+- `Time`
+- `time`
+- `Too many changes at once. Try again if needed.`
+- `Top space (lines)`
+- `Total`
+- `total`
+- `Totals`
+- `Two columns`
+- `Two lines in a row waste paper.`
+- `Type what to change, e.g. "make the total big".`
+- `Underline`
+- `Undo (Ctrl+Z)`
+- `Unsaved receipt changes restored.`
+- `UPPERCASE`
+- `Use design`
+- `Use tall letters`
+- `Use the modern design`
+- `Use the {name} design?`
+- `Version restored into the editor. Press Save to keep it.`
+- `Versions`
+- `VetPOS receipt design`
+- `What was bought`
+- `WhatsApp, Facebook or a review link`
+- `White on black`
+- `Words or logo on the left and right of one row`
+- `You have unsaved receipt changes from an earlier session.`
+- `You saved`
+- `Your current layout is replaced with the built-in Classic design. You can undo with Ctrl+Z.`
+- `Your pieces are replaced. You can undo with Ctrl+Z.`
+- `{reply}  Preview shown — click Apply or Discard.`
+- `{text} | {right}`
+- `{value}%`
+- `{value}…`
+- `· Preview first`
+
+## AI Assistant
+
+- `  (skipped: {problem})`
+- ` Ask the owner.`
+- ` {skipped} skipped (missing name or price).`
+- ` · cost {amount}`
+- ` · selling price for all stock {amount}`
+- `Add stock (Stock in)`
+- `Add stock: {count} unit(s) of {count} product(s)`
+- `Added with the AI assistant`
+- `Added {added} product(s).{value if applicable}`
+- `Adjust stock: {product name}`
+- `Adjusted {product name} ({change}): {reason}.`
+- `AI Assistant`
+- `AI is not ready`
+- `AI is offline: the AI service could not be reached. Check the internet connection.`
+- `Are any items in this bill expiring soon?`
+- `Ask`
+- `Ask a question first, then use Read answer.`
+- `Ask AI`
+- `Ask anything about your shop, bills, inventory, or veterinary care.`
+- `Ask anything about your shop, bills, stock, or veterinary care — or prepare product and stock changes to review.`
+- `Ask anything in English, Sinhala, Tamil or Singlish…`
+- `Ask anything: shop data, vet care, bills, stock…`
+- `Batch: {batch label} · on hand {current qty} → {value} ({change})`
+- `Calculate 15% discount on Rs 4,500`
+- `Cancel`
+- `Cancelled. Nothing was changed.`
+- `Category {name} created.`
+- `Category: {c}`
+- `Change {product name}`
+- `Check the change below and press Confirm.`
+- `Check the words, then press Ask.`
+- `Close (Esc or Ctrl+J)`
+- `Confirm`
+- `Confirm all changes`
+- `Cost price: {amount} → {amount}`
+- `Could not connect to {host}.`
+- `Create 3 pack sizes of Puppy Food (1 kg 1800, 3 kg 4900, 5 kg 7800)`
+- `Create product category`
+- `Create {count} product(s)`
+- `Deleted if it was never sold or stocked; otherwise taken off sale (old bills keep it).`
+- `Enter`
+- `Gemini returned no answer. Try asking a shorter question.`
+- `Gemini wrote a malformed tool call.`
+- `General`
+- `GitHub Models has closed. Choose another provider in Settings → AI.`
+- `How much did we sell this month?`
+- `How much did we sell today?`
+- `I checked the data, please ask again in one shorter question if you need more detail.`
+- `Invoice: {invoice no}`
+- `List suppliers and recent stock deliveries`
+- `Listening. Say your question.`
+- `Looked at: {list of values}`
+- `name`
+- `Name too long`
+- `Name: {name} → {number}`
+- `New chat`
+- `No AI model is set (Settings → AI).`
+- `No key is saved for {name} (Settings → AI).`
+- `No name`
+- `No selling price`
+- `No speech was recognised. Try again or type your question.`
+- `Open AI settings`
+- `Open appearance settings`
+- `Open backup settings`
+- `Open bill editor`
+- `Open billing`
+- `Open billing settings`
+- `Open bills`
+- `Open labels`
+- `Open low stock`
+- `Open low stock list`
+- `Open overview`
+- `Open price & discount changes`
+- `Open printer settings`
+- `Open products`
+- `Open profit report`
+- `Open sales report`
+- `Open shop settings`
+- `Open stock and expiry report`
+- `Open stock entry`
+- `Open stock value report`
+- `Open today's report`
+- `Product deleted.`
+- `Product taken off sale (it has bills or stock history). Find it under Products → Switched off.`
+- `Read answer`
+- `Reading the answer…`
+- `Reason: {reason}`
+- `Remove {product name}`
+- `Reorder level: {reorder level} → {reference}`
+- `Safe deworming guide for kittens & puppies?`
+- `Sales by day`
+- `Selling price: {amount} → {amount}`
+- `Send (Enter)`
+- `Show held bills`
+- `Show recent price & discount changes`
+- `Show stock value and out-of-stock count`
+- `Something went wrong ({reference}). Try again.`
+- `Speak`
+- `Start a conversation`
+- `Stock added (delivery {number}): {count} units.`
+- `Stop`
+- `Stop mic`
+- `Stop reading`
+- `Storage tips for liquid animal medicine`
+- `Summarize this current bill in Sinhala`
+- `Switch off (hide from billing)`
+- `Switch on (sell again)`
+- `That AI model is not available any more. In Settings → AI, clear the Model box to use the recommended one.`
+- `That could not be saved.`
+- `That is too long for one message. Send it in two parts (for example 50 products at a time).`
+- `That product no longer exists.`
+- `The AI account has no credit left. Add credit or choose a free provider in Settings → AI.`
+- `The AI assistant is switched off. The owner can switch it on in Settings → AI.`
+- `The AI gave an empty answer. Try again.`
+- `The AI key was not accepted. Copy the key again from the provider's website and save it in Settings → AI.`
+- `The AI made a mistake while looking up your data. Ask again, or choose another model in Settings → AI.`
+- `The AI model or address was not found. In Settings → AI, clear the Model box to use the recommended one.`
+- `The AI service address is not set (Settings → AI).`
+- `The AI service answered with an error ({status code}).`
+- `The AI service has a problem right now. Try again in a few minutes.`
+- `The AI service's free limit is reached for now. Wait a minute and try again.`
+- `The AI took too long to answer. Try again.`
+- `The AI took too long. Try asking one question at a time.`
+- `The AI's answer could not be read. Try again, or choose another model in Settings → AI.`
+- `The connection test took too long. Try again in a moment.`
+- `The model could call a tool, but it could not read its result. Try the recommended model.`
+- `The service answered, but this model could not look up data. Try the recommended model.`
+- `Thinking…`
+- `This AI model cannot look up your data (no tool support). Choose another model in Settings → AI.`
+- `Top 5 products this month`
+- `Top 5 products today`
+- `Try`
+- `Type a question first.`
+- `Unknown change.`
+- `What information should a vet pharmacy bill include?`
+- `What is running low?`
+- `What is the best storage temperature for pet vaccines?`
+- `What is the stock and price of Royal Canin?`
+- `What products expire in the next 30 days?`
+- `What was the profit this month?`
+- `Windows could not hear you. Check the microphone and installed speech language, or type your question.`
+- `Windows could not read the answer aloud. Check your speaker and installed voice.`
+- `Write a polite WhatsApp thank-you message`
+- `{name} no longer exists.`
+- `{name} · +{qty}{amount}{amount}`
+- `{name} · {category} · sell {amount}{amount}{value if applicable}`
+- `{value if applicable} saved.`
+- `{why} ↵ Service says: {detail}`
+
+## Receipt and printer output
+
+- `  (was {amount})`
+- `  Discount{value if applicable}`
+- `  {barcode}`
+- `  {joined}`
+- `  {qty price}`
+- ` THANK YOU `
+- `*** VOIDED ***`
+- `077 123 4567`
+- `2000000000015`
+- `2000000000022`
+- `2000000000053`
+- `2000000000138`
+- `[LOGO]`
+- `Balance due`
+- `Bank`
+- `Bank transfer`
+- `Batch {b}`
+- `Bill discount{value if applicable}`
+- `Bill {bill_no}`
+- `Bill {number}`
+- `Bill: {bill_no}`
+- `Card`
+- `Cash`
+- `Cashier: {cashier}`
+- `Change`
+- `Chat with us on WhatsApp`
+- `Choose the receipt printer in Settings → Printer.`
+- `COPY`
+- `Could not send the receipt to the printer.`
+- `Exp {date or time}`
+- `Frontline Plus Dog M 1 pipette`
+- `Happy Paws Vet Shop`
+- `hello@happypaws.lk`
+- `Item discounts`
+- `Items: {count}   Units: {units}`
+- `Medicines once sold cannot be returned.`
+- `Nimal`
+- `No. 12, Galle Road, Colombo 03`
+- `Open drawer`
+- `Pedigree Adult Chicken & Veg 10 kg`
+- `Please check medicine expiry and dosage instructions.`
+- `Printer "{printer}" was not found.`
+- `Rounding`
+- `Royal Canin Kitten 2 kg`
+- `Rs 100.00`
+- `Rs 20.00 each`
+- `Rs {amount}`
+- `Signature`
+- `Subtotal`
+- `Tax ({value}%)`
+- `Tel: {shop_phone}`
+- `That bill no longer exists.`
+- `The printer did not accept the job.`
+- `The printer did not answer. Check it is on, has paper and is connected. {error details}`
+- `TOTAL`
+- `VetPOS test print`
+- `Walk-in`
+- `Whiskas Adult Ocean Fish 480 g`
+- `You saved Rs {amount} today!`
+- `{bill_no}`
+- `{bill_no}  {date}`
+- `{day}`
+- `{footer}`
+- `{header}`
+- `{number}. `
+- `{qty part} x {price part}`
+- `{qty price} {total part}`
+- `{qty}`
+- `{shop_address}`
+- `{shop_name}`
+- `{shop_name} ↵ {shop_address} ↵ Tel: {shop_phone}`
+- `{shop_phone}`
+- `{value} {right}`
+- `||| {value} |||`
+
+## Shared choices and errors
+
+- `Approve`
+- `Ask AI (Ctrl+J)`
+- `Cancel`
+- `Choose`
+- `Click to change the price for this bill`
+- `Enter`
+- `Esc`
+- `No answer from the internet. Check the connection and try again. Billing works without internet.`
+- `OK`
+- `Only the owner can {what}.`
+- `Owner PIN`
+- `Someone changed this at the same time. Close it, open it again and repeat your change.`
+- `Something did not work, but your bills are safe and you can keep working.`
+- `Something did not work, but your bills are safe and you can keep working. ↵  ↵ If it happens again, tell support this number: {reference}.`
+- `That did not work, but your data is safe. Try again; if it repeats, tell support: {reference}.`
+- `That file is open in another program (for example Excel). Close it and try again.`
+- `That file or folder is no longer there. Check the USB drive or folder and try again.`
+- `That picture could not be opened. Save it as PNG or JPG (for example with Paint) and try again.`
+- `That picture could not be read. Close any program that has it open, or copy it to the Desktop first.`
+- `That picture is no longer there. Choose it again.`
+- `That picture is too big (over 20 MB). Use a smaller PNG or JPG.`
+- `The computer is low on memory. Close other programs, then try again.`
+- `The logo could not be removed right now. Try again in a moment.`
+- `The logo could not be saved in VetPOS's data folder. Restart VetPOS and try again.`
+- `The printer did not answer. Check that it is switched on, connected and has paper, then print again (F10).`
+- `The shop's data is busy for a moment (a backup or another VetPOS window). Try again in a few seconds.`
+- `This computer's disk is full. Delete some files or empty the Recycle Bin, then try again. Nothing was lost.`
+- `This could not be loaded ({reference}). Your data is safe.`
+- `This would create a duplicate (for example a barcode or name that is already used). Change it and save again.`
+- `Type the 4–8 digit PIN.`
+- `VetPOS`
+- `VetPOS is not allowed to write its data (read-only). Restart the computer; if it stays, call support.`
+- `Windows blocked part of VetPOS (Smart App Control or the antivirus). ↵  ↵ Open Windows Security → App & browser control → Protection history, choose the VetPOS item and allow it, or ask the person who installed VetPOS for the signed version.`
+- `Windows blocked VetPOS from opening that file or folder. Choose another folder (for example Documents) and try again.`
+- `Yes`
+- `{known} (ref {reference})`
+
+## Report activity details
+
+- `Backup made ({kind}): {name}`
+- `Bill discount set: {value if applicable}`
+- `Bill held: {count} item(s), {amount}`
+- `Bill note updated: {value if applicable}`
+- `Bill {number} voided ({amount}): {value}`
+- `Bill {number}: bill discount {value} = {amount}`
+- `Bill {number}: price of {product name} {amount} → {amount} (× {qty})`
+- `Bill {number}: {amount} ({list of values})`
+- `Bill {number}: {name} × {unbatched} sold without stock`
+- `Bill {number}: {product name} discount {value} = {amount}`
+- `Cash drawer opened manually from Billing`
+- `Cleared bill ({count} line(s))`
+- `Cleared bill ({count} line(s)) for new bill`
+- `Data restored from {file name}`
+- `In-store barcode {code} given to {name}`
+- `Item discount on {name}: {value if applicable}`
+- `Opened bill #{number} for item return`
+- `Opened bill #{number} for return/refund`
+- `Owner account created: {full name}`
+- `Price of {name} changed on bill: {amount} → {amount}`
+- `Price of {name}: {amount} → {amount}`
+- `Price of {name}: {amount} → {amount} ({number})`
+- `Product deleted: {name}`
+- `Product saved: {name}`
+- `Product switched off (has history): {name}`
+- `Settings changed: {key}`
+- `User saved: {full name} ({role}{value if applicable})`
+- `Wrong username or PIN for "{username}"`
+- `{full name} changed their PIN`
+- `{full name} signed in`
+- `{name} batch {value if applicable}: expiry {value} → {value}`
+- `{name} batch {value if applicable}: {amount} → {amount} (new delivery {number})`
+- `{name} batch {value if applicable}: {change} ({value})`
+- `{number}{value if applicable}{value if applicable}: {count} line(s), {amount}`

@@ -18,6 +18,8 @@
     <KeyBinding Gesture="Alt+Down" Command="{Binding MoveCommand}" CommandParameter="down" />
   </UserControl.InputBindings>
   <UserControl.Resources>
+    <SolidColorBrush x:Key="BillEditor.Canvas" Color="#202927" />
+    <SolidColorBrush x:Key="BillEditor.CanvasLabel" Color="#D7E0DD" />
     <Style x:Key="Prop" TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}">
       <Setter Property="Margin" Value="2,12,0,5" />
     </Style>
@@ -74,7 +76,7 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Button Style="{StaticResource Button.Icon}" FontFamily="{StaticResource Font.Icons}" Content="&#xE7A7;" ToolTip="Undo (Ctrl+Z)" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" />
           <Button Style="{StaticResource Button.Icon}" FontFamily="{StaticResource Font.Icons}" Content="&#xE7A6;" ToolTip="Redo (Ctrl+Y)" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" Margin="4,0,10,0" />
-          <ComboBox x:Name="TemplateBox" ItemsSource="{Binding Templates}" Width="165" MinHeight="36" SelectionChanged="OnTemplate"
+          <ComboBox x:Name="TemplateBox" ItemsSource="{Binding Templates}" Width="165" MinHeight="48" SelectionChanged="OnTemplate"
                     ToolTip="Start from a template" />
           <Button Style="{StaticResource Button.Small}" Content="Reset Classic" Command="{Binding ResetToClassicCommand}" Margin="6,0,0,0" ToolTip="Restore the built-in Classic design" />
           <Button Style="{StaticResource Button.Small}" Content="Versions" Command="{Binding ShowVersionsCommand}" Margin="6,0,0,0" ToolTip="Restore from the last 30 saved versions" />
@@ -84,9 +86,9 @@
               <RadioButton Style="{StaticResource Segment}" GroupName="Paper" Content="58 mm" IsChecked="{Binding Narrow}" />
             </StackPanel>
           </Border>
-          <ToggleButton Content="Printer view" IsChecked="{Binding PrinterView}" Margin="10,0,0,0" MinHeight="36" Padding="10,0"
+          <ToggleButton Content="Printer view" IsChecked="{Binding PrinterView}" Margin="10,0,0,0" MinHeight="48" Padding="10,0"
                         ToolTip="Exactly the characters the printer gets" />
-          <ToggleButton Content="My latest bill" IsChecked="{Binding UseLatestBill}" Margin="6,0,0,0" MinHeight="36" Padding="10,0"
+          <ToggleButton Content="My latest bill" IsChecked="{Binding UseLatestBill}" Margin="6,0,0,0" MinHeight="48" Padding="10,0"
                         ToolTip="Show the design with your last real bill instead of a sample" />
         </StackPanel>
 
@@ -106,7 +108,7 @@
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button Style="{StaticResource Button.Small}" Content="Add items" Command="{Binding AddRequiredCommand}" CommandParameter="Items" Margin="0,0,6,0" />
           <Button Style="{StaticResource Button.Small}" Content="Add total" Command="{Binding AddRequiredCommand}" CommandParameter="Totals" Margin="0,0,8,0" />
-          <Button Style="{StaticResource Button.Danger}" MinHeight="36" Padding="14,0" Content="Restore default design" Command="{Binding RestoreDefaultCommand}" />
+          <Button Style="{StaticResource Button.Danger}" MinHeight="48" Padding="14,0" Content="Restore default design" Command="{Binding RestoreDefaultCommand}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock Text="&#xE783;" FontFamily="{StaticResource Font.Icons}" FontSize="18" Foreground="{DynamicResource Brush.Danger}" VerticalAlignment="Center" />
@@ -122,7 +124,7 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button Style="{StaticResource Button.Small}" Content="Discard" Command="{Binding DiscardDraftCommand}" Margin="0,0,6,0" />
-          <Button Style="{StaticResource Button.Primary}" MinHeight="34" Padding="12,0" Content="Restore unsaved changes" Command="{Binding RestoreDraftCommand}" />
+          <Button Style="{StaticResource Button.Primary}" MinHeight="48" Padding="12,0" Content="Restore unsaved changes" Command="{Binding RestoreDraftCommand}" />
         </StackPanel>
         <TextBlock Text="You have unsaved receipt changes from an earlier session." Foreground="{DynamicResource Brush.Text}"
                    FontWeight="Medium" VerticalAlignment="Center" />
@@ -134,8 +136,8 @@
             Padding="18,10" Visibility="{Binding HasPendingAi, Converter={StaticResource BoolToVisibility}}">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <Button Style="{StaticResource Button.Outline}" MinHeight="36" Padding="14,0" Content="Discard" Command="{Binding DiscardAiCommand}" Margin="0,0,8,0" />
-          <Button Style="{StaticResource Button.Primary}" MinHeight="36" Padding="16,0" Content="Apply" Command="{Binding ApplyAiCommand}" />
+          <Button Style="{StaticResource Button.Outline}" MinHeight="48" Padding="14,0" Content="Discard" Command="{Binding DiscardAiCommand}" Margin="0,0,8,0" />
+          <Button Style="{StaticResource Button.Primary}" MinHeight="48" Padding="16,0" Content="Apply" Command="{Binding ApplyAiCommand}" IsEnabled="{Binding AiBusy, Converter={StaticResource Not}}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Path Style="{StaticResource AiSpark}" Width="18" Height="18" VerticalAlignment="Center" />
@@ -147,39 +149,44 @@
 
     <Grid>
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="268" />
+        <ColumnDefinition Width="84" />
+        <ColumnDefinition Width="186" />
         <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="360" />
+        <ColumnDefinition Width="390" />
       </Grid.ColumnDefinitions>
 
-      <!-- ═════════ Left: add + layers ═════════ -->
       <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,1,0">
-        <DockPanel Margin="14,16,14,12">
-          <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Add to the bill" Style="{StaticResource PanelTitle}" />
-            <ItemsControl ItemsSource="{Binding PieceTypes}" Margin="0,0,-6,0">
-              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" AutomationProperties.Name="Add a layer">
+            <ItemsControl ItemsSource="{Binding PieceTypes}" Margin="4,8,0,8">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type local:PieceTypeOption}">
                   <Button Style="{StaticResource AddTile}" ToolTip="{Binding Hint}"
                           Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Type}">
                     <StackPanel>
                       <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Font.Icons}" FontSize="18" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
-                      <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSize.Caption}" HorizontalAlignment="Center" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSize.Caption}" HorizontalAlignment="Center" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center" />
                     </StackPanel>
                   </Button>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Grid Margin="0,14,0,8">
-              <TextBlock Text="Layers, top to bottom" Style="{StaticResource PanelTitle}" Margin="4,0,0,0" VerticalAlignment="Center" />
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource Button.Subtle}" MinHeight="28" Width="28" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="11" Content="&#xE70E;" ToolTip="Move up (Alt+↑)" Command="{Binding MoveCommand}" CommandParameter="up" />
-                <Button Style="{StaticResource Button.Subtle}" MinHeight="28" Width="28" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="11" Content="&#xE70D;" ToolTip="Move down (Alt+↓)" Command="{Binding MoveCommand}" CommandParameter="down" />
-                <Button Style="{StaticResource Button.Subtle}" MinHeight="28" Width="28" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="12" Content="&#xE8C8;" ToolTip="Duplicate (Ctrl+D)" Command="{Binding DuplicateCommand}" />
-                <Button Style="{StaticResource Button.Subtle}" MinHeight="28" Width="28" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="12" Content="&#xE74D;" ToolTip="Remove (Del)" Command="{Binding RemoveCommand}" />
+        </ScrollViewer>
+      </Border>
+
+      <!-- Layers stay separate from the tools and work area. -->
+      <Border Grid.Column="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,1,0">
+        <DockPanel Margin="14,16,14,12">
+          <StackPanel DockPanel.Dock="Top">
+            <DockPanel LastChildFill="True" Margin="0,0,0,8">
+              <TextBlock DockPanel.Dock="Top" Text="Layers" Style="{StaticResource PanelTitle}" />
+              <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource Button.Subtle}" MinHeight="32" Width="32" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="14" Content="&#xE70E;" ToolTip="Move up (Alt+↑)" Command="{Binding MoveCommand}" CommandParameter="up" />
+                <Button Style="{StaticResource Button.Subtle}" MinHeight="32" Width="32" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="14" Content="&#xE70D;" ToolTip="Move down (Alt+↓)" Command="{Binding MoveCommand}" CommandParameter="down" />
+                <Button Style="{StaticResource Button.Subtle}" MinHeight="32" Width="32" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="14" Content="&#xE8C8;" ToolTip="Duplicate (Ctrl+D)" Command="{Binding DuplicateCommand}" />
+                <Button Style="{StaticResource Button.Subtle}" MinHeight="32" Width="32" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="14" Content="&#xE74D;" ToolTip="Remove (Del)" Command="{Binding RemoveCommand}" />
               </StackPanel>
-            </Grid>
+            </DockPanel>
           </StackPanel>
           <ListBox x:Name="PieceList" ItemsSource="{Binding Pieces}" SelectedItem="{Binding Selected}" Style="{StaticResource Table}"
                    AllowDrop="True" PreviewMouseLeftButtonDown="OnLayerMouseDown" MouseMove="OnLayerMouseMove" Drop="OnLayerDrop"
@@ -205,8 +212,8 @@
                       </Style>
                     </TextBlock.Style>
                   </TextBlock>
-                  <Button HorizontalAlignment="Right" Style="{StaticResource Button.Subtle}" MinHeight="26" Width="26" Padding="0" Focusable="False"
-                          FontFamily="{StaticResource Font.Icons}" FontSize="12" ToolTip="Hide / show"
+                  <Button HorizontalAlignment="Right" Style="{StaticResource Button.Subtle}" MinHeight="32" Width="32" Padding="0"
+                          FontFamily="{StaticResource Font.Icons}" FontSize="14" ToolTip="Hide / show"
                           Command="{Binding DataContext.ToggleHiddenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <TextBlock>
                       <TextBlock.Style>
@@ -227,16 +234,39 @@
       </Border>
 
       <!-- ═════════ Centre: the paper, at real size ═════════ -->
-      <Grid Grid.Column="1" Background="{DynamicResource Brush.SurfaceSunken}" MouseLeftButtonDown="OnPaperBackground">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
-          <StackPanel HorizontalAlignment="Center" Margin="32,28">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
-              <Button Style="{StaticResource Button.Small}" FontFamily="{StaticResource Font.Icons}" Content="&#xE71F;" MinHeight="30" Width="32" Padding="0" ToolTip="Smaller (Ctrl −)"
-                      Command="{Binding ZoomByCommand}" CommandParameter="-0.25" />
-              <TextBlock Text="{Binding ZoomText}" Width="50" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Medium" />
-              <Button Style="{StaticResource Button.Small}" FontFamily="{StaticResource Font.Icons}" Content="&#xE8A3;" MinHeight="30" Width="32" Padding="0" ToolTip="Bigger (Ctrl +)"
-                      Command="{Binding ZoomByCommand}" CommandParameter="0.25" />
+      <Grid Grid.Column="2" Background="{StaticResource BillEditor.Canvas}" MouseLeftButtonDown="OnPaperBackground">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
+                BorderThickness="0,0,0,1" Padding="8">
+          <WrapPanel HorizontalAlignment="Center">
+            <Button Style="{StaticResource Button.Small}" Content="−" MinHeight="48" MinWidth="48" ToolTip="Zoom out (Ctrl −)"
+                    AutomationProperties.Name="Zoom out" Command="{Binding ZoomByCommand}" CommandParameter="-0.25" />
+            <TextBlock Text="{Binding ZoomText}" Width="52" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Medium" />
+            <Button Style="{StaticResource Button.Small}" Content="+" MinHeight="48" MinWidth="48" ToolTip="Zoom in (Ctrl +)"
+                    AutomationProperties.Name="Zoom in" Command="{Binding ZoomByCommand}" CommandParameter="0.25" />
+            <StackPanel Orientation="Horizontal" Margin="8,0,0,0"
+                        Visibility="{Binding CanAlignLayer, Converter={StaticResource BoolToVisibility}}">
+              <ItemsControl ItemsSource="{Binding Aligns}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource Button.Small}" MinHeight="48" MinWidth="48" Margin="2,0,0,0" Content="{Binding}"
+                            AutomationProperties.Name="{Binding StringFormat='Align {0}'}"
+                            Command="{Binding DataContext.AlignLayerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{Binding LayerAlignment, StringFormat='Aligned {0}'}" VerticalAlignment="Center" Margin="8,0,0,0"
+                         Style="{StaticResource Text.Caption}" />
             </StackPanel>
+          </WrapPanel>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel HorizontalAlignment="Center" Margin="32,28">
             <Border Background="White" Padding="14,20" CornerRadius="3" Effect="{DynamicResource Shadow.Sheet}" HorizontalAlignment="Center">
               <Border.LayoutTransform>
                 <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}" />
@@ -342,19 +372,40 @@
                            Visibility="{Binding PrinterView, Converter={StaticResource BoolToVisibility}}" />
               </Grid>
             </Border>
-            <TextBlock Text="{Binding PaperLength}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,14,0,0" />
-            <TextBlock Text="Click a line on the bill to change it · click the grey area for shop, logo &amp; paper settings" Style="{StaticResource Text.Caption}"
-                       HorizontalAlignment="Center" Margin="0,4,0,0" />
+            <TextBlock Text="{Binding PaperLength}" Foreground="{StaticResource BillEditor.CanvasLabel}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,14,0,0" />
+
           </StackPanel>
         </ScrollViewer>
       </Grid>
 
       <!-- ═════════ Right: properties / receipt settings, check, AI ═════════ -->
-      <Border Grid.Column="2" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1,0,0,0">
+      <Border Grid.Column="3" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1,0,0,0">
         <Grid>
           <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition>
+              <RowDefinition.Style>
+                <Style TargetType="RowDefinition">
+                  <Setter Property="Height" Value="*" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ExpandAiChat}" Value="True">
+                      <Setter Property="Height" Value="190" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </RowDefinition.Style>
+            </RowDefinition>
+            <RowDefinition>
+              <RowDefinition.Style>
+                <Style TargetType="RowDefinition">
+                  <Setter Property="Height" Value="320" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding ExpandAiChat}" Value="True">
+                      <Setter Property="Height" Value="*" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </RowDefinition.Style>
+            </RowDefinition>
           </Grid.RowDefinitions>
 
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -379,7 +430,7 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                       <Button Style="{StaticResource Button.Small}" Content="Choose picture" ds:Ds.Icon="&#xE898;" Command="{Binding ChooseLogoCommand}" HorizontalAlignment="Left" />
-                      <Button Style="{StaticResource Button.Subtle}" Content="Remove" Command="{Binding RemoveLogoCommand}" MinHeight="28" Margin="0,4,0,0" HorizontalAlignment="Left"
+                      <Button Style="{StaticResource Button.Subtle}" Content="Remove" Command="{Binding RemoveLogoCommand}" MinHeight="48" Margin="0,4,0,0" HorizontalAlignment="Left"
                               Visibility="{Binding LogoImage, Converter={StaticResource NullToCollapsed}}" />
                       <TextBlock Text="PNG or JPG. Prints in black and white." Style="{StaticResource Text.Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
                     </StackPanel>
@@ -429,7 +480,7 @@
               <Border x:Name="Props" Visibility="{Binding Selected, Converter={StaticResource NullToCollapsed}}">
                 <StackPanel DataContext="{Binding Selected}">
                   <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Subtle}" Content="Done" MinHeight="30" ToolTip="Back to receipt settings (Esc)"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Subtle}" Content="Done" MinHeight="48" ToolTip="Back to receipt settings (Esc)"
                             Command="{Binding DataContext.ClearSelectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                     <TextBlock Text="{Binding Converter={StaticResource PieceName}}" Style="{StaticResource Text.Title}" TextWrapping="Wrap" VerticalAlignment="Center" />
                   </DockPanel>
@@ -437,9 +488,9 @@
                   <!-- Logo options (including Logo left + text on right!) -->
                   <StackPanel Visibility="{Binding Type, Converter={StaticResource EqualsVisible}, ConverterParameter=Logo}">
                     <TextBlock Text="Logo layout" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.LogoLayouts, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding LogoLayout}" MinHeight="36" />
+                    <ComboBox ItemsSource="{Binding DataContext.LogoLayouts, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding LogoLayout}" MinHeight="48" />
                     <TextBlock Text="Logo size" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.LogoSizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding LogoSize}" MinHeight="36" />
+                    <ComboBox ItemsSource="{Binding DataContext.LogoSizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding LogoSize}" MinHeight="48" />
                     <CheckBox Content="Black-and-white mode for thermal printer" IsChecked="{Binding LogoBw}" Margin="2,10,0,0" />
                     <TextBlock Text="Text beside or under logo" Style="{StaticResource Prop}" />
                     <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="56" TextWrapping="Wrap"
@@ -453,27 +504,23 @@
                       <TextBlock Text="Right text" Style="{StaticResource Prop}" />
                       <TextBox Text="{Binding Right, UpdateSourceTrigger=PropertyChanged}" />
                       <TextBlock Text="Left column width (%)" Style="{StaticResource Prop}" />
-                      <ComboBox ItemsSource="{Binding DataContext.PairRatios, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding LeftPercent}" MinHeight="36" />
+                      <ComboBox ItemsSource="{Binding DataContext.PairRatios, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding LeftPercent}" MinHeight="48" />
                     </StackPanel>
                     <TextBlock Text="Insert a field" Style="{StaticResource Prop}" />
                     <ItemsControl ItemsSource="{Binding DataContext.Fields, RelativeSource={RelativeSource AncestorType=UserControl}}">
                       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Button Style="{StaticResource Button.Small}" Content="{Binding Value}" Margin="0,0,4,4" MinHeight="26" FontSize="12" Focusable="False"
+                          <Button Style="{StaticResource Button.Small}" Content="{Binding Value}" Margin="0,0,4,4" MinHeight="48" FontSize="14"
                                   Command="{Binding DataContext.InsertFieldCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Key}" />
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                   </StackPanel>
 
-                  <StackPanel Visibility="{Binding Type, Converter={StaticResource EqualsVisible}, ConverterParameter=Text|Logo}">
-                    <TextBlock Text="Position" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.Aligns, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Align}" MinHeight="36" />
-                  </StackPanel>
                   <StackPanel Visibility="{Binding Type, Converter={StaticResource EqualsVisible}, ConverterParameter=Text}">
                     <TextBlock Text="Size" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.Sizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Size}" MinHeight="36" />
+                    <ComboBox ItemsSource="{Binding DataContext.Sizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Size}" MinHeight="48" />
                     <CheckBox Content="Underline" IsChecked="{Binding Underline}" Margin="2,10,0,0" />
                     <CheckBox Content="White on black" IsChecked="{Binding Invert}" Margin="2,8,0,0" />
                     <CheckBox Content="UPPERCASE" IsChecked="{Binding Uppercase}" Margin="2,8,0,0" />
@@ -482,8 +529,12 @@
 
                   <StackPanel Visibility="{Binding Type, Converter={StaticResource EqualsVisible}, ConverterParameter=Divider}">
                     <TextBlock Text="Line style" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.DividerStyles, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Style}" MinHeight="36" />
-                    <TextBlock Text="Thickness (1 or 2 lines)" Style="{StaticResource Prop}" />
+                    <ComboBox ItemsSource="{Binding DataContext.DividerStyles, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Style}" MinHeight="48" />
+                    <TextBlock Text="Line width (10–100%, 100% fills the paper)" Style="{StaticResource Prop}" />
+                    <TextBox Style="{StaticResource Input.Number}" Text="{Binding DividerWidthPercent, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Text="Dash character" Style="{StaticResource Prop}" />
+                    <TextBox MaxLength="1" Text="{Binding DividerChar, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                    <TextBlock Text="Thickness (1 or 2 rows)" Style="{StaticResource Prop}" />
                     <TextBox Style="{StaticResource Input.Number}" Text="{Binding DividerThickness, UpdateSourceTrigger=PropertyChanged}" />
                   </StackPanel>
                   <StackPanel Visibility="{Binding Type, Converter={StaticResource EqualsVisible}, ConverterParameter=Space}">
@@ -492,10 +543,13 @@
                   </StackPanel>
                   <StackPanel Visibility="{Binding Type, Converter={StaticResource EqualsVisible}, ConverterParameter=Items}">
                     <TextBlock Text="Layout" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.Layouts, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Layout}" MinHeight="36" />
+                    <ComboBox ItemsSource="{Binding DataContext.Layouts, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Layout}" MinHeight="48" />
                     <TextBlock Text="Items text size" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.Sizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding ItemsFontSize}" MinHeight="36" />
+                    <ComboBox ItemsSource="{Binding DataContext.Sizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding ItemsFontSize}" MinHeight="48" />
                     <CheckBox Content="Show item numbers (1. 2. 3.)" IsChecked="{Binding Numbered}" Margin="2,10,0,0" />
+                    <CheckBox Content="Show product names" IsChecked="{Binding ShowItemName}" Margin="2,8,0,0" />
+                    <CheckBox Content="Show quantities" IsChecked="{Binding ShowItemQty}" Margin="2,8,0,0" />
+                    <CheckBox Content="Show line totals" IsChecked="{Binding ShowItemTotal}" Margin="2,8,0,0" />
                     <CheckBox Content="Show unit price" IsChecked="{Binding ShowItemUnitPrice}" Margin="2,8,0,0" />
                     <CheckBox Content="Show discounts" IsChecked="{Binding ShowDiscounts}" Margin="2,8,0,0" />
                     <CheckBox Content="Show barcodes" IsChecked="{Binding ShowBarcode}" Margin="2,8,0,0" />
@@ -521,21 +575,17 @@
                     <TextBlock Text="Barcode content" Style="{StaticResource Prop}" />
                     <TextBox Text="{Binding BarcodeValue, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock Text="Size" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.QrSizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding BarcodeSize}" MinHeight="36" />
-                    <TextBlock Text="Position" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.Aligns, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding BarcodeAlign}" MinHeight="36" />
+                    <ComboBox ItemsSource="{Binding DataContext.QrSizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding BarcodeSize}" MinHeight="48" />
                   </StackPanel>
                   <StackPanel Visibility="{Binding Type, Converter={StaticResource EqualsVisible}, ConverterParameter=Qr}">
                     <TextBlock Text="Link or text" Style="{StaticResource Prop}" />
                     <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" ds:Ds.Placeholder="e.g. https://wa.me/94771234567" />
                     <TextBlock Text="Size" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.QrSizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding QrSize}" MinHeight="36" />
-                    <TextBlock Text="Position" Style="{StaticResource Prop}" />
-                    <ComboBox ItemsSource="{Binding DataContext.Aligns, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding QrAlign}" MinHeight="36" />
+                    <ComboBox ItemsSource="{Binding DataContext.QrSizes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding QrSize}" MinHeight="48" />
                   </StackPanel>
 
                   <TextBlock Text="Print this line" Style="{StaticResource Prop}" />
-                  <ComboBox ItemsSource="{Binding DataContext.Whens, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding When}" MinHeight="36" />
+                  <ComboBox ItemsSource="{Binding DataContext.Whens, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding When}" MinHeight="48" />
                   <TextBlock Text="Name in the layers list (optional)" Style="{StaticResource Prop}" />
                   <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
                   <CheckBox Content="Locked (cannot be moved or removed)" IsChecked="{Binding Locked}" Margin="2,10,0,0" />
@@ -566,52 +616,87 @@
             </StackPanel>
           </ScrollViewer>
 
-          <!-- AI: preview + Apply / Discard -->
+          <!-- AI: roomy chat + inline Apply / Discard -->
           <Border Grid.Row="1" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Padding="14,12,14,14" Background="{DynamicResource Brush.Surface}">
-            <StackPanel>
-              <StackPanel Orientation="Horizontal" Margin="2,0,0,8">
-                <Path Style="{StaticResource AiSpark}" Width="16" Height="16" VerticalAlignment="Center" />
-                <TextBlock Text="Design with AI" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Text="· Preview first" Style="{StaticResource Text.Caption}" Margin="6,0,0,0" VerticalAlignment="Center" />
-              </StackPanel>
-              <ScrollViewer x:Name="ChatScroll" MaxHeight="170" VerticalScrollBarVisibility="Auto" Focusable="False"
-                            Visibility="{Binding AiChat.Count, Converter={StaticResource PositiveToVisible}}">
-                <ItemsControl ItemsSource="{Binding AiChat}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type local:EditorChat}">
-                      <Border x:Name="Bubble" CornerRadius="10" Padding="10,7" Margin="0,0,30,6" HorizontalAlignment="Left" Background="{DynamicResource Brush.SurfaceSunken}">
-                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
-                      </Border>
-                      <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding FromUser}" Value="True">
-                          <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right" />
-                          <Setter TargetName="Bubble" Property="Margin" Value="30,0,0,6" />
-                          <Setter TargetName="Bubble" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-                        </DataTrigger>
-                      </DataTemplate.Triggers>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
-              <ItemsControl ItemsSource="{Binding AiExamples}" Visibility="{Binding AiChat.Count, Converter={StaticResource PositiveToVisible}, ConverterParameter=invert}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Button Style="{StaticResource Button.Small}" Content="{Binding}" Margin="0,0,6,6" MinHeight="26" FontSize="12" Focusable="False"
-                            Command="{Binding DataContext.AskAiCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <ProgressBar IsIndeterminate="True" Height="3" Margin="0,2,0,6" Visibility="{Binding AiBusy, Converter={StaticResource BoolToVisibility}}" />
-              <DockPanel Margin="0,4,0,0">
-                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Margin="8,0,0,0" Padding="12,0" ToolTip="Send (Enter)"
-                        Command="{Binding AskAiCommand}" IsEnabled="{Binding AiBusy, Converter={StaticResource Not}}">
-                  <TextBlock Text="&#xE724;" FontFamily="{StaticResource Font.Icons}" FontSize="14" />
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" Margin="2,0,0,8">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <Path Style="{StaticResource AiSpark}" Width="18" Height="18" VerticalAlignment="Center" />
+                  <TextBlock Text="Design with AI" FontSize="15" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="· Preview first" Style="{StaticResource Text.Caption}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button HorizontalAlignment="Right" Style="{StaticResource Button.Subtle}" MinHeight="48" Padding="12,0" FontSize="14"
+                        Command="{Binding ToggleExpandAiChatCommand}" ToolTip="Make the AI chat taller">
+                  <TextBlock>
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Text" Value="Larger chat" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding ExpandAiChat}" Value="True"><Setter Property="Text" Value="Normal height" /></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
                 </Button>
-                <TextBox x:Name="AiBox" Text="{Binding AiRequest, UpdateSourceTrigger=PropertyChanged}"
-                         ds:Ds.Placeholder="Tell the AI what to change…" />
-              </DockPanel>
-            </StackPanel>
+              </Grid>
+
+              <StackPanel DockPanel.Dock="Bottom">
+                <Border CornerRadius="10" Background="{DynamicResource Brush.AccentSoft}" Padding="10,8" Margin="0,6,0,6"
+                        Visibility="{Binding HasPendingAi, Converter={StaticResource BoolToVisibility}}">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                      <Button Style="{StaticResource Button.Outline}" MinHeight="48" Padding="12,0" Content="Discard" Command="{Binding DiscardAiCommand}" Margin="0,0,6,0" />
+                      <Button Style="{StaticResource Button.Primary}" MinHeight="48" Padding="14,0" Content="Apply" Command="{Binding ApplyAiCommand}" IsEnabled="{Binding AiBusy, Converter={StaticResource Not}}" />
+                    </StackPanel>
+                    <TextBlock Text="AI preview ready" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}" VerticalAlignment="Center" />
+                  </DockPanel>
+                </Border>
+                <ProgressBar IsIndeterminate="True" Height="3" Margin="0,2,0,6" Visibility="{Binding AiBusy, Converter={StaticResource BoolToVisibility}}" />
+                <DockPanel Margin="0,2,0,0">
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Margin="8,0,0,0" Padding="14,0" MinHeight="52" ToolTip="Send (Enter)"
+                          Command="{Binding AskAiCommand}" IsEnabled="{Binding AiBusy, Converter={StaticResource Not}}" VerticalAlignment="Bottom">
+                    <TextBlock Text="&#xE724;" FontFamily="{StaticResource Font.Icons}" FontSize="15" />
+                  </Button>
+                  <TextBox x:Name="AiBox" Text="{Binding AiRequest, UpdateSourceTrigger=PropertyChanged}"
+                           AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52" MaxHeight="110" FontSize="14" Padding="12,8"
+                           VerticalContentAlignment="Top" ds:Ds.Placeholder="Tell the AI what to change (Enter to send)…" />
+                </DockPanel>
+              </StackPanel>
+
+              <Grid>
+                <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto" Focusable="False"
+                              Visibility="{Binding AiChat.Count, Converter={StaticResource PositiveToVisible}}">
+                  <ItemsControl ItemsSource="{Binding AiChat}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="{x:Type local:EditorChat}">
+                        <Border x:Name="Bubble" CornerRadius="10" Padding="12,8" Margin="0,0,30,8" HorizontalAlignment="Left" Background="{DynamicResource Brush.SurfaceSunken}">
+                          <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" LineHeight="20" />
+                        </Border>
+                        <DataTemplate.Triggers>
+                          <DataTrigger Binding="{Binding FromUser}" Value="True">
+                            <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="Bubble" Property="Margin" Value="30,0,0,8" />
+                            <Setter TargetName="Bubble" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                          </DataTrigger>
+                        </DataTemplate.Triggers>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"
+                              Visibility="{Binding AiChat.Count, Converter={StaticResource PositiveToVisible}, ConverterParameter=invert}">
+                  <ItemsControl ItemsSource="{Binding AiExamples}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Style="{StaticResource Button.Small}" Content="{Binding}" Margin="0,0,6,6" MinHeight="48" FontSize="14"
+                                Command="{Binding DataContext.AskAiCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Grid>
+            </DockPanel>
           </Border>
         </Grid>
       </Border>

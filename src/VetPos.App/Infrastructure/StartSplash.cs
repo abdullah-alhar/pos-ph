@@ -1,173 +1,295 @@
 using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Effects;
 using VetPos.App.DesignSystem;
-using VetPos.Core.Infrastructure;
 
 namespace VetPos.App.Infrastructure;
 
-/// <summary>
-/// Fast startup loading window: appears immediately (&lt; 300 ms) using code-built visuals (no heavy XAML),
-/// shows the shop/VetPOS logo with a gentle pulse (skipped in Lite mode), real step text, and a thin bar.
-/// </summary>
+/// <summary>The startup artboard, with progress driven by completed startup work.</summary>
 public sealed class StartSplash
 {
-    private static readonly Color Surface = Color.FromRgb(0xFF, 0xFF, 0xFF);
-    private static readonly Color Ink = Color.FromRgb(0x15, 0x29, 0x2F);
-    private static readonly Color Muted = Color.FromRgb(0x4E, 0x62, 0x6B);
-    private static readonly Color Teal = Color.FromRgb(0x0F, 0x8B, 0x8D);
-    private static readonly Color TealSoft = Color.FromRgb(0xE3, 0xF3, 0xF2);
-    private static readonly Color Line = Color.FromRgb(0xD3, 0xDE, 0xDF);
-    private static readonly Color Track = Color.FromRgb(0xE9, 0xEE, 0xEE);
+    private const double TrackWidth = 240;
+    private const int TotalSteps = 4;
+
+    private static readonly SolidColorBrush Surface = Brushes.White;
+    private static readonly SolidColorBrush Backdrop = Brush(0xE9, 0xEE, 0xEC);
+    private static readonly SolidColorBrush Ink = Brush(0x16, 0x23, 0x1F);
+    private static readonly SolidColorBrush Muted = Brush(0x5B, 0x6B, 0x66);
+    private static readonly SolidColorBrush StatusInk = Brush(0x33, 0x43, 0x3E);
+    private static readonly SolidColorBrush Teal = Brush(0x0F, 0x76, 0x6E);
+    private static readonly SolidColorBrush Line = Brush(0xDD, 0xE4, 0xE1);
+    private static readonly SolidColorBrush Track = Brush(0xE3, 0xF2, 0xEF);
+    private static readonly SolidColorBrush Footer = Brush(0x8A, 0x9A, 0x95);
 
     private readonly Window _window;
+    private readonly Grid _root;
     private readonly TextBlock _status;
-    private readonly Border _logoTile;
-    private readonly ScaleTransform? _logoScale;
-    private readonly ProgressBar _progress;
+    private readonly TextBlock _shop;
+    private readonly Border _progress;
+    private readonly Image _logo;
+    private readonly Storyboard? _motion;
     private bool _closed;
 
-    private StartSplash(Window window, TextBlock status, Border logoTile, ScaleTransform? logoScale, ProgressBar progress)
+    private StartSplash(Window window, Grid root, TextBlock status, TextBlock shop, Border progress, Image logo, Storyboard? motion)
     {
         _window = window;
+        _root = root;
         _status = status;
-        _logoTile = logoTile;
-        _logoScale = logoScale;
+        _shop = shop;
         _progress = progress;
+        _logo = logo;
+        _motion = motion;
     }
 
     public static StartSplash Show()
     {
-        var logo = LogoService.Read(Path.Combine(AppPaths.Default().AssetsDir, "logo.png"))
-                   ?? new BitmapImage(new Uri("pack://application:,,,/VetPOS;component/Assets/vetpos-256.png"));
-
-        ScaleTransform? logoScale = null;
-        var logoTile = new Border
+        var motion = Motion.Enabled ? new Storyboard() : null;
+        var mark = new Grid { Width = 64, Height = 64 };
+        if (motion is not null)
         {
-            Width = 76,
-            Height = 76,
-            CornerRadius = new CornerRadius(16),
-            Background = new SolidColorBrush(TealSoft),
-            BorderBrush = new SolidColorBrush(Line),
-            BorderThickness = new Thickness(1),
-            Padding = new Thickness(10),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            Child = new Image { Source = logo, Stretch = Stretch.Uniform },
-        };
-
-        if (Motion.Enabled)
-        {
-            logoScale = new ScaleTransform(1, 1);
-            logoTile.RenderTransform = logoScale;
-            var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
-            var duration = TimeSpan.FromMilliseconds(1100);
-            logoTile.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.90, 1.0, duration)
-            {
-                AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever,
-                EasingFunction = ease,
-            });
-            var scaleAnim = new DoubleAnimation(0.98, 1.02, duration)
-            {
-                AutoReverse = true,
-                RepeatBehavior = RepeatBehavior.Forever,
-                EasingFunction = ease,
-            };
-            logoScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
-            logoScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+            AddRing(mark, motion, TimeSpan.Zero);
+            AddRing(mark, motion, TimeSpan.FromMilliseconds(900));
         }
 
-        var name = new TextBlock
+        var logo = new Image
         {
-            Text = "VetPOS",
-            FontSize = 24,
-            FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(Ink),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, 14, 0, 0),
+            Source = new BitmapImage(new Uri("pack://application:,,,/VetPOS;component/Assets/vetpos-256.png")),
+            Stretch = Stretch.Uniform,
         };
-        var status = new TextBlock
+        mark.Children.Add(new Border
         {
-            Text = "Starting VetPOS…",
-            FontSize = 14,
-            Foreground = new SolidColorBrush(Muted),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, 6, 0, 16),
+            Background = Surface,
+            BorderBrush = Line,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(20),
+            Padding = new Thickness(6),
+            Child = logo,
+        });
+
+        var name = Label("VetPOS", 22, Ink);
+        name.FontWeight = FontWeights.Bold;
+        name.Margin = new Thickness(0, 16, 0, 0);
+        var shop = Label("", 12, Muted);
+        shop.Height = 17;
+        shop.Margin = new Thickness(0, 1, 0, 0);
+        shop.TextTrimming = TextTrimming.CharacterEllipsis;
+        shop.MaxWidth = 360;
+
+        var track = new Border
+        {
+            Width = TrackWidth,
+            Height = 5,
+            Margin = new Thickness(0, 22, 0, 0),
+            Background = Track,
+            CornerRadius = new CornerRadius(3),
         };
+        var progress = new Border
+        {
+            Width = TrackWidth * 0.04,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Background = Teal,
+            CornerRadius = new CornerRadius(3),
+        };
+        track.Child = progress;
+        if (motion is not null) AddProgressShine(progress, motion);
+
+        var status = Label("Starting VetPOS…", 13, StatusInk);
+        status.Margin = new Thickness(0, 12, 0, 0);
+        status.Height = 20;
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
 
-        var progress = new ProgressBar
+        var dots = new StackPanel
         {
-            Maximum = 4,
-            Value = 0.4,
-            Height = 4,
-            Width = 280,
             HorizontalAlignment = HorizontalAlignment.Center,
-            BorderThickness = new Thickness(0),
-            Foreground = new SolidColorBrush(Teal),
-            Background = new SolidColorBrush(Track),
+            Orientation = Orientation.Horizontal,
+            Margin = new Thickness(0, 6, 0, 0),
         };
-        AutomationProperties.SetName(progress, "Startup steps completed");
-
-        var body = new StackPanel
+        for (var i = 0; i < 3; i++)
         {
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(32, 24, 32, 24),
-        };
-        body.Children.Add(logoTile);
+            var dot = new Border
+            {
+                Width = 5,
+                Height = 5,
+                Margin = new Thickness(2, 0, 2, 0),
+                CornerRadius = new CornerRadius(3),
+                Background = Teal,
+                Opacity = motion is null ? 1 : 0.25,
+            };
+            dots.Children.Add(dot);
+            if (motion is not null)
+            {
+                var pulse = new DoubleAnimation(0.25, 1, TimeSpan.FromMilliseconds(600))
+                {
+                    AutoReverse = true,
+                    BeginTime = TimeSpan.FromMilliseconds(i * 200),
+                    RepeatBehavior = RepeatBehavior.Forever,
+                };
+                AddAnimation(motion, dot, UIElement.OpacityProperty, pulse);
+            }
+        }
+
+        var body = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        body.Children.Add(mark);
         body.Children.Add(name);
+        body.Children.Add(shop);
+        body.Children.Add(track);
         body.Children.Add(status);
-        body.Children.Add(progress);
+        body.Children.Add(dots);
 
-        var root = new DockPanel { Background = new SolidColorBrush(Surface) };
-        var topBar = new Border { Height = 3, Background = new SolidColorBrush(Teal) };
-        DockPanel.SetDock(topBar, Dock.Top);
-        root.Children.Add(topBar);
-        root.Children.Add(body);
+        var footer = Label($"Works without internet · {App.VersionLabel}", 11, Footer);
+        footer.VerticalAlignment = VerticalAlignment.Bottom;
+        footer.Margin = new Thickness(0, 0, 0, 12);
 
-        var window = new Window
+        var card = new Border
         {
             Width = 440,
-            Height = 268,
+            Height = 280,
+            Background = Surface,
+            BorderBrush = Line,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(20),
+            Child = new Grid { Children = { body, footer } },
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        if (motion is not null)
+            card.Effect = new DropShadowEffect { BlurRadius = 32, ShadowDepth = 12, Color = Ink.Color, Opacity = 0.18 };
+
+        var root = new Grid
+        {
+            Background = Backdrop,
+            Children = { card },
+        };
+        TextElement.SetFontFamily(root, new FontFamily(new Uri("pack://application:,,,/VetPOS;component/"), "./Assets/Fonts/#Inter, Segoe UI"));
+        var window = new Window
+        {
+            Width = 600,
+            Height = 400,
             WindowStyle = WindowStyle.None,
             ResizeMode = ResizeMode.NoResize,
             Title = "VetPOS",
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             ShowInTaskbar = true,
-            Topmost = false,
-            Background = new SolidColorBrush(Surface),
-            BorderBrush = new SolidColorBrush(Line),
-            BorderThickness = new Thickness(1),
             Content = root,
             Icon = new BitmapImage(new Uri("pack://application:,,,/VetPOS;component/Assets/vetpos.ico")),
         };
+        motion?.Begin(root, isControllable: true);
         window.Show();
-        // The app closes with its main window: the loading window must never count as that.
+        // The splash must not become the lifetime owner of the main window.
         if (ReferenceEquals(Application.Current.MainWindow, window)) Application.Current.MainWindow = null;
-        return new StartSplash(window, status, logoTile, logoScale, progress);
+        return new StartSplash(window, root, status, shop, progress, logo, motion);
+    }
+
+    private static SolidColorBrush Brush(byte red, byte green, byte blue)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(red, green, blue));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static TextBlock Label(string text, double fontSize, Brush foreground) => new()
+    {
+        Text = text,
+        FontSize = fontSize,
+        Foreground = foreground,
+        HorizontalAlignment = HorizontalAlignment.Center,
+    };
+
+    private static void AddProgressShine(Border progress, Storyboard motion)
+    {
+        const double shineWidth = TrackWidth * 0.4;
+        var highlight = Color.FromArgb(153, 255, 255, 255);
+        var clear = Color.FromArgb(0, 255, 255, 255);
+        var gradient = new LinearGradientBrush(
+            new GradientStopCollection { new(clear, 0), new(highlight, 0.5), new(clear, 1) },
+            new Point(0, 0.5), new Point(1, 0.5));
+        gradient.Freeze();
+        var offset = new TranslateTransform(-shineWidth, 0);
+        var shine = new Border
+        {
+            Width = shineWidth,
+            Height = 5,
+            Background = gradient,
+            RenderTransform = offset,
+        };
+        var lane = new System.Windows.Controls.Canvas { ClipToBounds = true };
+        lane.Children.Add(shine);
+        progress.Child = lane;
+        AddAnimation(motion, offset, TranslateTransform.XProperty,
+            new DoubleAnimation(-shineWidth, TrackWidth, TimeSpan.FromMilliseconds(1400))
+            {
+                RepeatBehavior = RepeatBehavior.Forever,
+            });
+    }
+
+    private static void AddRing(Grid mark, Storyboard motion, TimeSpan delay)
+    {
+        var scale = new ScaleTransform(0.9, 0.9);
+        var ring = new Border
+        {
+            BorderBrush = Teal,
+            BorderThickness = new Thickness(2),
+            CornerRadius = new CornerRadius(22),
+            RenderTransform = scale,
+            RenderTransformOrigin = new Point(0.5, 0.5),
+            Opacity = 0,
+        };
+        mark.Children.Add(ring);
+        DoubleAnimation Wave(double from, double to) => new(from, to, TimeSpan.FromMilliseconds(1800))
+        {
+            BeginTime = delay,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+        };
+        AddAnimation(motion, ring, UIElement.OpacityProperty, Wave(0.55, 0));
+        AddAnimation(motion, scale, ScaleTransform.ScaleXProperty, Wave(0.9, 1.7));
+        AddAnimation(motion, scale, ScaleTransform.ScaleYProperty, Wave(0.9, 1.7));
+    }
+
+    private static void AddAnimation(Storyboard storyboard, DependencyObject target, DependencyProperty property, DoubleAnimation animation)
+    {
+        Storyboard.SetTarget(animation, target);
+        Storyboard.SetTargetProperty(animation, new PropertyPath(property));
+        storyboard.Children.Add(animation);
     }
 
     public void Status(string text, int completedSteps)
     {
         if (_closed) return;
         _status.Text = text;
-        _progress.Value = completedSteps;
+        var step = Math.Clamp(completedSteps, 0, TotalSteps);
+        _progress.Width = TrackWidth * step / TotalSteps;
+        AutomationProperties.SetName(_status, $"{text} {step} of {TotalSteps} steps complete.");
+        if (AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+            UIElementAutomationPeer.CreatePeerForElement(_status)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+    }
+
+    public async Task LoadShopLogoAsync(LogoService logos)
+    {
+        var image = await Task.Run(logos.Load);
+        if (_closed || image is null) return;
+        _logo.Source = image;
+        _window.Icon = image;
+    }
+
+    public void SetShopName(string name)
+    {
+        if (!_closed) _shop.Text = name;
     }
 
     public void Close(TimeSpan fade)
     {
         if (_closed) return;
         _closed = true;
-        _progress.Value = _progress.Maximum;
-        _logoTile.BeginAnimation(UIElement.OpacityProperty, null);
-        _logoScale?.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        _logoScale?.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        _progress.Width = TrackWidth;
+        _motion?.Remove(_root);
         if (fade <= TimeSpan.Zero || !Motion.Enabled)
         {
             _window.Close();
@@ -185,19 +307,19 @@ public sealed class StartSplash
     {
         var done = new TaskCompletionSource();
         if (_closed) { done.SetResult(); return done.Task; }
-        _logoTile.BeginAnimation(UIElement.OpacityProperty, null);
-        _logoScale?.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        _logoScale?.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        _motion?.Remove(_root);
+        _window.Width = 440;
+        _window.Background = Surface;
         _window.Height = 380;
         var icon = new Border
         {
-            Width = 56, Height = 56, CornerRadius = new CornerRadius(28), Background = new SolidColorBrush(Color.FromRgb(0xFB, 0xE9, 0xE7)),
+            Width = 56, Height = 56, CornerRadius = new CornerRadius(28), Background = new SolidColorBrush(Color.FromRgb(0xFE, 0xE2, 0xE2)),
             HorizontalAlignment = HorizontalAlignment.Left,
-            Child = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 24, Foreground = new SolidColorBrush(Color.FromRgb(0xC0, 0x39, 0x2B)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            Child = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 24, Foreground = new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
-        var title = new TextBlock { Text = "VetPOS could not start", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Ink), Margin = new Thickness(0, 14, 0, 6) };
-        var body = new TextBlock { Text = message, FontSize = 14, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Ink), LineHeight = 20 };
-        var refText = new TextBlock { Text = $"Reference for support: {reference}", FontSize = 13, Foreground = new SolidColorBrush(Muted), Margin = new Thickness(0, 12, 0, 0) };
+        var title = new TextBlock { Text = "VetPOS could not start", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Ink, Margin = new Thickness(0, 14, 0, 6) };
+        var body = new TextBlock { Text = message, FontSize = 14, TextWrapping = TextWrapping.Wrap, Foreground = Ink, LineHeight = 20 };
+        var refText = new TextBlock { Text = $"Reference for support: {reference}", FontSize = 14, Foreground = Muted, Margin = new Thickness(0, 12, 0, 0) };
         var logs = new Button { Content = "Open logs folder", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 0, 8, 0) };
         logs.Click += (_, _) =>
         {

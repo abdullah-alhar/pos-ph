@@ -110,7 +110,7 @@ public sealed class AiClient(HttpClient http)
         }
     }
 
-    private sealed class AiRetryableException(string message) : Exception(message);
+    internal sealed class AiRetryableException(string message) : Exception(message);
 
     private async Task<ChatReply> SendAsync(string baseUrl, string? apiKey, string model, JsonArray messages, JsonArray? tools, bool allowTools, CancellationToken ct)
     {
@@ -137,10 +137,10 @@ public sealed class AiClient(HttpClient http)
                 if (!mistral && StringOf(message["role"]) == "tool") message.Remove("name");
             }
         }
-        if (!gemini && (allowTools || openRouter) && tools is { Count: > 0 })
+        if (!gemini && allowTools && tools is { Count: > 0 })
         {
             body["tools"] = tools.DeepClone();
-            body["tool_choice"] = allowTools ? "auto" : "none";
+            body["tool_choice"] = "auto";
             if (openRouter) body["provider"] = new JsonObject { ["require_parameters"] = true };
         }
         var address = gemini ? GeminiChat.Address(model) : new Uri(endpoint, "chat/completions");

@@ -9,7 +9,7 @@ public enum PieceAlign { Left, Center, Right }
 
 public enum TextSize { Normal, Tall, Wide, Large }
 
-public enum DividerStyle { Dashed, DoubleLine, Dotted, Stars }
+public enum DividerStyle { Dashed, DoubleLine, Dotted, Stars, Solid }
 
 public enum ItemLayout { TwoLine, OneLine }
 
@@ -57,6 +57,7 @@ public sealed class ReceiptPiece
     public DividerStyle Style { get; set; }
     public char DividerChar { get; set; } = '-';
     public int DividerThickness { get; set; } = 1;
+    public int DividerWidthPercent { get; set; } = 100;
     public int Lines { get; set; } = 1;
     public int SpaceMm { get; set; } = 4;
 

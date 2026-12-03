@@ -9,6 +9,34 @@ namespace VetPos.Data.Tests;
 public class ReceiptAssistantTests
 {
     [Fact]
+    public void Ai_can_add_and_change_a_centered_divider_but_rejects_an_invalid_patch_atomically()
+    {
+        var design = ReceiptTemplates.Classic();
+        var added = ReceiptAssistant.Apply(design, "add_piece",
+            """{"type":"divider","style":"solid","divider_width":50,"align":"center","position":"above","anchor":"totals"}""");
+        Assert.StartsWith("Added", added, StringComparison.Ordinal);
+        var index = design.Pieces.FindIndex(p => p.Type == PieceType.Totals) - 1;
+        var divider = design.Pieces[index];
+        Assert.Equal(DividerStyle.Solid, divider.Style);
+        Assert.Equal(50, divider.DividerWidthPercent);
+        Assert.Equal(PieceAlign.Center, divider.Align);
+
+        var invalid = ReceiptAssistant.Apply(design, "update_piece",
+            $$"""{"target":"{{divider.Id}}","style":"dotted","divider_width":101}""");
+        Assert.StartsWith("error", invalid, StringComparison.Ordinal);
+        Assert.Equal(DividerStyle.Solid, design.Pieces[index].Style);
+
+        var updated = ReceiptAssistant.Apply(design, "update_piece",
+            $$"""{"target":"{{divider.Id}}","style":"double","divider_width":100,"divider_thickness":2}""");
+        Assert.StartsWith("Changed", updated, StringComparison.Ordinal);
+        Assert.Equal(divider.Id, design.Pieces[index].Id);
+        Assert.Equal(DividerStyle.DoubleLine, design.Pieces[index].Style);
+        Assert.Equal(100, design.Pieces[index].DividerWidthPercent);
+        Assert.Equal(2, design.Pieces[index].DividerThickness);
+        Assert.True(ReceiptCheck.Validate(design).IsValid);
+    }
+
+    [Fact]
     public void Tools_change_the_design()
     {
         var d = ReceiptTemplates.Classic();

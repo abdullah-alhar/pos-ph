@@ -127,7 +127,7 @@ public static class PaymentDialog
                 icon = g;
             }
             var title = new TextBlock { Text = label, FontSize = 15, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
-            var keyHint = new TextBlock { Text = key, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.6 };
+            var keyHint = new TextBlock { Text = key, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.6 };
             rb.Content = new StackPanel { Children = { icon, title, keyHint } };
             tiles.Children.Add(rb);
             tileButtons[m] = rb;

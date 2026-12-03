@@ -1,98 +1,147 @@
 <UserControl x:Class="VetPos.App.Features.Start.LoginView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ds="clr-namespace:VetPos.App.DesignSystem"
              xmlns:local="clr-namespace:VetPos.App.Features.Start">
-  <Grid Background="{DynamicResource Brush.Background}">
+  <UserControl.Resources>
+    <FontFamily x:Key="SignIn.Font">pack://application:,,,/VetPOS;component/Assets/Fonts/#Inter, Segoe UI</FontFamily>
+    <SolidColorBrush x:Key="SignIn.Background" Color="#F4F6F5" />
+    <SolidColorBrush x:Key="SignIn.Brand" Color="#0B4F4A" />
+    <SolidColorBrush x:Key="SignIn.Accent" Color="#0F766E" />
+    <SolidColorBrush x:Key="SignIn.Ink" Color="#16231F" />
+    <SolidColorBrush x:Key="SignIn.Muted" Color="#5B6B66" />
+    <SolidColorBrush x:Key="SignIn.Avatar" Color="#ECEFF1" />
+    <SolidColorBrush x:Key="SignIn.Line" Color="#CBD5D1" />
+    <SolidColorBrush x:Key="SignIn.Error" Color="#9A1C12" />
+  </UserControl.Resources>
+  <Grid Background="{StaticResource SignIn.Background}" TextElement.Foreground="{StaticResource SignIn.Ink}" TextElement.FontFamily="{StaticResource SignIn.Font}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="2*" MinWidth="360" MaxWidth="540" />
-      <ColumnDefinition Width="3*" />
+      <ColumnDefinition Width="480*" MaxWidth="480" />
+      <ColumnDefinition Width="886*" />
     </Grid.ColumnDefinitions>
 
-    <local:BrandPanel Logo="{Binding ShopLogo}" Title="{Binding ShopName}" />
+    <Border Background="{StaticResource SignIn.Brand}" Padding="48,56">
+      <DockPanel TextElement.Foreground="White">
+        <StackPanel DockPanel.Dock="Top">
+          <Border Width="56" Height="56" HorizontalAlignment="Left" CornerRadius="16" Background="White" Padding="5">
+            <Grid DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+              <Image Source="/VetPOS;component/Assets/vetpos-256.png" Stretch="Uniform"
+                     Visibility="{Binding ShopLogo, Converter={StaticResource NullToVisible}}" />
+              <Image Source="{Binding ShopLogo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+            </Grid>
+          </Border>
+          <TextBlock Text="VetPOS" FontSize="32" FontWeight="Bold" Margin="0,18,0,0" />
+          <TextBlock Text="{Binding ShopName}" FontSize="14" Opacity="0.8" Margin="0,4,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Bottom" Opacity="0.9">
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <Viewbox Width="18" Height="18" Margin="0,0,10,0">
+              <Canvas Width="24" Height="24">
+                <Path Data="M3,11 L12,3 L21,11 M5,10 L5,20 L19,20 L19,10" Stroke="White" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+              </Canvas>
+            </Viewbox>
+            <TextBlock FontSize="14" Text="Works without internet" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <Viewbox Width="18" Height="18" Margin="0,0,10,0">
+              <Canvas Width="24" Height="24">
+                <Path Data="M5,9 L19,9 M5,15 L19,15 M10,4 L8,20 M16,4 L14,20" Stroke="White" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+              </Canvas>
+            </Viewbox>
+            <TextBlock FontSize="14" Text="Made for keyboard and barcode scanner" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <Viewbox Width="18" Height="18" Margin="0,0,10,0">
+              <Canvas Width="24" Height="24">
+                <Path Data="M7,11 L17,11 Q19,11 19,13 L19,19 Q19,21 17,21 L7,21 Q5,21 5,19 L5,13 Q5,11 7,11 M8,11 L8,7 A4,4 0 0 1 16,7 L16,11" Stroke="White" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+              </Canvas>
+            </Viewbox>
+            <TextBlock FontSize="14" Text="Owner and cashier PINs" />
+          </StackPanel>
+        </StackPanel>
+      </DockPanel>
+    </Border>
 
-    <Grid Grid.Column="1">
-      <Rectangle Fill="{StaticResource Brush.StartPattern}" IsHitTestVisible="False" />
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <Border x:Name="LoginCard" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
-                BorderThickness="1" CornerRadius="16" Padding="40,32" MinWidth="430" MaxWidth="540"
-                VerticalAlignment="Center" HorizontalAlignment="Center" Margin="32,24">
-          <StackPanel>
-            <TextBlock Text="Sign in" Style="{StaticResource Text.PageTitle}" HorizontalAlignment="Center" />
-
-            <!-- People: click your face or use ← → keys -->
-            <ListBox x:Name="People" ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}" BorderThickness="0" Background="Transparent"
-                     Visibility="{Binding ShowUserTiles, Converter={StaticResource BoolToVisibility}}" Focusable="False" HorizontalAlignment="Center" Margin="0,18,0,0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonUp="OnPersonClick">
-              <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" MaxWidth="460" /></ItemsPanelTemplate></ListBox.ItemsPanel>
-              <ListBox.ItemContainerStyle>
-                <Style TargetType="ListBoxItem">
-                  <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                  <Setter Property="Cursor" Value="Hand" />
-                  <Setter Property="Template">
-                    <Setter.Value>
-                      <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Card" Width="106" Margin="4,4" Padding="6,10" CornerRadius="12"
-                                BorderThickness="2" BorderBrush="Transparent" Background="Transparent">
-                          <StackPanel x:Name="Root" Opacity="0.78">
-                            <Grid Width="60" Height="60" HorizontalAlignment="Center">
-                              <Ellipse x:Name="Ring" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="3" Visibility="Hidden" />
-                              <Ellipse Margin="5" Fill="{DynamicResource Brush.Brand}" />
-                              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Grid>
-                            <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,8,0,0" />
-                            <TextBlock Text="{Binding Role}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
-                          </StackPanel>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                          <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.95" />
-                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" />
-                          </Trigger>
-                          <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Root" Property="Opacity" Value="1" />
-                            <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
-                          </Trigger>
-                        </ControlTemplate.Triggers>
-                      </ControlTemplate>
-                    </Setter.Value>
-                  </Setter>
-                </Style>
-              </ListBox.ItemContainerStyle>
-              <ListBox.ItemTemplate>
-                <DataTemplate DataType="{x:Type local:UserTile}">
-                  <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="22" FontWeight="SemiBold" />
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-
-            <!-- Or type the username -->
-            <StackPanel Width="320" Margin="0,20,0,0" Visibility="{Binding ShowUserTiles, Converter={StaticResource InverseBoolToVisibility}}">
-              <TextBlock Text="Username" Style="{StaticResource FieldLabel}" Margin="2,0,0,6" />
-              <TextBox x:Name="UserBox" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" FontSize="17" MinHeight="48" />
-            </StackPanel>
-
-            <local:PinEntry x:Name="Pin" Margin="0,20,0,0" Hint="{Binding PinHint}" Error="{Binding Error}" Submitted="OnSubmitted" />
-
-            <Button Style="{StaticResource Button.Subtle}" MinHeight="48" HorizontalAlignment="Center" Margin="0,14,0,0" Command="{Binding ToggleTypeUsernameCommand}"
-                    Visibility="{Binding Users.Count, Converter={StaticResource PositiveToVisible}}">
-              <TextBlock FontSize="16">
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel x:Name="LoginCard" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16,12">
+        <TextBlock Text="Who is signing in?" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
+        <!-- People: click your face or use ← → keys -->
+        <ListBox x:Name="People" ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}" BorderThickness="0" Background="Transparent"
+                 Visibility="{Binding ShowUserTiles, Converter={StaticResource BoolToVisibility}}" Focusable="False" HorizontalAlignment="Center" Margin="0,14,0,0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonUp="OnPersonClick">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" MaxWidth="448" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+              <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+              <Setter Property="Cursor" Value="Hand" />
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="ListBoxItem">
+                    <StackPanel Width="96" Margin="8,8,8,0">
+                      <Grid Width="64" Height="64" HorizontalAlignment="Center">
+                        <Ellipse x:Name="Ring" Margin="-7" Stroke="{StaticResource SignIn.Accent}" StrokeThickness="3" Visibility="Hidden" />
+                        <Ellipse x:Name="Avatar" Fill="{StaticResource SignIn.Avatar}" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Grid>
+                      <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" />
+                      <TextBlock Text="{Binding Role}" FontSize="12" Foreground="{StaticResource SignIn.Muted}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsSelected" Value="True">
+                        <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="Avatar" Property="Fill" Value="{StaticResource SignIn.Accent}" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type local:UserTile}">
+              <TextBlock Text="{Binding Initials}" FontSize="22" FontWeight="Bold">
                 <TextBlock.Style>
                   <Style TargetType="TextBlock">
-                    <Setter Property="Text" Value="Sign in with a username" />
+                    <Setter Property="Foreground" Value="{StaticResource SignIn.Ink}" />
                     <Style.Triggers>
-                      <DataTrigger Binding="{Binding TypeUsername}" Value="True"><Setter Property="Text" Value="Choose a person instead" /></DataTrigger>
+                      <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter Property="Foreground" Value="White" />
+                      </DataTrigger>
                     </Style.Triggers>
                   </Style>
                 </TextBlock.Style>
               </TextBlock>
-            </Button>
-            <ProgressBar IsIndeterminate="True" Width="180" Height="4" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
-          </StackPanel>
-        </Border>
-      </ScrollViewer>
-    </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Or type the username -->
+        <StackPanel Width="320" Margin="0,20,0,0" Visibility="{Binding ShowUserTiles, Converter={StaticResource InverseBoolToVisibility}}">
+          <TextBlock Text="Username" Style="{StaticResource FieldLabel}" Margin="2,0,0,6" />
+          <TextBox x:Name="UserBox" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" FontSize="17" MinHeight="52" />
+        </StackPanel>
+
+        <local:PinEntry x:Name="Pin" Margin="0,14,0,0" UseSignInDesign="True" Hint="{Binding PinHint}" Error="{Binding Error}" Submitted="OnSubmitted" />
+
+        <TextBlock Text="You can also type the PIN on the keyboard." Foreground="{StaticResource SignIn.Muted}"
+                   FontSize="12" HorizontalAlignment="Center" Margin="0,14,0,0" />
+        <Button Style="{StaticResource Button.Subtle}" MinHeight="32" HorizontalAlignment="Center" Margin="0,4,0,0" Command="{Binding ToggleTypeUsernameCommand}"
+                Visibility="{Binding Users.Count, Converter={StaticResource PositiveToVisible}}">
+          <TextBlock FontSize="16">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Text" Value="Sign in with a username" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding TypeUsername}" Value="True"><Setter Property="Text" Value="Choose a person instead" /></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Button>
+        <ProgressBar IsIndeterminate="True" Width="180" Height="4" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+      </StackPanel>
+    </ScrollViewer>
   </Grid>
 </UserControl>

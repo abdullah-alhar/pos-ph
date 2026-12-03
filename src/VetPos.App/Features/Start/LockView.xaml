@@ -16,9 +16,9 @@
         <Grid Width="80" Height="80" HorizontalAlignment="Center">
           <Ellipse Fill="{DynamicResource Brush.Brand}" />
           <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource Brush.Surface}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+          <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource Brush.Surface}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                   BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1">
-            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource Font.Icons}" FontSize="13" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource Font.Icons}" FontSize="14" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
         </Grid>
         <TextBlock Text="{Binding Name}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,0" />

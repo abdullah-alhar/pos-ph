@@ -122,6 +122,16 @@ public static class Motion
     /// <summary>Screen entrance: fade + 8 px vertical slide in 150 ms (opacity and transform only).</summary>
     public static void ScreenEnter(UIElement e) => SlideIn(e);
 
+    /// <summary>Right-hand drawer entrance: fade + 24 px horizontal slide (opacity and transform only).</summary>
+    public static void SlideInFromRight(UIElement e)
+    {
+        e.Opacity = 1;
+        if (!Enabled) return;
+        var (_, move) = Transforms(e);
+        e.BeginAnimation(UIElement.OpacityProperty, Spline(0, 1, Enter));
+        move.BeginAnimation(TranslateTransform.XProperty, Spline(24, 0, Enter));
+    }
+
     /// <summary>Invalid input: quick 5 px horizontal shake (250 ms). Skipped when animations are off.</summary>
     public static void Shake(FrameworkElement e)
     {

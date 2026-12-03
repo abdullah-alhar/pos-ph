@@ -7,6 +7,42 @@ public class ReceiptTests
 {
     private static readonly ReceiptData Bill = ReceiptData.Sample();
 
+    [Theory]
+    [InlineData(32, DividerStyle.Solid, "_")]
+    [InlineData(48, DividerStyle.Solid, "_")]
+    [InlineData(32, DividerStyle.Dotted, ". ")]
+    [InlineData(48, DividerStyle.DoubleLine, "=")]
+    public void Divider_round_trips_and_prints_at_custom_width(int paperWidth, DividerStyle style, string pattern)
+    {
+        var design = new ReceiptDesign
+        {
+            Pieces = [new ReceiptPiece
+            {
+                Type = PieceType.Divider,
+                Style = style,
+                DividerWidthPercent = 50,
+                DividerThickness = 2,
+                Align = PieceAlign.Center
+            }]
+        };
+
+        var doc = ReceiptRenderer.Render(design.Clone(), Bill, paperWidth, feedLines: 0, cut: false);
+        var expected = string.Concat(Enumerable.Repeat(pattern, paperWidth / 2))[..(paperWidth / 2)].TrimEnd();
+        Assert.Collection(doc.Ops.OfType<TextOp>(),
+            first => { Assert.Equal(expected, first.Text); Assert.Equal(PieceAlign.Center, first.Align); },
+            second => { Assert.Equal(expected, second.Text); Assert.Equal(PieceAlign.Center, second.Align); });
+        Assert.Contains(expected, System.Text.Encoding.ASCII.GetString(EscPos.Encode(doc, new EscPosOptions())), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Legacy_divider_still_fills_the_paper()
+    {
+        var design = ReceiptDesign.FromJsonExact("""{"Pieces":[{"Type":"Divider","Style":"Dashed","DividerChar":"-"}]}""");
+        var line = Assert.Single(ReceiptRenderer.Render(design, Bill, 32).Ops.OfType<TextOp>());
+        Assert.Equal(new string('-', 32), line.Text);
+        Assert.Equal(PieceAlign.Left, line.Align);
+    }
+
     [Fact]
     public void Classic_receipt_has_shop_items_totals_and_change()
     {

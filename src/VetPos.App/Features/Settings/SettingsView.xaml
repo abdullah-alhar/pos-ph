@@ -216,7 +216,7 @@
         <Border Style="{StaticResource SectionCard}" Visibility="{Binding Section, Converter={StaticResource EqualsVisible}, ConverterParameter=AI}">
           <StackPanel>
             <TextBlock Text="AI assistant" Style="{StaticResource Text.Title}" />
-            <TextBlock Text="The assistant answers questions about sales, stock and profit from the shop's own data. It only reads; it never changes anything. Billing never depends on it."
+            <TextBlock Text="Ask about sales, bills, stock, profit, or general veterinary and shop questions — or prepare product and stock changes for you to confirm. Billing never depends on it."
                        Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <CheckBox Content="Switch the assistant on" IsChecked="{Binding AiEnabled}" Margin="0,18,0,0" />
             <TextBlock Text="AI service" Style="{StaticResource L}" />
@@ -299,7 +299,7 @@
                 <DataTemplate>
                   <StackPanel>
                     <Ellipse Width="34" Height="34" Fill="{Binding Swatch}" HorizontalAlignment="Center" />
-                    <TextBlock Text="{Binding Name}" FontSize="13" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    <TextBlock Text="{Binding Name}" FontSize="14" HorizontalAlignment="Center" Margin="0,6,0,0" />
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
@@ -324,7 +324,7 @@
               <TextBlock Style="{StaticResource Text.Title}"><Run Text="VetPOS" /> <Run Text="{Binding Version, Mode=OneWay}" /></TextBlock>
               <Border Style="{StaticResource Badge.Accent}" Margin="10,3,0,0" VerticalAlignment="Center"
                       Padding="8,2,8,3" CornerRadius="6">
-                <TextBlock Text="{x:Static app:App.VersionLabel}" FontSize="13" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static app:App.VersionLabel}" FontSize="14" FontWeight="SemiBold" />
               </Border>
             </StackPanel>
             <TextBlock Text="{Binding DataFolder, StringFormat='Data folder: {0}'}" Style="{StaticResource Text.Secondary}" Margin="0,6,0,0" TextWrapping="Wrap" />

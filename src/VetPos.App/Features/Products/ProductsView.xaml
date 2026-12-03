@@ -78,7 +78,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
-                      <TextBlock Text="{Binding Barcode}" Style="{StaticResource Text.Caption}" FontSize="13" FontFamily="{StaticResource Font.Mono}" Margin="0,2,0,0" />
+                      <TextBlock Text="{Binding Barcode}" Style="{StaticResource Text.Caption}" FontSize="14" FontFamily="{StaticResource Font.Mono}" Margin="0,2,0,0" />
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="{Binding Category}" Style="{StaticResource Text.Secondary}" FontSize="14" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="2" Text="{Binding SellingPrice, Converter={StaticResource Money}}" Style="{StaticResource Text.Money}" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Right" />
@@ -132,7 +132,7 @@
       <DockPanel DataContext="{Binding Editor}">
         <Grid DockPanel.Dock="Top" Margin="20,18,12,8">
           <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Title}" TextWrapping="Wrap" Margin="0,0,40,0" />
-          <Button Style="{StaticResource Button.Icon}" Content="&#xE711;" FontFamily="{StaticResource Font.Icons}" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Top"
+          <Button Style="{StaticResource Button.Icon}" Content="&#xE711;" FontFamily="{StaticResource Font.Icons}" FontSize="15" HorizontalAlignment="Right" VerticalAlignment="Top"
                   Command="{Binding DataContext.CloseEditorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="Close (Esc)" />
         </Grid>
         <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Line}" Padding="20,12">

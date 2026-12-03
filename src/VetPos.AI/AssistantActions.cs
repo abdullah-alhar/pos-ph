@@ -58,6 +58,17 @@ public sealed class AddStockAction(IReadOnlyList<StockLine> items, string? invoi
     public string? InvoiceNo { get; } = invoiceNo;
 }
 
+public sealed class AdjustStockAction(int batchId, string productName, string batchLabel, int currentQty, int change, string reason)
+    : AiAction(
+        $"Adjust stock: {productName}",
+        [$"Batch: {batchLabel} · on hand {currentQty} → {currentQty + change} ({change:+#;-#})", $"Reason: {reason}"])
+{
+    public int BatchId { get; } = batchId;
+    public string ProductName { get; } = productName;
+    public int Change { get; } = change;
+    public string Reason { get; } = reason;
+}
+
 /// <summary>Builds the AI's proposed changes from its tool arguments, and saves them after the person confirms.</summary>
 public sealed class AssistantActions(CatalogService catalog, StockEntryService stock, ProductAssistant products, ShopClock clock)
 {
@@ -116,7 +127,43 @@ public sealed class AssistantActions(CatalogService catalog, StockEntryService s
         return new AddStockAction(items, Str(args, "invoice_no"));
     }
 
-    /// <summary>One product from a name or barcode; when several match, the AI gets the names to ask which one.</summary>
+    public async Task<AdjustStockAction> BuildAdjustStockAsync(JsonObject args, CancellationToken ct)
+    {
+        var (id, _) = await FindProductAsync(Str(args, "product"), ct);
+        var detail = await catalog.GetAsync(id, ct) ?? throw new PosException("that product no longer exists");
+        var change = Int(args, "change") ?? 0;
+        if (change == 0) throw new PosException("give a non-zero quantity change (for example -2 for damaged units)");
+        var reason = Str(args, "reason") ?? throw new PosException("give a short reason (for example \"damaged\" or \"stock count\")");
+        var wantedBatch = Str(args, "batch_no");
+        var batches = detail.Batches.Where(b => b.QtyOnHand > 0 || change > 0).ToList();
+        if (batches.Count == 0) batches = detail.Batches.ToList();
+        if (batches.Count == 0) throw new PosException($"\"{detail.Name}\" has no stock batches yet; use Add stock first");
+        BatchRow? batch;
+        if (wantedBatch is not null)
+        {
+            batch = batches.FirstOrDefault(b => string.Equals(b.BatchNo, wantedBatch, StringComparison.OrdinalIgnoreCase))
+                ?? throw new PosException($"no batch \"{wantedBatch}\" found for \"{detail.Name}\"");
+        }
+        else if (batches.Count == 1)
+        {
+            batch = batches[0];
+        }
+        else if (change < 0)
+        {
+            batch = batches.FirstOrDefault(b => b.QtyOnHand >= -change) ?? batches[0];
+        }
+        else
+        {
+            batch = batches[0];
+        }
+        if (batch.QtyOnHand + change < 0)
+            throw new PosException($"only {batch.QtyOnHand} left in batch {batch.BatchNo ?? "(default)"} of \"{detail.Name}\"");
+        return new AdjustStockAction(batch.Id, detail.Name, batch.BatchNo ?? "(default)", batch.QtyOnHand, change, reason);
+    }
+
+    internal Task<(int Id, string Name)> ResolveProductAsync(string? text, CancellationToken ct) => FindProductAsync(text, ct);
+
+    /// <summary>One product from a name or barcode (tolerates minor typos); asks when truly ambiguous.</summary>
     private async Task<(int Id, string Name)> FindProductAsync(string? text, CancellationToken ct)
     {
         text = (text ?? "").Trim();
@@ -125,8 +172,71 @@ public sealed class AssistantActions(CatalogService catalog, StockEntryService s
         var exact = found.Where(p => string.Equals(p.Name, text, StringComparison.OrdinalIgnoreCase) || string.Equals(p.Barcode, text, StringComparison.OrdinalIgnoreCase)).ToList();
         if (exact.Count == 1) return (exact[0].Id, exact[0].Name);
         if (found.Count == 1) return (found[0].Id, found[0].Name);
-        if (found.Count == 0) throw new PosException($"no product matches \"{text}\"");
-        throw new PosException($"several products match \"{text}\": {string.Join("; ", found.Select(f => f.Name))}. Ask the person which one");
+        if (found.Count > 1)
+            throw new PosException($"several products match \"{text}\": {string.Join("; ", found.Select(f => f.Name))}. Ask the person which one");
+
+        // Typo-tolerant fallback (e.g. "vitaming v2" -> "Vitamin V2", "viteam b" -> "Vitamin B")
+        var pool = await catalog.SearchAsync(null, includeInactive: true, limit: 400, ct: ct);
+        var scored = pool
+            .Select(p => (Product: p, Score: Similarity(text, p.Name, p.GenericName)))
+            .Where(x => x.Score >= 0.62)
+            .OrderByDescending(x => x.Score)
+            .Take(5)
+            .ToList();
+        if (scored.Count == 1 || (scored.Count > 1 && scored[0].Score - scored[1].Score >= 0.12))
+            return (scored[0].Product.Id, scored[0].Product.Name);
+        if (scored.Count > 1)
+            throw new PosException($"several products match \"{text}\": {string.Join("; ", scored.Select(s => s.Product.Name))}. Ask the person which one");
+        throw new PosException($"no product matches \"{text}\"");
+    }
+
+    private static double Similarity(string query, string name, string? generic)
+    {
+        static double ScorePair(string q, string target)
+        {
+            if (string.IsNullOrWhiteSpace(target)) return 0;
+            var qTokens = Tokenize(q);
+            var tTokens = Tokenize(target);
+            if (qTokens.Length == 0 || tTokens.Length == 0) return 0;
+            double sum = 0;
+            foreach (var qt in qTokens)
+            {
+                double best = 0;
+                foreach (var tt in tTokens)
+                {
+                    if (tt.Equals(qt, StringComparison.Ordinal)) { best = 1.0; break; }
+                    if (tt.StartsWith(qt, StringComparison.Ordinal) || qt.StartsWith(tt, StringComparison.Ordinal))
+                    {
+                        best = Math.Max(best, 0.9);
+                        continue;
+                    }
+                    var dist = EditDistance(qt, tt);
+                    var sim = 1.0 - (double)dist / Math.Max(qt.Length, tt.Length);
+                    if (sim > best) best = sim;
+                }
+                sum += best;
+            }
+            return sum / qTokens.Length;
+        }
+
+        return Math.Max(ScorePair(query, name), ScorePair(query, generic ?? ""));
+    }
+
+    private static string[] Tokenize(string s) =>
+        s.ToLowerInvariant().Split([' ', '-', '_', '/', '.', ','], StringSplitOptions.RemoveEmptyEntries);
+
+    private static int EditDistance(string a, string b)
+    {
+        var d = new int[a.Length + 1, b.Length + 1];
+        for (var i = 0; i <= a.Length; i++) d[i, 0] = i;
+        for (var j = 0; j <= b.Length; j++) d[0, j] = j;
+        for (var i = 1; i <= a.Length; i++)
+        for (var j = 1; j <= b.Length; j++)
+        {
+            var cost = a[i - 1] == b[j - 1] ? 0 : 1;
+            d[i, j] = Math.Min(Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1), d[i - 1, j - 1] + cost);
+        }
+        return d[a.Length, b.Length];
     }
 
     // ───────── Saving (after Confirm) ─────────
@@ -178,6 +288,11 @@ public sealed class AssistantActions(CatalogService catalog, StockEntryService s
             {
                 var deleted = await catalog.RemoveAsync(r.ProductId, actor, ct);
                 return deleted ? "Product deleted." : "Product taken off sale (it has bills or stock history). Find it under Products → Switched off.";
+            }
+            case AdjustStockAction a:
+            {
+                await stock.AdjustBatchAsync(a.BatchId, a.Change, a.Reason, actor, ct);
+                return $"Adjusted {a.ProductName} ({a.Change:+#;-#}): {a.Reason}.";
             }
             default:
                 throw new PosException("Unknown change.");

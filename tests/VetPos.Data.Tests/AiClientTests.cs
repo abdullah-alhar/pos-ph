@@ -118,5 +118,21 @@ public class AiClientTests
 
         Assert.Equal("openrouter/free", fake.Sent[0]["model"]!.GetValue<string>());
         Assert.True(fake.Sent[0]["provider"]!["require_parameters"]!.GetValue<bool>());
+        Assert.Null(fake.Sent[1]["tools"]);
+    }
+
+    [Fact]
+    public async Task Gemini_malformed_function_call_retries_once()
+    {
+        var provider = AiProviders.Get("gemini");
+        var fake = new FakeAi(
+            _ => Raw(HttpStatusCode.OK, """{"candidates":[{"finishReason":"MALFORMED_FUNCTION_CALL","content":{"role":"model"}}]}"""),
+            _ => Raw(HttpStatusCode.OK, """{"candidates":[{"content":{"role":"model","parts":[{"text":"Deworm puppies every 2 weeks until 12 weeks old."}]}}]}"""));
+        using var http = new HttpClient(fake);
+        var reply = await new AiClient(http).ChatAsync(provider.BaseUrl, "test-key", provider.DefaultModel,
+            new JsonArray { new JsonObject { ["role"] = "user", ["content"] = "Puppy deworming?" } }, null, default);
+
+        Assert.Contains("2 weeks", reply.Text, StringComparison.Ordinal);
+        Assert.Equal(2, fake.Sent.Count);
     }
 }

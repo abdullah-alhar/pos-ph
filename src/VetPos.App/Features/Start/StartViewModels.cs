@@ -66,10 +66,8 @@ public sealed record UserTile(UserInfo User)
     }
 }
 
-public sealed partial class LoginViewModel(AuthService auth, SettingsService settings, LogoService logo, Ui ui) : ObservableObject
+public sealed partial class LoginViewModel(AuthService auth, SettingsService settings, Ui ui) : ObservableObject
 {
-    public System.Windows.Media.ImageSource? ShopLogo { get; } = logo.Load();
-
     public System.Collections.ObjectModel.ObservableCollection<UserTile> Users { get; } = [];
 
     [ObservableProperty] private string _username = "";

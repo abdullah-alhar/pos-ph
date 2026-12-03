@@ -128,7 +128,14 @@ public sealed partial class BillEditorViewModel : PageViewModel, IDisposable
     public IReadOnlyList<KeyValuePair<string, string>> Fields { get; } = ReceiptFields.All.ToList();
     public IReadOnlyList<PieceAlign> Aligns { get; } = Enum.GetValues<PieceAlign>();
     public IReadOnlyList<TextSize> Sizes { get; } = Enum.GetValues<TextSize>();
-    public IReadOnlyList<DividerStyle> DividerStyles { get; } = Enum.GetValues<DividerStyle>();
+    public IReadOnlyList<KeyValuePair<DividerStyle, string>> DividerStyles { get; } =
+    [
+        new(DividerStyle.Solid, "Solid"),
+        new(DividerStyle.Dashed, "Dashed"),
+        new(DividerStyle.Dotted, "Dotted"),
+        new(DividerStyle.DoubleLine, "Double"),
+        new(DividerStyle.Stars, "Stars")
+    ];
     public IReadOnlyList<PrintWhen> Whens { get; } = Enum.GetValues<PrintWhen>();
     public IReadOnlyList<ItemLayout> Layouts { get; } = Enum.GetValues<ItemLayout>();
     public IReadOnlyList<QrSize> QrSizes { get; } = Enum.GetValues<QrSize>();
@@ -195,19 +202,29 @@ public sealed partial class BillEditorViewModel : PageViewModel, IDisposable
     [RelayCommand]
     private void ClearSelection() => Selected = null;
 
+    [ObservableProperty] private bool _expandAiChat;
+
+    [RelayCommand]
+    private void ToggleExpandAiChat() => ExpandAiChat = !ExpandAiChat;
+
     public IReadOnlyList<string> AiExamples { get; } =
     [
         "Put the logo on the left and shop name next to it",
         "Make the total big",
         "Add our WhatsApp 0771234567 as a QR at the bottom",
+        "Add a centered dotted line above the total at half width",
+        "Use a full-width double line above the total",
         "Save paper",
         "Use the modern design"
     ];
+
+    private string? _aiBaseDesign;
 
     /// <summary>
     /// Checks the AI setting first. Applies AI patches to a COPY, validates, and shows a preview
     /// with Apply and Discard. Nothing changes until the user clicks Apply.
     /// </summary>
+
     [RelayCommand]
     private async Task AskAi(string? request)
     {
@@ -227,8 +244,17 @@ public sealed partial class BillEditorViewModel : PageViewModel, IDisposable
                 return;
             }
 
-            var workingCopy = BuildCurrentDesignCopy();
-            var answer = await Task.Run(() => _ai.AskAsync(request, workingCopy, Ui.Session.Actor));
+            var baseline = BuildCurrentDesignCopy();
+            var baselineJson = baseline.ToJson();
+            var workingCopy = _aiBaseDesign == baselineJson && PendingAiDesign is { } pending ? pending.Clone() : baseline;
+            var selectedId = Selected?.Id;
+            var answer = await Task.Run(() => _ai.AskAsync(request, workingCopy, Ui.Session.Actor, selectedPieceId: selectedId));
+            if (BuildCurrentDesignCopy().ToJson() != baselineJson)
+            {
+                AiReply = "The design changed while AI was working. Ask again to use the latest version.";
+                AiChat.Add(new EditorChat(false, AiReply));
+                return;
+            }
             if (answer.Changes.Count > 0)
             {
                 var check = ReceiptCheck.Validate(answer.Design);
@@ -239,6 +265,7 @@ public sealed partial class BillEditorViewModel : PageViewModel, IDisposable
                     AiChat.Add(new EditorChat(false, blocked));
                     return;
                 }
+                _aiBaseDesign = baselineJson;
                 PendingAiDesign = answer.Design;
                 PendingAiSummary = string.Join(" · ", answer.Changes);
                 Render();
@@ -277,19 +304,32 @@ public sealed partial class BillEditorViewModel : PageViewModel, IDisposable
     [RelayCommand]
     private async Task ApplyAi()
     {
-        if (PendingAiDesign is null) return;
-        var check = ReceiptCheck.Validate(PendingAiDesign);
+        if (PendingAiDesign is not { } applied || AiBusy) return;
+        if (_aiBaseDesign != BuildCurrentDesignCopy().ToJson())
+        {
+            DiscardAi();
+            Ui.Toasts.Show("The design changed after this preview. Ask AI again to use the latest version.", ToastKind.Info);
+            return;
+        }
+        var check = ReceiptCheck.Validate(applied);
         if (!check.IsValid)
         {
             Ui.Toasts.Show($"That change would break your bill, so I did not apply it. ({check.Reason})", ToastKind.Error);
             return;
         }
         await SaveSnapshotSafeAsync("Before AI edit");
+        if (!ReferenceEquals(PendingAiDesign, applied)) return;
+        if (_aiBaseDesign != BuildCurrentDesignCopy().ToJson())
+        {
+            DiscardAi();
+            Ui.Toasts.Show("The design changed after this preview. Ask AI again to use the latest version.", ToastKind.Info);
+            return;
+        }
         Snapshot();
-        var applied = PendingAiDesign;
         var summary = PendingAiSummary;
         PendingAiDesign = null;
         PendingAiSummary = null;
+        _aiBaseDesign = null;
         LoadExact(applied.ToJson());
         Commit();
         await SaveSnapshotSafeAsync($"AI: {summary}");
@@ -302,6 +342,7 @@ public sealed partial class BillEditorViewModel : PageViewModel, IDisposable
         if (PendingAiDesign is null) return;
         PendingAiDesign = null;
         PendingAiSummary = null;
+        _aiBaseDesign = null;
         Render();
         Ui.Toasts.Show("AI preview discarded. Design unchanged.", ToastKind.Info);
     }
@@ -459,7 +500,12 @@ public sealed partial class BillEditorViewModel : PageViewModel, IDisposable
         _snapshotTimer.Start();
     }
 
-    partial void OnSelectedChanged(ReceiptPiece? value) => Render();
+    partial void OnSelectedChanged(ReceiptPiece? value)
+    {
+        OnPropertyChanged(nameof(CanAlignLayer));
+        OnPropertyChanged(nameof(LayerAlignment));
+        Render();
+    }
     partial void OnHeaderTextChanged(string value) => Changed();
     partial void OnFooterTextChanged(string value) => Changed();
     partial void OnShopNameChanged(string value) => Changed();
@@ -577,6 +623,29 @@ public sealed partial class BillEditorViewModel : PageViewModel, IDisposable
         var at = Selected is null ? Pieces.Count : Pieces.IndexOf(Selected) + 1;
         Pieces.Insert(at, piece);
         Selected = piece;
+        Commit();
+    }
+
+    public bool CanAlignLayer => Selected?.Type is PieceType.Text or PieceType.Logo or PieceType.Divider or PieceType.Barcode or PieceType.Qr;
+    public PieceAlign? LayerAlignment => Selected?.Type switch
+    {
+        PieceType.Barcode => Selected.BarcodeAlign,
+        PieceType.Qr => Selected.QrAlign,
+        _ when CanAlignLayer => Selected?.Align,
+        _ => null
+    };
+
+    [RelayCommand]
+    private void AlignLayer(PieceAlign alignment)
+    {
+        if (!CanAlignLayer || Selected is not { } piece || LayerAlignment == alignment) return;
+        switch (piece.Type)
+        {
+            case PieceType.Barcode: piece.BarcodeAlign = alignment; break;
+            case PieceType.Qr: piece.QrAlign = alignment; break;
+            default: piece.Align = alignment; break;
+        }
+        OnPropertyChanged(nameof(LayerAlignment));
         Commit();
     }
 

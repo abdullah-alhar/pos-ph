@@ -667,11 +667,14 @@ public sealed partial class BillingViewModel : PageViewModel
         }
     }
 
-    /// <summary>F7: find an old bill, print it again, or change it.</summary>
+    [RelayCommand]
+    private void AskAi() => Ui.AskAi();
+
+    /// <summary>F7: find an old bill, print it again, edit it, or return items.</summary>
     [RelayCommand]
     private async Task PastBills()
     {
-        var choice = await PastBillsDialog.ShowAsync(Ui.Dialogs, _sales, _clock);
+        var choice = await PastBillsDialog.ShowAsync(Ui.Dialogs, _sales, _clock, canEdit: IsOwner);
         if (choice is null) { Focus(); return; }
         if (choice.Action == PastBillAction.Print)
         {
@@ -680,15 +683,15 @@ public sealed partial class BillingViewModel : PageViewModel
             Focus();
             return;
         }
-        await ChangeBillAsync(choice.SaleId);
+        await ChangeBillAsync(choice.SaleId, isReturn: choice.Action == PastBillAction.Return);
         Focus();
     }
 
     /// <summary>
-    /// Changing a saved bill: the old bill is cancelled (kept in the records, stock goes back) and its
-    /// items open here as a new bill. Paying saves the new bill with "Replaces bill N".
+    /// Changing or returning items from a saved bill: the old bill is cancelled (kept in the records,
+    /// stock goes back) and its items open here as a new bill. Paying saves the replacement bill.
     /// </summary>
-    private async Task ChangeBillAsync(int saleId)
+    private async Task ChangeBillAsync(int saleId, bool isReturn = false)
     {
         if (HasLines)
         {
@@ -697,9 +700,11 @@ public sealed partial class BillingViewModel : PageViewModel
         }
         var old = await _sales.GetAsync(saleId);
         if (old is null || old.Status == SaleStatus.Voided) { Ui.Toasts.Show("That bill is already cancelled.", ToastKind.Info); return; }
-        if (!await Ui.Dialogs.ConfirmAsync($"Change bill {old.Number}?",
-                $"Bill {old.Number} ({Money.Format(old.Total, true)}) is cancelled and kept in the records. Its items open as a new bill so you can fix them and take payment again. The customer has already paid {Money.Format(old.Total, true)}: take or give back only the difference.",
-                "Change bill"))
+        var title = isReturn ? $"Return items from bill {old.Number}?" : $"Change bill {old.Number}?";
+        var prompt = isReturn
+            ? $"Bill {old.Number} ({Money.Format(old.Total, true)}) opens so you can remove returned items and keep or refund the rest. Stock goes back automatically and the edit is logged."
+            : $"Bill {old.Number} ({Money.Format(old.Total, true)}) is cancelled and kept in the records. Its items open as a new bill so you can fix them and take payment again. The customer has already paid {Money.Format(old.Total, true)}: take or give back only the difference.";
+        if (!await Ui.Dialogs.ConfirmAsync(title, prompt, isReturn ? "Open for return" : "Edit bill"))
             return;
         await Ui.Run(async () =>
         {
@@ -710,7 +715,10 @@ public sealed partial class BillingViewModel : PageViewModel
                 if (pin is null) return;
                 approver = (await _auth.FindOwnerByPinAsync(pin))?.ToActor() ?? throw new PosException("Wrong owner PIN.");
             }
-            await _sales.VoidAsync(old.Id, "Changed: replaced by a new bill", Ui.Session.Actor, approver);
+            var reason = isReturn ? "Return / refund: opened for adjusted bill" : "Changed: replaced by a new bill";
+            await _sales.VoidAsync(old.Id, reason, Ui.Session.Actor, approver);
+            if (isReturn)
+                await ErrorHandling.Quietly(() => _store.LogActionAsync(AuditActions.ReturnItem, $"Opened bill #{old.Number} for item return", Ui.Session.Actor), "audit return");
             ClearBill();
             LastSale = null;
             foreach (var l in old.Lines.Where(l => l.ProductId > 0))
@@ -723,8 +731,10 @@ public sealed partial class BillingViewModel : PageViewModel
             BillDiscount = old.BillDiscountType is { } bt && old.BillDiscountValue > 0 ? new Discount(bt, old.BillDiscountValue) : null;
             Selected = Lines.LastOrDefault();
             _replacesNumber = old.Number;
-            ChangingBill = $"Changing bill {old.Number}. The customer already paid {Money.Format(old.Total, true)}.";
-            Ui.Toasts.Show($"Bill {old.Number} is open. Change it, then press F12.");
+            ChangingBill = isReturn
+                ? $"Returning items from bill {old.Number}. Remove returned lines, then press F12."
+                : $"Editing bill {old.Number}. The customer already paid {Money.Format(old.Total, true)}.";
+            Ui.Toasts.Show($"Bill {old.Number} is open. Update lines, then press F12.");
         });
     }
 
@@ -776,7 +786,19 @@ public sealed partial class BillingViewModel : PageViewModel
         if (!IsOwner) { Ui.Toasts.Show("Editing a saved bill needs owner permission.", ToastKind.Warning); Focus(); return; }
         var id = LastSale?.SaleId ?? await _sales.LastSaleIdAsync(Ui.Session.Actor.Id);
         if (id is null) { Ui.Toasts.Show("There is no bill to edit yet.", ToastKind.Info); Focus(); return; }
-        await ChangeBillAsync(id.Value);
+        var choice = await PastBillsDialog.ShowAsync(Ui.Dialogs, _sales, _clock, initialSaleId: id.Value, editMode: true, canEdit: IsOwner);
+        if (choice is not null)
+        {
+            if (choice.Action == PastBillAction.Print)
+            {
+                await PrintAsync(choice.SaleId, reprint: true);
+                Ui.Toasts.Show($"Bill {choice.Number} sent to the printer.");
+            }
+            else
+            {
+                await ChangeBillAsync(choice.SaleId, isReturn: choice.Action == PastBillAction.Return);
+            }
+        }
         Focus();
     }
 
