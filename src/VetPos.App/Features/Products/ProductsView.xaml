@@ -12,38 +12,49 @@
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NewProductCommand}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
   </UserControl.InputBindings>
-  <Grid Margin="{StaticResource Pad.Page}">
+  <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" />
       <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
 
-    <DockPanel>
-      <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
-        <StackPanel>
-          <TextBlock Text="Products" Style="{StaticResource Text.PageTitle}" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-          <Button Command="{Binding AddWithAiCommand}" Margin="0,0,8,0" ToolTip="Opens the AI chat: describe or paste products in any words, check the card, Confirm">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Border Grid.ColumnSpan="2" MinHeight="60" Padding="24,6" Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Style="{StaticResource Button.Outline}" Command="{Binding AddWithAiCommand}" Margin="0,0,8,0" MinHeight="44">
             <StackPanel Orientation="Horizontal">
               <Path Style="{StaticResource AiSpark}" Width="16" Height="16" />
               <TextBlock Text="Add with AI" Margin="8,0,0,0" />
             </StackPanel>
           </Button>
-          <Button Style="{StaticResource Button.Primary}" Content="Add product" ds:Ds.KeyHint="Ctrl+N" Command="{Binding NewProductCommand}" />
+          <Button Style="{StaticResource Button.Primary}" Content="Add product" ds:Ds.KeyHint="Ctrl+N"
+                  Command="{Binding NewProductCommand}" MinHeight="44" />
         </StackPanel>
+        <TextBlock Text="Products" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+
+    <DockPanel Grid.Row="1" Margin="24,20,24,24">
+      <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="1.4*" />
+        </Grid.ColumnDefinitions>
+        <WrapPanel Grid.Column="1" Margin="10,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <RadioButton Style="{StaticResource Segment}" Content="All products" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=All}" />
+          <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=LowStock}">
+            <TextBlock><Run Text="Low stock (" /><Run Text="{Binding LowCount, Mode=OneWay}" /><Run Text=")" /></TextBlock>
+          </RadioButton>
+          <RadioButton Style="{StaticResource Segment}" Content="Switched off" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Inactive}" />
+        </WrapPanel>
+        <TextBox Style="{StaticResource Input.Search}" VerticalAlignment="Center" ds:Ds.Icon="&#xE721;" ds:Ds.Placeholder="Search by name or barcode"
+                 Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" MinHeight="44" />
       </Grid>
-
-      <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-        <RadioButton Style="{StaticResource Segment}" Content="All products" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=All}" />
-        <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=LowStock}">
-          <TextBlock><Run Text="Low stock (" /><Run Text="{Binding LowCount, Mode=OneWay}" /><Run Text=")" /></TextBlock>
-        </RadioButton>
-        <RadioButton Style="{StaticResource Segment}" Content="Switched off" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Inactive}" />
-      </WrapPanel>
-
-      <TextBox DockPanel.Dock="Top" Style="{StaticResource Input.Search}" ds:Ds.Icon="&#xE721;" ds:Ds.Placeholder="Search by name or barcode"
-               Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14" />
 
       <Border Style="{StaticResource Card}" Padding="0">
         <Grid>
@@ -127,7 +138,7 @@
     </DockPanel>
 
     <!-- ───────── Editor panel ───────── -->
-    <Border Grid.Column="1" Width="340" Margin="12,0,0,0" Style="{StaticResource Card}" Padding="0"
+    <Border Grid.Column="1" Grid.Row="1" Width="340" Margin="0,20,24,84" Style="{StaticResource Card}" Padding="0"
             Visibility="{Binding Editor, Converter={StaticResource NullToCollapsed}}">
       <DockPanel DataContext="{Binding Editor}">
         <Grid DockPanel.Dock="Top" Margin="20,18,12,8">

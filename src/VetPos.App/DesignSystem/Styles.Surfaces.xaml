@@ -6,59 +6,38 @@
     <ResourceDictionary Source="Tokens.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-  <!-- The AI mark: a big four-point spark with a small one (like the old ShopPOS assistant). -->
-  <Geometry x:Key="Geometry.AiSpark">M12 2 C12.7 7.6 16.4 11.3 22 12 C16.4 12.7 12.7 16.4 12 22 C11.3 16.4 7.6 12.7 2 12 C7.6 11.3 11.3 7.6 12 2 Z M19.5 1 C19.7 2.7 20.8 3.8 22.5 4 C20.8 4.2 19.7 5.3 19.5 7 C19.3 5.3 18.2 4.2 16.5 4 C18.2 3.8 19.3 2.7 19.5 1 Z</Geometry>
-  <LinearGradientBrush x:Key="Brush.AiGradient" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#2BC3B7" Offset="0" />
-    <GradientStop Color="#0B7A75" Offset="0.55" />
-    <GradientStop Color="#0A5C7A" Offset="1" />
-  </LinearGradientBrush>
-  <!-- Spark in the gradient (on light backgrounds). -->
+  <Geometry x:Key="Geometry.AiSpark">M12,3 L14,9 L20,11 L14,13 L12,19 L10,13 L4,11 L10,9 Z</Geometry>
+  <SolidColorBrush x:Key="Brush.AiTeal" Color="#0F766E" />
   <Style x:Key="AiSpark" TargetType="Path">
     <Setter Property="Data" Value="{StaticResource Geometry.AiSpark}" />
-    <Setter Property="Fill" Value="{StaticResource Brush.AiGradient}" />
+    <Setter Property="Stroke" Value="{StaticResource Brush.AiTeal}" />
+    <Setter Property="StrokeThickness" Value="1.8" />
+    <Setter Property="StrokeLineJoin" Value="Round" />
     <Setter Property="Stretch" Value="Uniform" />
     <Setter Property="Width" Value="18" />
     <Setter Property="Height" Value="18" />
-    <Setter Property="SnapsToDevicePixels" Value="False" />
   </Style>
-  <!-- White spark (on the gradient button). -->
   <Style x:Key="AiSpark.White" TargetType="Path" BasedOn="{StaticResource AiSpark}">
-    <Setter Property="Fill" Value="White" />
+    <Setter Property="Stroke" Value="White" />
   </Style>
-  <!-- Round floating "Ask AI" button. -->
   <Style x:Key="AiFab" TargetType="Button">
     <Setter Property="Width" Value="56" />
     <Setter Property="Height" Value="56" />
     <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Focusable" Value="False" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
     <Setter Property="ToolTip" Value="Ask AI (Ctrl+J)" />
+    <Setter Property="AutomationProperties.Name" Value="Ask VetPOS AI" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
-            <Grid.RenderTransform><ScaleTransform x:Name="S" /></Grid.RenderTransform>
-            <Ellipse Fill="{StaticResource Brush.AiGradient}" />
-            <Path Style="{StaticResource AiSpark.White}" Width="24" Height="24" />
-          </Grid>
+          <Border x:Name="Disc" Background="{StaticResource Brush.AiTeal}" CornerRadius="28"
+                  BorderBrush="White" BorderThickness="3" Effect="{DynamicResource Shadow.Card}">
+            <Path Style="{StaticResource AiSpark.White}" Width="26" Height="26"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Root" Property="Opacity" Value="0.92" />
-            </Trigger>
-            <Trigger Property="IsPressed" Value="True">
-              <Trigger.EnterActions>
-                <BeginStoryboard><Storyboard>
-                  <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="0.94" Duration="0:0:0.1" />
-                  <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="0.94" Duration="0:0:0.1" />
-                </Storyboard></BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard><Storyboard>
-                  <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.16" />
-                  <DoubleAnimation Storyboard.TargetName="S" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.16" />
-                </Storyboard></BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Disc" Property="Opacity" Value="0.92" /></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Disc" Property="Opacity" Value="0.82" /></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

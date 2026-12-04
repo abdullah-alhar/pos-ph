@@ -343,40 +343,6 @@
           </Button>
         </Grid>
       </Border>
-      <Border DockPanel.Dock="Top" Height="48" Padding="24,0" Background="{DynamicResource Brush.Surface}"
-              BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1"
-              Visibility="{Binding ShowAiButton, Converter={StaticResource BoolToVisibility}}">
-        <Grid>
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <TextBlock Text="{Binding Selected.Title}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" />
-            <TextBlock Text=" · " Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="2,0"
-                       Visibility="{Binding Selected.Shortcut, Converter={StaticResource NullToCollapsed}}" />
-            <TextBlock Text="{Binding Selected.Shortcut}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
-                       Visibility="{Binding Selected.Shortcut, Converter={StaticResource NullToCollapsed}}" />
-          </StackPanel>
-          <Button HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" Focusable="False" MinHeight="40"
-                  Command="{Binding ToggleAssistantCommand}" ToolTip="Ask AI on this page (Ctrl+J)" AutomationProperties.Name="Ask AI">
-            <Button.Template>
-              <ControlTemplate TargetType="Button">
-                <Border x:Name="Pill" CornerRadius="999" Padding="14,6" Background="{StaticResource Brush.AiGradient}">
-                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Style="{StaticResource AiSpark.White}" Width="18" Height="18" VerticalAlignment="Center" />
-                    <TextBlock Text="Ask AI" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
-                    <Border Background="#33FFFFFF" CornerRadius="6" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                      <TextBlock Text="Ctrl+J" Foreground="White" FontSize="14" FontWeight="Medium" />
-                    </Border>
-                  </StackPanel>
-                </Border>
-                <ControlTemplate.Triggers>
-                  <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Pill" Property="Opacity" Value="0.90" />
-                  </Trigger>
-                </ControlTemplate.Triggers>
-              </ControlTemplate>
-            </Button.Template>
-          </Button>
-        </Grid>
-      </Border>
       <Border DockPanel.Dock="Top" Padding="14,6" Background="{DynamicResource Brush.AccentSoft}"
               BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1">
         <Border.Style>
@@ -467,29 +433,39 @@
       </Border>
     </Grid>
 
-    <!-- ───────── AI drawer (Ctrl+J): slides over the right edge; the page underneath keeps its size ───────── -->
-    <Border x:Name="AiDrawer" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Width="480" Panel.ZIndex="20"
-            Background="{DynamicResource Brush.Background}" BorderBrush="{DynamicResource Brush.LineStrong}" BorderThickness="1,0,0,0"
-            Visibility="{Binding IsAssistantOpen, Converter={StaticResource BoolToVisibility}}">
+    <Button Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            Margin="0,0,24,24" Style="{StaticResource AiFab}" Command="{Binding ToggleAssistantCommand}"
+            Visibility="{Binding ShowAiButton, Converter={StaticResource BoolToVisibility}}" />
+
+    <Border x:Name="AiDrawer" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            Width="340" Height="440" Margin="0,0,24,92" CornerRadius="16"
+            Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1"
+            Effect="{DynamicResource Shadow.Card}" Visibility="{Binding IsAssistantOpen, Converter={StaticResource BoolToVisibility}}">
       <Border.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding ToggleAssistantCommand}" />
       </Border.InputBindings>
       <DockPanel>
-        <Grid DockPanel.Dock="Top" Height="60" Margin="16,0,10,0">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Grid Width="30" Height="30">
-              <Ellipse Fill="{StaticResource Brush.AiGradient}" />
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1" Padding="14,8">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Style="{StaticResource Button.Subtle}" Width="36" MinHeight="38" Padding="0"
+                      FontFamily="{StaticResource Font.Icons}" Content="&#xE710;" ToolTip="New chat"
+                      AutomationProperties.Name="New chat" Command="{Binding DrawerAssistant.ClearCommand}" />
+              <Button Style="{StaticResource Button.Outline}" Width="36" MinHeight="38" Padding="0"
+                      FontFamily="{StaticResource Font.Icons}" Content="&#xE711;" ToolTip="Close (Esc or Ctrl+J)"
+                      AutomationProperties.Name="Close AI" Command="{Binding ToggleAssistantCommand}" />
+            </StackPanel>
+            <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="15" Background="{StaticResource Brush.AiTeal}"
+                    VerticalAlignment="Center" Margin="0,0,10,0">
               <Path Style="{StaticResource AiSpark.White}" Width="15" Height="15" />
-            </Grid>
-            <TextBlock Text="Ask AI" FontSize="17" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-            <Button Style="{StaticResource Button.Subtle}" Width="48" MinHeight="48" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="16" Content="&#xE710;"
-                    ToolTip="New chat" Command="{Binding DrawerAssistant.ClearCommand}" Focusable="False" />
-            <Button Style="{StaticResource Button.Subtle}" Width="48" MinHeight="48" Padding="0" FontFamily="{StaticResource Font.Icons}" FontSize="16" Content="&#xE711;"
-                    ToolTip="Close (Esc or Ctrl+J)" Command="{Binding ToggleAssistantCommand}" Focusable="False" Margin="2,0,0,0" />
-          </StackPanel>
-        </Grid>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Ask VetPOS AI" FontWeight="Bold" />
+              <TextBlock Text="Sees this screen · asks before changing" FontSize="12"
+                         Foreground="{DynamicResource Brush.TextSecondary}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
         <ContentControl Content="{Binding DrawerAssistant}">
           <ContentControl.Style>
             <Style TargetType="ContentControl">

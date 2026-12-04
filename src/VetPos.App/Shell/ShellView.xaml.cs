@@ -8,12 +8,15 @@ namespace VetPos.App.Shell;
 
 public partial class ShellView : UserControl
 {
+    private WeakReference<UIElement>? _focusBeforeAssistant;
+
     public ShellView()
     {
         InitializeComponent();
         SizeChanged += (_, e) =>
         {
             if (DataContext is ShellViewModel vm) vm.SetWindowWidth(e.NewSize.Width);
+            AiDrawer.MaxHeight = Math.Max(0, e.NewSize.Height - 104);
         };
         DataContextChanged += (_, e) =>
         {
@@ -25,8 +28,8 @@ public partial class ShellView : UserControl
                     Dispatcher.BeginInvoke(() => { PaletteBox.Focus(); Keyboard.Focus(PaletteBox); }, DispatcherPriority.Input);
                 else if (a.PropertyName == nameof(ShellViewModel.CurrentPage))
                     Dispatcher.BeginInvoke(() => Motion.ScreenEnter(PageHost), DispatcherPriority.Loaded);
-                else if (a.PropertyName == nameof(ShellViewModel.IsAssistantOpen) && vm.IsAssistantOpen)
-                    Dispatcher.BeginInvoke(() => Motion.SlideInFromRight(AiDrawer), DispatcherPriority.Loaded);
+                else if (a.PropertyName == nameof(ShellViewModel.IsAssistantOpen))
+                    OnAssistantVisibilityChanged(vm.IsAssistantOpen);
             };
         };
         // Double-click outside the AI drawer closes it (the click still does its normal job).
@@ -45,6 +48,28 @@ public partial class ShellView : UserControl
                 e.Handled = true;
             }
         };
+    }
+
+    private void OnAssistantVisibilityChanged(bool isOpen)
+    {
+        if (isOpen)
+        {
+            if (Keyboard.FocusedElement is UIElement focused && IsInside(focused, this))
+                _focusBeforeAssistant = new WeakReference<UIElement>(focused);
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (AiDrawer.IsVisible) Motion.FadeScaleIn(AiDrawer);
+            }, DispatcherPriority.Loaded);
+            return;
+        }
+        if (_focusBeforeAssistant?.TryGetTarget(out var target) == true)
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (target.IsVisible && target.IsEnabled && IsInside(target, this)
+                    && DataContext is ShellViewModel { IsPaletteOpen: false, IsAssistantOpen: false })
+                    target.Focus();
+            }, DispatcherPriority.Input);
+        _focusBeforeAssistant = null;
     }
 
     private static bool IsInside(DependencyObject d, DependencyObject container)

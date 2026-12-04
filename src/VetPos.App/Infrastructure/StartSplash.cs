@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -50,6 +51,43 @@ public sealed class StartSplash
 
     public static StartSplash Show()
     {
+        var (root, status, shop, progress, logo, motion) = CreateCard();
+        var window = new Window
+        {
+            Width = 600,
+            Height = 400,
+            WindowStyle = WindowStyle.None,
+            ResizeMode = ResizeMode.NoResize,
+            Title = "VetPOS",
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            ShowInTaskbar = true,
+            Content = root,
+            Icon = new BitmapImage(new Uri("pack://application:,,,/VetPOS;component/Assets/vetpos.ico")),
+        };
+        motion?.Begin(root, isControllable: true);
+        window.Show();
+        // The splash must not become the lifetime owner of the main window.
+        if (ReferenceEquals(Application.Current.MainWindow, window)) Application.Current.MainWindow = null;
+        return new StartSplash(window, root, status, shop, progress, logo, motion);
+    }
+
+    internal static FrameworkElement CreateOverlay()
+    {
+        var (root, status, shop, _, logo, motion) = CreateCard(indeterminate: true);
+        status.SetBinding(TextBlock.TextProperty, new Binding("LoadingText"));
+        shop.SetBinding(TextBlock.TextProperty, new Binding("Screen.ShopName") { FallbackValue = "" });
+        logo.SetBinding(Image.SourceProperty, new Binding("ShopLogo") { TargetNullValue = logo.Source });
+        if (motion is not null)
+            root.IsVisibleChanged += (_, _) =>
+            {
+                if (root.IsVisible) motion.Begin(root, isControllable: true);
+                else motion.Remove(root);
+            };
+        return root;
+    }
+
+    private static (Grid Root, TextBlock Status, TextBlock Shop, Border Progress, Image Logo, Storyboard? Motion) CreateCard(bool indeterminate = false)
+    {
         var motion = Motion.Enabled ? new Storyboard() : null;
         var mark = new Grid { Width = 64, Height = 64 };
         if (motion is not null)
@@ -92,13 +130,13 @@ public sealed class StartSplash
         };
         var progress = new Border
         {
-            Width = TrackWidth * 0.04,
+            Width = indeterminate ? TrackWidth : TrackWidth * 0.04,
             HorizontalAlignment = HorizontalAlignment.Left,
-            Background = Teal,
+            Background = indeterminate ? Track : Teal,
             CornerRadius = new CornerRadius(3),
         };
         track.Child = progress;
-        if (motion is not null) AddProgressShine(progress, motion);
+        if (motion is not null) AddProgressShine(progress, motion, indeterminate ? Teal.Color : Colors.White);
 
         var status = Label("Starting VetPOS…", 13, StatusInk);
         status.Margin = new Thickness(0, 12, 0, 0);
@@ -167,24 +205,8 @@ public sealed class StartSplash
             Background = Backdrop,
             Children = { card },
         };
-        TextElement.SetFontFamily(root, new FontFamily(new Uri("pack://application:,,,/VetPOS;component/"), "./Assets/Fonts/#Inter, Segoe UI"));
-        var window = new Window
-        {
-            Width = 600,
-            Height = 400,
-            WindowStyle = WindowStyle.None,
-            ResizeMode = ResizeMode.NoResize,
-            Title = "VetPOS",
-            WindowStartupLocation = WindowStartupLocation.CenterScreen,
-            ShowInTaskbar = true,
-            Content = root,
-            Icon = new BitmapImage(new Uri("pack://application:,,,/VetPOS;component/Assets/vetpos.ico")),
-        };
-        motion?.Begin(root, isControllable: true);
-        window.Show();
-        // The splash must not become the lifetime owner of the main window.
-        if (ReferenceEquals(Application.Current.MainWindow, window)) Application.Current.MainWindow = null;
-        return new StartSplash(window, root, status, shop, progress, logo, motion);
+        TextElement.SetFontFamily(root, new FontFamily("pack://application:,,,/VetPOS;component/Assets/Fonts/#Inter, Segoe UI"));
+        return (root, status, shop, progress, logo, motion);
     }
 
     private static SolidColorBrush Brush(byte red, byte green, byte blue)
@@ -202,11 +224,11 @@ public sealed class StartSplash
         HorizontalAlignment = HorizontalAlignment.Center,
     };
 
-    private static void AddProgressShine(Border progress, Storyboard motion)
+    private static void AddProgressShine(Border progress, Storyboard motion, Color color)
     {
         const double shineWidth = TrackWidth * 0.4;
-        var highlight = Color.FromArgb(153, 255, 255, 255);
-        var clear = Color.FromArgb(0, 255, 255, 255);
+        var highlight = Color.FromArgb(153, color.R, color.G, color.B);
+        var clear = Color.FromArgb(0, color.R, color.G, color.B);
         var gradient = new LinearGradientBrush(
             new GradientStopCollection { new(clear, 0), new(highlight, 0.5), new(clear, 1) },
             new Point(0, 0.5), new Point(1, 0.5));

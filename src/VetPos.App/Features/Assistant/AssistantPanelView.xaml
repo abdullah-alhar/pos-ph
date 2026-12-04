@@ -31,12 +31,12 @@
         <TextBlock Text="{Binding VoiceStatus}" TextWrapping="Wrap" Style="{StaticResource Text.Caption}"
                    Margin="4,0,4,6" Visibility="{Binding VoiceStatus, Converter={StaticResource NullToCollapsed}}" />
         <DockPanel>
-          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Width="46" MinHeight="56" Padding="0" VerticalAlignment="Bottom"
-                  Command="{Binding AskCommand}" ToolTip="Send (Enter)" Focusable="False">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Width="44" MinHeight="44" Padding="0" VerticalAlignment="Bottom"
+                  Command="{Binding AskCommand}" ToolTip="Send (Enter)" AutomationProperties.Name="Send">
             <TextBlock Text="&#xE724;" FontFamily="{StaticResource Font.Icons}" FontSize="16" />
           </Button>
           <TextBox x:Name="InputBox" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent"
-                   ds:Ds.Placeholder="Ask anything: shop data, vet care, bills, stock…" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="150" MinHeight="56"
+                   ds:Ds.Placeholder="Ask or tell the AI what to do" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="104" MinHeight="44"
                    FontSize="15" Padding="10,8" VerticalContentAlignment="Top" Margin="0,0,6,0" />
         </DockPanel>
       </StackPanel>
@@ -51,7 +51,7 @@
           <ItemsControl ItemsSource="{Binding Suggestions}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Content="{Binding}" Margin="0,0,0,6" HorizontalContentAlignment="Left" MinHeight="42" Focusable="False"
+                <Button Content="{Binding}" Margin="0,0,0,6" HorizontalContentAlignment="Left" MinHeight="42"
                         Command="{Binding DataContext.AskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -89,9 +89,9 @@
                                 </ItemsControl.ItemTemplate>
                               </ItemsControl>
                               <StackPanel x:Name="Buttons" Orientation="Horizontal" Margin="0,10,0,0">
-                                <Button Style="{StaticResource Button.Primary}" Content="Confirm" MinHeight="48" Focusable="False"
+                                <Button Style="{StaticResource Button.Primary}" Content="Confirm" MinHeight="48"
                                         Command="{Binding DataContext.ConfirmActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                <Button Style="{StaticResource Button.Subtle}" Content="Cancel" MinHeight="48" Margin="6,0,0,0" Focusable="False"
+                                <Button Style="{StaticResource Button.Subtle}" Content="Cancel" MinHeight="48" Margin="6,0,0,0"
                                         Command="{Binding DataContext.CancelActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                               </StackPanel>
                               <ProgressBar x:Name="Busy" IsIndeterminate="True" Height="3" Margin="0,10,0,0" Visibility="Collapsed" />

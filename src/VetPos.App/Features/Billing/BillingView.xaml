@@ -140,29 +140,40 @@
       <ColumnDefinition Width="0.30*" MinWidth="420" MaxWidth="520" />
     </Grid.ColumnDefinitions>
 
-    <!-- ───────── Left: scan box + Ask AI, bill items, 48 px shortcut buttons ───────── -->
-    <DockPanel Margin="20,14,18,14">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Border Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1" Padding="24,6">
+      <DockPanel MinHeight="47">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Style="{StaticResource Button.Outline}" Content="Past bills" ds:Ds.Icon="&#xE823;" ds:Ds.KeyHint="F7"
+                  MinHeight="46" Command="{Binding PastBillsCommand}" />
+          <Button Style="{StaticResource Button.Outline}" ds:Ds.Icon="&#xE769;" ds:Ds.KeyHint="F9"
+                  MinHeight="46" Margin="8,0,0,0" Command="{Binding RecallCommand}">
+            <TextBlock Text="{Binding HeldCount, StringFormat='Held ({0})'}" />
+          </Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="Billing" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+          <Border Style="{StaticResource Badge}" Margin="10,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding CountText}" />
+          </Border>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Padding="24,6,88,6" MinHeight="34">
+      <TextBlock Text="F2 scan     F12 pay     F8 hold     Ctrl+J ask AI" Style="{StaticResource Text.Caption}"
+                 HorizontalAlignment="Right" VerticalAlignment="Center" />
+    </Border>
+
+    <!-- Scan box and bill items. -->
+    <DockPanel Grid.Row="1" Margin="24,20,20,16">
       <Grid DockPanel.Dock="Top" Margin="0,0,0,12" Panel.ZIndex="10">
         <DockPanel>
-          <Button DockPanel.Dock="Right" MinHeight="56" Margin="12,0,0,0" Cursor="Hand" Focusable="False"
-                  Command="{Binding AskAiCommand}" ToolTip="Ask AI about this bill or products (Ctrl+J)" AutomationProperties.Name="Ask AI">
-            <Button.Template>
-              <ControlTemplate TargetType="Button">
-                <Border x:Name="Bd" CornerRadius="{StaticResource Radius.Button}" Padding="16,0" Background="{StaticResource Brush.AiGradient}" Effect="{DynamicResource Shadow.Card}">
-                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Style="{StaticResource AiSpark.White}" Width="20" Height="20" VerticalAlignment="Center" />
-                    <TextBlock Text="Ask AI" Foreground="White" FontSize="16" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
-                    <Border Background="#2EFFFFFF" CornerRadius="6" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
-                      <TextBlock Text="Ctrl+J" Foreground="White" FontSize="14" FontWeight="Medium" />
-                    </Border>
-                  </StackPanel>
-                </Border>
-                <ControlTemplate.Triggers>
-                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.92" /></Trigger>
-                </ControlTemplate.Triggers>
-              </ControlTemplate>
-            </Button.Template>
-          </Button>
           <TextBox x:Name="ScanBox" Style="{StaticResource Input.Search}" MinHeight="56" FontSize="18"
                    ds:Ds.Icon="&#xE721;" ds:Ds.Placeholder="Scan a barcode or type a product name"
                    ds:Ds.KeyHint="F2" ds:Ds.Error="{Binding SearchError}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
@@ -288,8 +299,6 @@
         <Button Content="Price" ds:Ds.Icon="&#xE8EC;" ds:Ds.KeyHint="F4" Command="{Binding EditPriceCommand}" />
         <Button Content="Discount" ds:Ds.Icon="&#xE8C7;" ds:Ds.KeyHint="F5" Command="{Binding LineDiscountCommand}" />
         <Button Content="Remove" ds:Ds.Icon="&#xE74D;" ds:Ds.KeyHint="Del" Command="{Binding RemoveLineCommand}" />
-        <Button Content="Past bills" ds:Ds.Icon="&#xE823;" ds:Ds.KeyHint="F7" Command="{Binding PastBillsCommand}" />
-        <Button Content="Reprint" ds:Ds.Icon="&#xE749;" ds:Ds.KeyHint="F10" Command="{Binding ReprintLastCommand}" />
         <Button Content="All keys" ds:Ds.Icon="&#xE897;" ds:Ds.KeyHint="F1" Click="OnHelp" />
       </WrapPanel>
 
@@ -380,26 +389,27 @@
     </DockPanel>
 
     <!-- ───────── Right: wider 30% (420–520 px) bill panel ───────── -->
-    <Border Grid.Column="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1,0,0,0">
+    <Border Grid.Column="1" Grid.Row="1" Margin="0,20,24,16" Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1" CornerRadius="12">
       <Grid>
         <DockPanel Visibility="{Binding ShowSuccess, Converter={StaticResource InverseBoolToVisibility}}">
           <StackPanel DockPanel.Dock="Bottom" Margin="20,0,20,18">
-            <!-- Hero amount due card (64 px bold) -->
-            <Border CornerRadius="{StaticResource Radius.Card}" Background="{DynamicResource Brush.AccentSoft}" Padding="18,14" Margin="0,0,0,12">
+
+            <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Padding="0,12" Margin="0,0,0,8">
               <StackPanel>
-                <TextBlock Text="Amount due" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}" />
+                <TextBlock Text="TOTAL" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}" />
                 <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,2,0,0">
-                  <TextBlock FontSize="{StaticResource FontSize.Total}" FontWeight="Bold" Foreground="{DynamicResource Brush.Text}" Typography.NumeralAlignment="Tabular">
+                  <TextBlock FontSize="40" FontWeight="Bold" Foreground="{DynamicResource Brush.Text}" Typography.NumeralAlignment="Tabular">
                     <Run Text="Rs" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}" /> <Run Text="{Binding Totals.Total, Mode=OneWay, Converter={StaticResource Money}}" />
                   </TextBlock>
                 </Viewbox>
               </StackPanel>
             </Border>
 
-            <!-- 80 px Pay button -->
-            <Button Style="{StaticResource Button.Pay}" MinHeight="80" Command="{Binding PayCommand}" Focusable="False" HorizontalContentAlignment="Center"
+
+            <Button Style="{StaticResource Button.Primary}" MinHeight="64" FontSize="22" Command="{Binding PayCommand}" HorizontalContentAlignment="Center"
                     ds:Ds.KeyHint="F12" IsEnabled="{Binding HasLines}">
-              <TextBlock Text="{Binding PayText}" />
+              <TextBlock Text="Pay" />
             </Button>
 
             <!-- 2x2 grid of 56 px buttons with icons -->
@@ -408,19 +418,14 @@
                       Command="{Binding BillDiscountEditCommand}" Margin="0,0,6,10" Focusable="False" IsEnabled="{Binding HasLines}" />
               <Button Style="{StaticResource Button.Outline}" MinHeight="56" Content="Hold" ds:Ds.Icon="&#xE769;" ds:Ds.KeyHint="F8"
                       Command="{Binding HoldCommand}" Margin="6,0,0,10" Focusable="False" IsEnabled="{Binding HasLines}" />
-              <Button Style="{StaticResource Button.Outline}" MinHeight="56" ds:Ds.Icon="&#xE823;" Command="{Binding RecallCommand}"
-                      Margin="0,0,6,0" Focusable="False" ds:Ds.KeyHint="F9">
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="Held" />
-                  <Border CornerRadius="8" Background="{DynamicResource Brush.Accent}" Padding="7,1" Margin="6,0,0,0"
-                          Visibility="{Binding HeldCount, Converter={StaticResource PositiveToVisible}}">
-                    <TextBlock Text="{Binding HeldCount}" Foreground="{DynamicResource Brush.OnAccent}" FontSize="14" FontWeight="SemiBold" />
-                  </Border>
-                </StackPanel>
-              </Button>
-              <Button Style="{StaticResource Button.Outline}" MinHeight="56" Content="New" ds:Ds.Icon="&#xE710;" ds:Ds.KeyHint="Ctrl+N"
+              <Button Style="{StaticResource Button.Outline}" MinHeight="48" Content="Clear bill"
+                      Foreground="{DynamicResource Brush.Danger}" ds:Ds.Icon="&#xE74D;" ds:Ds.KeyHint="Ctrl+Del"
+                      Command="{Binding ClearBillWithConfirmCommand}" Margin="0,0,6,0" IsEnabled="{Binding HasLines}" />
+              <Button Style="{StaticResource Button.Outline}" MinHeight="48" Content="New bill" ds:Ds.Icon="&#xE710;" ds:Ds.KeyHint="Ctrl+N"
                       Command="{Binding NewBillCommand}" Margin="6,0,0,0" Focusable="False" />
             </UniformGrid>
+            <Button Style="{StaticResource Button.Subtle}" Content="Print last receipt again" ds:Ds.Icon="&#xE749;"
+                    ds:Ds.KeyHint="F10" Command="{Binding ReprintLastCommand}" Margin="0,8,56,0" HorizontalAlignment="Left" />
           </StackPanel>
 
           <StackPanel Margin="22,20,22,0" DockPanel.Dock="Top">

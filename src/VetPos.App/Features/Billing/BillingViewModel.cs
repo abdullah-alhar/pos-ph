@@ -77,7 +77,6 @@ public sealed partial class BillingViewModel : PageViewModel
     public bool HasLineDiscounts => Totals.LineDiscountTotal > 0;
     public string BillDiscountLabel => BillDiscount?.Type == DiscountType.Percent ? $"Bill discount ({BillDiscount.Describe()})" : "Bill discount";
     public string CountText => $"{Lines.Count} item{(Lines.Count == 1 ? "" : "s")} · {Lines.Sum(l => l.Qty)} unit{(Lines.Sum(l => l.Qty) == 1 ? "" : "s")}";
-    public string PayText => HasLines ? $"Pay  {Money.Format(Totals.Total, true)}" : "Pay";
 
     /// <summary>The view puts the cursor back in the scan box after every action.</summary>
     public event EventHandler? FocusScan;
@@ -141,7 +140,6 @@ public sealed partial class BillingViewModel : PageViewModel
         OnPropertyChanged(nameof(HasBillDiscount));
         OnPropertyChanged(nameof(HasLineDiscounts));
         OnPropertyChanged(nameof(CountText));
-        OnPropertyChanged(nameof(PayText));
         _draftTimer.Stop();
         _draftTimer.Start();
     }

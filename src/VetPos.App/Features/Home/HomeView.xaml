@@ -178,7 +178,7 @@
                   </MultiDataTrigger>
                   <DataTrigger Binding="{Binding IsAi}" Value="True">
                     <Setter TargetName="Spark" Property="Visibility" Value="Visible" />
-                    <Setter TargetName="Spark" Property="Fill" Value="{StaticResource Tile.Purple.Ink}" />
+                    <Setter TargetName="Spark" Property="Stroke" Value="{StaticResource Tile.Purple.Ink}" />
                   </DataTrigger>
                 </DataTemplate.Triggers>
               </DataTemplate>

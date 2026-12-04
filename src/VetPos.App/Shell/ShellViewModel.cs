@@ -139,14 +139,11 @@ public sealed partial class ShellViewModel : ObservableObject
     partial void OnIsAssistantOpenChanged(bool value)
     {
         if (value) DrawerAssistant ??= Assistant;
-        UpdateShowAiButton();
     }
-
-    [ObservableProperty] private bool _showAiButton = true;
 
     public bool IsHomePage => CurrentPage is HomeViewModel;
 
-    private void UpdateShowAiButton() => ShowAiButton = !IsAssistantOpen && CurrentPage is not (AssistantViewModel or HomeViewModel);
+    public bool ShowAiButton => CurrentPage is not AssistantViewModel;
 
     private static string ScreenKeyFor(object? page) => page switch
     {
@@ -169,7 +166,7 @@ public sealed partial class ShellViewModel : ObservableObject
         {
             case BillingViewModel b:
                 sb.AppendLine(ci, $"Screen: Billing ({b.CountText}, total Rs {VetPos.Core.Pricing.Money.Format(b.Totals.Total)})");
-                if (!string.IsNullOrWhiteSpace(b.CustomerName)) sb.AppendLine($"Customer: {b.CustomerName} {b.CustomerPhone}".Trim());
+                if (!string.IsNullOrWhiteSpace(b.CustomerName)) sb.Append("Customer: ").AppendLine(b.CustomerName);
                 if (!string.IsNullOrWhiteSpace(b.BillNote)) sb.AppendLine(ci, $"Note: {b.BillNote}");
                 if (b.HasLines)
                 {
@@ -434,7 +431,8 @@ public sealed partial class ShellViewModel : ObservableObject
         CurrentPage = page;
         OnPropertyChanged(nameof(IsHomePage));
         ApplySidebarForPage(page);
-        UpdateShowAiButton();
+        OnPropertyChanged(nameof(ShowAiButton));
+        if (page is AssistantViewModel) CloseAssistant();
         if (_pages.TryGetValue(typeof(AssistantViewModel), out var cachedAi) && cachedAi is AssistantViewModel aiVm)
             aiVm.SetScreenContext(ScreenKeyFor(page), BuildScreenContext);
         if (previous is not null && !ReferenceEquals(previous, page))

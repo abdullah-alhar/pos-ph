@@ -23,17 +23,23 @@
     </Style>
   </UserControl.Resources>
 
-  <DockPanel Margin="{StaticResource Pad.Page}">
-    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-      <TextBlock Text="Settings" Style="{StaticResource Text.PageTitle}" />
-      <TextBlock Text="Manage this shop, this computer and the people who use it." Style="{StaticResource Text.Secondary}" FontSize="14" Margin="0,4,0,0" />
-    </StackPanel>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" MinHeight="60" Padding="24,6" Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="Save changes" MinHeight="44"
+                Command="{Binding SaveShopCommand}" ds:Ds.KeyHint="Ctrl+S"
+                Visibility="{Binding Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Shop}" />
+        <TextBlock DockPanel.Dock="Right" Text="Owner only" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+        <TextBlock Text="Settings" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
     <!-- Section menu on the left -->
-    <StackPanel DockPanel.Dock="Left" Width="220" Margin="0,0,24,0">
-      <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE719;" Content="Shop &amp; logo" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Shop}" />
-      <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE7BF;" Content="Billing" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Billing}" />
-      <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE749;" Content="Receipt printer" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Printer}" />
-      <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE716;" Content="Users" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Users}" />
+    <StackPanel DockPanel.Dock="Left" Width="200" Margin="24,20,20,0">
+      <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE719;" Content="Shop details" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Shop}" />
+      <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE7BF;" Content="Billing rules" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Billing}" />
+      <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE749;" Content="Printers" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Printer}" />
+      <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE716;" Content="Users and PINs" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Users}" />
       <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE8F1;" Content="Backups" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Backups}" />
       <RadioButton Style="{StaticResource SideTab}" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=AI}">
         <StackPanel Orientation="Horizontal">
@@ -45,46 +51,55 @@
       <RadioButton Style="{StaticResource SideTab}" ds:Ds.Icon="&#xE946;" Content="About, updates &amp; uninstall" IsChecked="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=About}" />
     </StackPanel>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,20,24,20">
       <Grid ds:Ds.EnterNext="True">
-        <!-- Shop -->
-        <Border Style="{StaticResource SectionCard}" Visibility="{Binding Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Shop}">
-          <StackPanel>
-            <TextBlock Text="Shop details" Style="{StaticResource Text.Title}" />
-            <TextBlock Text="Printed on receipts and reports. The receipt layout is in the Bill editor." Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" />
-            <TextBlock Text="Shop name" Style="{StaticResource L}" />
-            <TextBox Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock Text="Address" Style="{StaticResource L}" />
-            <TextBox Text="{Binding ShopAddress, UpdateSourceTrigger=PropertyChanged}" />
-            <UniformGrid Columns="2">
-              <StackPanel Margin="0,0,8,0">
-                <TextBlock Text="Phone" Style="{StaticResource L}" />
-                <TextBox Text="{Binding ShopPhone, UpdateSourceTrigger=PropertyChanged}" />
-              </StackPanel>
-              <StackPanel Margin="8,0,0,0">
-                <TextBlock Text="Email" Style="{StaticResource L}" />
-                <TextBox Text="{Binding ShopEmail, UpdateSourceTrigger=PropertyChanged}" />
-              </StackPanel>
-            </UniformGrid>
-            <TextBlock Text="Logo (shows in the app and prints on receipts in black and white)" Style="{StaticResource L}" />
-            <StackPanel Orientation="Horizontal">
-              <Border Width="88" Height="88" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Brush.Line}" Background="White" Margin="0,0,12,0">
+        <!-- Shop settings -->
+        <StackPanel Visibility="{Binding Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Shop}">
+          <StackPanel.InputBindings>
+            <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveShopCommand}" />
+          </StackPanel.InputBindings>
+          <Border Style="{StaticResource Card}" Padding="20,18" Margin="0,0,0,14">
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Width="112" Height="112" CornerRadius="16" BorderThickness="1"
+                      BorderBrush="{DynamicResource Brush.Accent}" Background="{DynamicResource Brush.AccentSoft}" Margin="0,0,20,0">
                 <Grid>
-                  <Image Source="{Binding LogoImage}" Stretch="Uniform" Margin="6" />
+                  <Image Source="{Binding LogoImage}" Stretch="Uniform" Margin="8" />
                   <TextBlock Text="No logo" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
                              Visibility="{Binding LogoImage, Converter={StaticResource NullToVisible}}" />
                 </Grid>
               </Border>
               <StackPanel VerticalAlignment="Center">
-                <Button Content="Choose picture…" Command="{Binding ChooseLogoCommand}" />
-                <Button Style="{StaticResource Button.Subtle}" Content="Remove logo" Command="{Binding RemoveLogoCommand}" Margin="0,6,0,0"
-                        Visibility="{Binding LogoImage, Converter={StaticResource NullToCollapsed}}" />
+                <TextBlock Text="Shop logo" FontSize="16" FontWeight="Bold" />
+                <TextBlock Text="Shown in the app and printed in black and white when the receipt includes a logo." Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                <WrapPanel>
+                  <Button Style="{StaticResource Button.Primary}" Content="Upload logo" Command="{Binding ChooseLogoCommand}" MinHeight="44" />
+                  <Button Style="{StaticResource Button.Outline}" Content="Remove" Command="{Binding RemoveLogoCommand}" MinHeight="44" Margin="8,0,0,0"
+                          Visibility="{Binding LogoImage, Converter={StaticResource NullToCollapsed}}" />
+                </WrapPanel>
               </StackPanel>
-            </StackPanel>
-            <TextBlock Text="Currency: LKR (Rs, with cents)" Style="{StaticResource Text.Secondary}" Margin="2,16,0,0" />
-            <Button Style="{StaticResource Button.Primary}" Content="Save" HorizontalAlignment="Left" Margin="0,24,0,0" Command="{Binding SaveShopCommand}" />
-          </StackPanel>
-        </Border>
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Padding="20,4,20,18">
+            <UniformGrid Columns="2">
+              <StackPanel Margin="0,0,6,0">
+                <TextBlock Text="Shop name" Style="{StaticResource L}" />
+                <TextBox Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}" />
+              </StackPanel>
+              <StackPanel Margin="6,0,0,0">
+                <TextBlock Text="Phone" Style="{StaticResource L}" />
+                <TextBox Text="{Binding ShopPhone, UpdateSourceTrigger=PropertyChanged}" />
+              </StackPanel>
+              <StackPanel Margin="0,0,6,0">
+                <TextBlock Text="Address" Style="{StaticResource L}" />
+                <TextBox Text="{Binding ShopAddress, UpdateSourceTrigger=PropertyChanged}" />
+              </StackPanel>
+              <StackPanel Margin="6,0,0,0">
+                <TextBlock Text="Email" Style="{StaticResource L}" />
+                <TextBox Text="{Binding ShopEmail, UpdateSourceTrigger=PropertyChanged}" />
+              </StackPanel>
+            </UniformGrid>
+          </Border>
+        </StackPanel>
 
         <!-- Billing -->
         <Border Style="{StaticResource SectionCard}" Visibility="{Binding Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Billing}">

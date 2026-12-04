@@ -18,24 +18,21 @@
     </Style>
   </UserControl.Resources>
 
-  <DockPanel Margin="{StaticResource Pad.Page}">
-    <!-- Header -->
-    <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <StackPanel Margin="0,0,12,0">
-        <TextBlock Text="Reports" Style="{StaticResource Text.PageTitle}" />
-        <TextBlock Text="{Binding SectionTitle}" Style="{StaticResource Text.Secondary}" FontSize="14" Margin="0,4,0,0" TextWrapping="Wrap" />
-      </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
-                  IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}">
-        <Button Style="{StaticResource Button.Small}" Content="Export PDF" ds:Ds.Icon="&#xE749;" Command="{Binding ExportCommand}" CommandParameter="pdf" Margin="0,0,8,0" />
-        <Button Style="{StaticResource Button.Small}" Content="Export Excel" ds:Ds.Icon="&#xE9F9;" Command="{Binding ExportCommand}" CommandParameter="xlsx" />
-      </StackPanel>
-    </Grid>
-
+  <DockPanel>
+    <Border DockPanel.Dock="Top" MinHeight="60" Padding="24,6" Background="{DynamicResource Brush.Surface}"
+            BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}">
+          <Button Style="{StaticResource Button.Outline}" Content="Export PDF" ds:Ds.Icon="&#xE749;"
+                  Command="{Binding ExportCommand}" CommandParameter="pdf" MinHeight="44" Margin="0,0,8,0" />
+          <Button Style="{StaticResource Button.Outline}" Content="Export Excel" ds:Ds.Icon="&#xE9F9;"
+                  Command="{Binding ExportCommand}" CommandParameter="xlsx" MinHeight="44" />
+        </StackPanel>
+        <TextBlock Text="Reports" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+    <DockPanel Margin="24,20,24,24">
     <!-- Section menu on the left (no tabs across the top) -->
     <ScrollViewer DockPanel.Dock="Left" Width="188" Margin="0,0,16,0" VerticalScrollBarVisibility="Auto" Focusable="False">
       <StackPanel>
@@ -551,5 +548,6 @@
         </controls:StateView.Action>
       </controls:StateView>
     </Grid>
+    </DockPanel>
   </DockPanel>
 </UserControl>

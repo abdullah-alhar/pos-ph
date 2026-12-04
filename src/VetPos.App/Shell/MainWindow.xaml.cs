@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using VetPos.App.DesignSystem.Controls;
@@ -23,6 +24,12 @@ public partial class MainWindow : Window
             IsLocked: false,
             Screen: ShellViewModel
         };
+
+    private void OnLoadingVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is Border { IsVisible: true, Child: null } host)
+            host.Child = StartSplash.CreateOverlay();
+    }
 
     public MainWindow(RootViewModel root, DialogService dialogs, ToastService toasts, LogoService logo, UpdateService updates)
     {
